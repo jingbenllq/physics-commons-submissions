@@ -1,0 +1,37 @@
+# Physics Commons 3D Ising P3 Local Verification Output
+# Checker verdict: no checking program for this problem (Expert review; Track 1 Block P3)
+# Local deterministic verification performed on portable submission/ directory:
+
+=== 1. Lean 4.14.0 Standalone Theorem14 Build (lake build) ===
+ℹ [5/6] Built Ising3D
+info: ././././Ising3D.lean:11:0: 'Ising3D.Theorem11.non_gaussian_defect_identities' does not depend on any axioms
+info: ././././Ising3D.lean:12:0: 'Ising3D.Theorem11.cube_f4_selection_rule' depends on axioms: [propext]
+info: ././././Ising3D.lean:13:0: 'Ising3D.Theorem11.cube_f4_exact_histogram' depends on axioms: [propext]
+info: ././././Ising3D.lean:14:0: 'Ising3D.Theorem11.virasoro_level2_kac_factorization' depends on axioms: [propext, Quot.sound]
+info: ././././Ising3D.lean:15:0: 'Ising3D.Theorem11.ising2D_c_half_kac_roots_and_null_vector' depends on axioms: [propext, Quot.sound]
+info: ././././Ising3D.lean:17:0: 'Ising3D.Theorem14.cube_uniform_max_vertex_theorem' depends on axioms: [propext, Quot.sound]
+info: ././././Ising3D.lean:18:0: 'Ising3D.Theorem14.cube_unique_majority_sign_theorem' depends on axioms: [propext]
+info: ././././Ising3D.lean:19:0: 'Ising3D.Theorem14.cube_balanced_tie_and_z2_duality' depends on axioms: [propext]
+info: ././././Ising3D.lean:20:0: 'Ising3D.Theorem14.lattice_4x4x4_branch_rectification_and_odd_chi_witness' depends on axioms: [propext]
+info: ././././Ising3D.lean:21:0: 'Ising3D.Theorem14.su2_singlet_projector_commutes_with_Nx_and_annihilates_polarized' depends on axioms: [propext]
+info: ././././Ising3D.lean:22:0: 'Ising3D.Theorem14.arbitrary_Nm_swave_magnon_conservation' depends on axioms: [propext, Quot.sound]
+info: ././././Ising3D.lean:23:0: 'Ising3D.Theorem14.arbitrary_Nm_polarized_Xplus_annihilated' depends on axioms: [propext, Quot.sound]
+info: ././././Ising3D.lean:24:0: 'Ising3D.Theorem14.diagonal_stress_tensor_ward_identity_and_free_benchmarks' depends on axioms: [propext]
+info: ././././Ising3D.lean:25:0: 'Ising3D.Theorem14.bpz_level2_null_curve_and_d3_non_closure' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully.
+
+=== 2. Python Syntax & Portable Import/Data Audit (Repaired Bundle) ===
+py_compile exit code: 0
+Portable CrossingJetEngine(Lambda=11): rho0=0.171572875254, n_deriv=21
+exp12a keys: ['metadata', 'hard_verification_controls', 'continuous_d_homotopy_L11', 'high_order_convergence', 'd3_fine_kink_L11', 'obstruction_correlations']
+exp12b keys: ['metadata', 'hard_verification_controls', 'h_calibration_scan_Nm6', 'multi_size_ed', 'a1_a2_cross_framework_closure']
+exp12c keys: ['metadata', 'hard_verification_controls', 'distler_and_genus_sign_analysis_3x3', 'exact_cylinder_3x3xinf_scan', 'complex_fisher_dilaton_zeros_3x3x3', 'thermodynamic_mc_L4_L6_L8']
+exp12a casimir max residual: 9.464e-16
+exp12b hard_verification_controls: {"Nm6_commutator_HV0_Nminus_frobenius": 0.0, "Nm6_HV0_on_Xplus_norm": 0.0, "Nm6_commutator_HV1_Nminus_frobenius": 24.40475029035728, "Nm6_HV1_on_Xplus_norm": 9.486832980505138, "Nm6_SO3_stress_tensor_Lz0": 7.038234131421758, "Nm6_SO3_stress_tensor_Lz1": 7.038234131421758, "Nm6_SO3_stress_tensor_Lz2": 7.0382341314217545, "Nm6_SO3_max_splitting": 3.552713678800501e-15, "Nm6_max_L2_residual": 3.9284511155608857e-13}
+exp12c phi0_max_rel_err: 1.132e-14
+exp12c c_mc_incremental_delta_check: {'max_err_BP': 0.0, 'max_err_NTsym': 0.0}
+
+=== 3. Portable English Figure Regeneration (py scripts/plot_exp12_target_a.py) ===
+Saved: submission/assets/exp12_target_a_cft_analytical_framework.png (765121 bytes)
+Saved: submission/assets/exp12_target_a_cft_analytical_framework.svg (317163 bytes)
+Exit code: 0

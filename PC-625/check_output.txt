@@ -1,0 +1,115 @@
+# Section 1: Original Lean 4.14.0 Build Audit (all .lean files kept byte-identical)
+# Note: 1 harmless linter warning (unused variable hq at Theorem14_CFTFuzzyEulerInvariants.lean:607)
+# Physics Commons PC-625 Local Verification Output
+# Claim: partial result (unconditional 4-route Lean 4.14.0 lattice no-go library + finite/thermodynamic bounds)
+# NOTE: Official gated HuggingFace checker (OpenPhysics-Bench/physics-commons-tasks/tasks/PC-000625) was NOT run locally.
+# Command: lake build (Lean 4.14.0, pure stdlib, 0 sorryAx, 72 #print axioms audits)
+# Exit code: 0
+
+✔ [2/13] Built Ising3D.Cyclotomic8
+✔ [3/13] Built Ising3D.Theorem8_GenDolanGrady
+✔ [4/13] Built Ising3D.Theorem7_NickelPinch
+✔ [5/13] Built Ising3D.Theorem9_KacWardNoGo3D
+✔ [6/13] Built Ising3D.Theorem12_MakeenkoMigdalDual
+✔ [7/13] Built Ising3D.Theorem11_DefectCubeVirasoro
+✔ [8/13] Built Ising3D.Theorem13_G1G2TetrahedronNoGo
+✔ [9/13] Built Ising3D.Theorem6_OcticU1Bound
+✔ [10/13] Built Ising3D.Theorem10_GaloisObstruction3D
+⚠ [11/13] Built Ising3D.Theorem14_CFTFuzzyEulerInvariants
+warning: ././././Ising3D/Theorem14_CFTFuzzyEulerInvariants.lean:607:64: unused variable `hq`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+ℹ [12/13] Built Ising3D
+info: ././././Ising3D.lean:26:0: 'Ising3D.ZSqrt2.nonneg_sound' depends on axioms: [propext, Quot.sound]
+info: ././././Ising3D.lean:27:0: 'Ising3D.ZSqrt2.pos_sound' depends on axioms: [propext, Quot.sound]
+info: ././././Ising3D.lean:28:0: 'Ising3D.Z8.mul_conj_eq_normSq' depends on axioms: [propext, Quot.sound]
+info: ././././Ising3D.lean:29:0: 'Ising3D.Theorem6.G_star_skew' does not depend on any axioms
+info: ././././Ising3D.lean:30:0: 'Ising3D.Theorem6.G_star_unit_circle' does not depend on any axioms
+info: ././././Ising3D.lean:31:0: 'Ising3D.Theorem6.G_star_planar_pf4_exact' depends on axioms: [propext]
+info: ././././Ising3D.lean:32:0: 'Ising3D.Theorem6.G_star_bent_pf4_exact' depends on axioms: [propext]
+info: ././././Ising3D.lean:33:0: 'Ising3D.Theorem6.G_star_all_15_pf4_bounded_real' depends on axioms: [propext, Quot.sound]
+info: ././././Ising3D.lean:34:0: 'Ising3D.Theorem6.G_star_pf6_exact' depends on axioms: [propext]
+info: ././././Ising3D.lean:35:0: 'Ising3D.Theorem6.G_star_pf6_strictly_lt_one_real' depends on axioms: [propext, Quot.sound]
+info: ././././Ising3D.lean:36:0: 'Ising3D.Theorem6.G_star_cayley_det_eq_pf6_sq' depends on axioms: [propext]
+info: ././././Ising3D.lean:37:0: 'Ising3D.Theorem6.bloch_det_minus_exact' depends on axioms: [propext]
+info: ././././Ising3D.lean:38:0: 'Ising3D.Theorem6.bloch_det_plus_exact' depends on axioms: [propext]
+info: ././././Ising3D.lean:39:0: 'Ising3D.Theorem6.bloch_det_minus_strictly_real' depends on axioms: [propext]
+info: ././././Ising3D.lean:40:0: 'Ising3D.Theorem6.bloch_det_plus_strictly_real' depends on axioms: [propext]
+info: ././././Ising3D.lean:41:0: 'Ising3D.Theorem6.X_sym_matches_bloch_det' does not depend on any axioms
+info: ././././Ising3D.lean:42:0: 'Ising3D.Theorem6.ht_series_exact_a2' depends on axioms: [propext, Quot.sound]
+info: ././././Ising3D.lean:43:0: 'Ising3D.Theorem6.ht_series_exact_a4' depends on axioms: [propext, Quot.sound]
+info: ././././Ising3D.lean:44:0: 'Ising3D.Theorem6.ht_series_exact_a6' depends on axioms: [propext, Quot.sound]
+info: ././././Ising3D.lean:45:0: 'Ising3D.Theorem6.ht_series_exact_a8' depends on axioms: [propext, Quot.sound]
+info: ././././Ising3D.lean:46:0: 'Ising3D.Theorem6.finite_graph_wick_triangle_ineq' does not depend on any axioms
+info: ././././Ising3D.lean:47:0: 'Ising3D.Theorem7.exponent_strictly_half_integer' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Ising3D.lean:48:0: 'Ising3D.Theorem7.dominant_partition_strict_gap' depends on axioms: [propext, Quot.sound]
+info: ././././Ising3D.lean:49:0: 'Ising3D.Theorem7.mehta_andreief_strictly_pos' does not depend on any axioms
+info: ././././Ising3D.lean:50:0: 'Ising3D.Theorem7.nickel_N6_concrete_certificate' does not depend on any axioms
+info: ././././Ising3D.lean:53:0: 'Ising3D.Theorem8.Mat2.gen_dg5_master_identity' depends on axioms: [propext, Quot.sound]
+info: ././././Ising3D.lean:54:0: 'Ising3D.Theorem8.Mat2.dg3_master_identity' depends on axioms: [propext, Quot.sound]
+info: ././././Ising3D.lean:55:0: 'Ising3D.Theorem8.ising2D_dg3_exact' does not depend on any axioms
+info: ././././Ising3D.lean:56:0: 'Ising3D.Theorem8.ising3D_dg3_fails_at_h4' does not depend on any axioms
+info: ././././Ising3D.lean:57:0: 'Ising3D.Theorem8.ising3D_gen_dg5_universal' depends on axioms: [propext, Quot.sound]
+info: ././././Ising3D.lean:58:0: 'Ising3D.Theorem8.universal_dual_dg3_exact' does not depend on any axioms
+info: ././././Ising3D.lean:60:0: 'Ising3D.Theorem9.witness_all_simple_closed' does not depend on any axioms
+info: ././././Ising3D.lean:61:0: 'Ising3D.Theorem9.witness_coeff_sum_one' does not depend on any axioms
+info: ././././Ising3D.lean:62:0: 'Ising3D.Theorem9.witness_all_transitions_zero' does not depend on any axioms
+info: ././././Ising3D.lean:63:0: 'Ising3D.Theorem9.AbelianGroupWithNegOne.witnessCombinedProd_eq_one' depends on axioms: [propext, Quot.sound]
+info: ././././Ising3D.lean:64:0: 'Ising3D.Theorem9.AbelianGroupWithNegOne.no_abelian_kac_ward_3d' depends on axioms: [propext, Quot.sound]
+info: ././././Ising3D.lean:65:0: 'Ising3D.Theorem9.no_odd_gl_kac_ward_3d' depends on axioms: [propext, Quot.sound]
+info: ././././Ising3D.lean:67:0: 'Ising3D.Theorem10.cert_3D_2x3_irreducible_mod47' does not depend on any axioms
+info: ././././Ising3D.lean:68:0: 'Ising3D.Theorem10.cert_3D_2x3_transposition_mod11' does not depend on any axioms
+info: ././././Ising3D.lean:69:0: 'Ising3D.Theorem10.cert_3D_2x3_7cycle_mod31' does not depend on any axioms
+info: ././././Ising3D.lean:70:0: 'Ising3D.Theorem10.cert_3D_3x3_irreducible_mod53' does not depend on any axioms
+info: ././././Ising3D.lean:71:0: 'Ising3D.Theorem10.cert_3D_3x3_transposition_mod31' does not depend on any axioms
+info: ././././Ising3D.lean:72:0: 'Ising3D.Theorem10.A5_perfect_3cycle_commutator' does not depend on any axioms
+info: ././././Ising3D.lean:74:0: 'Ising3D.Theorem11.non_gaussian_defect_identities' does not depend on any axioms
+info: ././././Ising3D.lean:75:0: 'Ising3D.Theorem11.cube_f4_selection_rule' depends on axioms: [propext]
+info: ././././Ising3D.lean:76:0: 'Ising3D.Theorem11.cube_f4_exact_histogram' depends on axioms: [propext]
+info: ././././Ising3D.lean:77:0: 'Ising3D.Theorem11.virasoro_level2_kac_factorization' depends on axioms: [propext, Quot.sound]
+info: ././././Ising3D.lean:78:0: 'Ising3D.Theorem11.ising2D_c_half_kac_roots_and_null_vector' depends on axioms: [propext, Quot.sound]
+info: ././././Ising3D.lean:81:0: 'Ising3D.Theorem12.cubic_mm_polynomial_exact' depends on axioms: [propext, Quot.sound]
+info: ././././Ising3D.lean:82:0: 'Ising3D.Theorem12.cubic_mm_coeff_sum_exact' depends on axioms: [propext, Quot.sound]
+info: ././././Ising3D.lean:83:0: 'Ising3D.Theorem12.general_gauge_higgs_mm_exact' depends on axioms: [propext, Quot.sound]
+info: ././././Ising3D.lean:84:0: 'Ising3D.Theorem12.cube_bianchi_identity_universal' does not depend on any axioms
+info: ././././Ising3D.lean:85:0: 'Ising3D.Theorem12.cube_bianchi_preserved_by_link_flip' does not depend on any axioms
+info: ././././Ising3D.lean:86:0: 'Ising3D.Theorem12.self_dual_wegner_algebraic_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Ising3D.lean:88:0: 'Ising3D.Theorem13.star_cubic_collapse_2D' does not depend on any axioms
+info: ././././Ising3D.lean:89:0: 'Ising3D.Theorem13.star_cubic_t_junction_3D' does not depend on any axioms
+info: ././././Ising3D.lean:90:0: 'Ising3D.Theorem13.op_t_junction_3D' does not depend on any axioms
+info: ././././Ising3D.lean:91:0: 'Ising3D.Theorem13.t_junction_nonvanishing_witness' does not depend on any axioms
+info: ././././Ising3D.lean:92:0: 'Ising3D.Theorem13.star_triangle_2d_zero_obstruction' depends on axioms: [propext, Quot.sound]
+info: ././././Ising3D.lean:93:0: 'Ising3D.Theorem13.tetrahedron_anisotropic_master_identity' depends on axioms: [propext, Quot.sound]
+info: ././././Ising3D.lean:94:0: 'Ising3D.Theorem13.tetrahedron_anisotropic_strict_nogo' depends on axioms: [propext, Quot.sound]
+info: ././././Ising3D.lean:95:0: 'Ising3D.Theorem13.tetrahedron_isotropic_sqrt_identity' depends on axioms: [propext, Quot.sound]
+info: ././././Ising3D.lean:96:0: 'Ising3D.Theorem13.tetrahedron_isotropic_strict_pos' depends on axioms: [propext, Quot.sound]
+info: ././././Ising3D.lean:99:0: 'Ising3D.Theorem14.cube_uniform_max_vertex_theorem' depends on axioms: [propext, Quot.sound]
+info: ././././Ising3D.lean:100:0: 'Ising3D.Theorem14.cube_unique_majority_sign_theorem' depends on axioms: [propext]
+info: ././././Ising3D.lean:101:0: 'Ising3D.Theorem14.cube_balanced_tie_and_z2_duality' depends on axioms: [propext]
+info: ././././Ising3D.lean:102:0: 'Ising3D.Theorem14.lattice_4x4x4_branch_rectification_and_odd_chi_witness' depends on axioms: [propext]
+info: ././././Ising3D.lean:103:0: 'Ising3D.Theorem14.su2_singlet_projector_commutes_with_Nx_and_annihilates_polarized' depends on axioms: [propext]
+info: ././././Ising3D.lean:104:0: 'Ising3D.Theorem14.arbitrary_Nm_swave_magnon_conservation' depends on axioms: [propext, Quot.sound]
+info: ././././Ising3D.lean:105:0: 'Ising3D.Theorem14.arbitrary_Nm_polarized_Xplus_annihilated' depends on axioms: [propext, Quot.sound]
+info: ././././Ising3D.lean:106:0: 'Ising3D.Theorem14.diagonal_stress_tensor_ward_identity_and_free_benchmarks' depends on axioms: [propext]
+info: ././././Ising3D.lean:107:0: 'Ising3D.Theorem14.bpz_level2_null_curve_and_d3_non_closure' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully.
+
+=== 2. Theorem 10 Transfer-Matrix -> Mod-p Polynomial Bridge (SymPy) ===
+Command: py submission/scripts/verify_theorem10_galois.py
+Parsed 5 polynomials from Theorem10_GaloisObstruction3D.lean: ['P_2x3_mod11', 'P_2x3_mod31', 'P_2x3_mod47', 'P_3x3_mod31', 'P_3x3_mod53']
+=== 3D Ising 2x3 slice (u = 2/3) ===
+  sites=6, periodic in-plane bonds=12, inter-layer bonds=6
+  symmetric orbits=8, max_bad=16, integer scaling=3^16
+  charpoly degree=8, monic=True
+  Z[x] descending coeffs=[1, -149119009, 2794059358567200, -13463340514456453920000, 20363709275013890882304000000, -8492273865019903257262080000000000, 1158129282334770121136947200000000000000, -48754221769185863098761216000000000000000000, 157385632301186150301696000000000000000000000000]
+  P_2x3_mod47 (mod 47): lean_match=True, factor_degrees=[8], expected=[8]
+  P_2x3_mod11 (mod 11): lean_match=True, factor_degrees=[1, 2, 5], expected=[1, 2, 5]
+  P_2x3_mod31 (mod 31): lean_match=True, factor_degrees=[1, 7], expected=[1, 7]
+=== 3D Ising 3x3 slice (u = 2/3) ===
+  sites=9, periodic in-plane bonds=18, inter-layer bonds=9
+  symmetric orbits=13, max_bad=21, integer scaling=3^21
+  charpoly degree=13, monic=True
+  Z[x] descending coeffs=[1, -54450080355, 412640510131017090000, -527614139811177762847520000000, 203999170854420938259173151360000000000, -29755865786413383629663083245895680000000000000, 1965752282512771674909770262948249600000000000000000000, -61678552200645932316128925315881238528000000000000000000000000, 910363475339788339063266718395331038412800000000000000000000000000000, -5963450514652043677847090859280250783662080000000000000000000000000000000000, 16686415094732416782339787373246818833294950400000000000000000000000000000000000000, -19281572427827561341139894908375116049022976000000000000000000000000000000000000000000000, 7697369165108449203739051704714305847951360000000000000000000000000000000000000000000000000000, -568322773217412230139707531571002081280000000000000000000000000000000000000000000000000000000000000]
+  P_3x3_mod53 (mod 53): lean_match=True, factor_degrees=[13], expected=[13]
+  P_3x3_mod31 (mod 31): lean_match=True, factor_degrees=[1, 1, 2, 9], expected=[1, 1, 2, 9]
+ALL 5/5 LEAN MOD-p POLYNOMIAL CERTIFICATES MATCHED BIT-FOR-BIT.
+Exit code: 0
