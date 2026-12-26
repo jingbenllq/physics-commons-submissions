@@ -28,13 +28,14 @@ exp12b keys: ['metadata', 'hard_verification_controls', 'h_calibration_scan_Nm6'
 exp12c keys: ['metadata', 'hard_verification_controls', 'distler_and_genus_sign_analysis_3x3', 'exact_cylinder_3x3xinf_scan', 'complex_fisher_dilaton_zeros_3x3x3', 'thermodynamic_mc_L4_L6_L8']
 exp12a casimir max residual: 9.464e-16
 exp12a anchors dDelta_l0 (L9,L11,L13 d2/d3): [('Lambda9', 2.607878, 0.616095), ('Lambda11', 2.603231, 0.610304), ('Lambda13', 2.600567, 0.602242)]
-exp12a pearson_r_dDelta_vs_1minusCT (ising_ref vs minCT): 0.989523 vs 0.937898
+exp12a pearson_r_dDelta_vs_1minusCT (ising_ref vs minCT): 0.991227 vs 0.971001
+exp12a max crossing_rel_residual (ising_ref vs minCT): 1.29e-05 vs 1.40e-05
 exp12b hard_verification_controls: {"Nm6_commutator_HV0_Nminus_frobenius": 0.0, "Nm6_HV0_on_Xplus_norm": 0.0, "Nm6_commutator_HV1_Nminus_frobenius": 24.40475029035728, "Nm6_HV1_on_Xplus_norm": 9.486832980505138, "Nm6_SO3_stress_tensor_Lz0": 7.03823413142177, "Nm6_SO3_stress_tensor_Lz1": 7.038234131421769, "Nm6_SO3_stress_tensor_Lz2": 7.03823413142175, "Nm6_SO3_max_splitting": 1.9539925233402755e-14, "Nm6_max_L2_residual": 1.6948003624102714e-13}
 exp12b ng_patch_eps_frac / half_ratio: 0.993485 / 1.00635
 exp12c phi0_max_rel_err: 1.132e-14
 exp12c c_mc_incremental_delta_check: {'max_err_BP': 0.0, 'max_err_NTsym': 0.0}
 
 === 3. Portable English Figure Regeneration (py scripts/plot_exp12_target_a.py) ===
-Saved: submission/assets/exp12_target_a_cft_analytical_framework.png (777806 bytes)
-Saved: submission/assets/exp12_target_a_cft_analytical_framework.svg (323616 bytes)
+Saved: submission/assets/exp12_target_a_cft_analytical_framework.png (777497 bytes)
+Saved: submission/assets/exp12_target_a_cft_analytical_framework.svg (323618 bytes)
 Exit code: 0

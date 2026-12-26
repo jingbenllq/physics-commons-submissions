@@ -690,7 +690,9 @@ def extract_extremal_spectrum(engine, d, Delta_sigma, Delta_eps_bound, alpha_ext
                 "curvature_d2": float(curv),
             })
         else:
-            if len(cos_arr) > 1 and cos_arr[0] < 0.02 and cos_arr[0] <= cos_arr[1]:
+            # Allow 1e-12 tie tolerance so tight active LP constraints at the unitarity bound
+            # (differing only by ~1e-16 BLAS rounding) are not dropped.
+            if len(cos_arr) > 1 and cos_arr[0] < 0.02 and cos_arr[0] <= cos_arr[1] + 1e-12:
                 zeros.append({
                     "ell": int(ell),
                     "Delta": float(g_d[0]),
