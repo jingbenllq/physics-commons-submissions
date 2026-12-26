@@ -1008,6 +1008,10 @@ def main():
             ell_scan=(0, 2, 4, 6, 8, 10), save_profiles=(label == "Lambda13")
         )
         bpz2 = compute_bpz_null_state_defect(2.0, 0.125, sp2["zeros"])
+        inv2 = lorentzian_inversion_analysis(
+            2.0, 0.125, de2,
+            sp2["zeros"][0]["p_ope_sq"], sp2["p_T"], sp2["zeros"]
+        )
 
         F_kac_2d = eng.crossing_vector(3.0, 2, 0.125, d=2.0, Tv=Tv2)
         alpha2_unit = alpha2 / (float(np.linalg.norm(alpha2)) + 1e-30)
@@ -1036,41 +1040,107 @@ def main():
                 "lam_sse": float(sp2["zeros"][0]["lam_ope"]),
                 "CT_ratio": sp2["CT_ratio"],
                 "bpz_null_state_defect": bpz2,
+                "crossing_rel_residual": sp2["crossing_rel_residual"],
                 "alpha_cos_at_Kac_Delta3_ell2": alpha_at_kac_2d,
                 "zeros": sp2["zeros"],
                 "profiles": sp2["profiles"],
+                "lorentzian_inversion": inv2,
             },
         }
+        dD3_l0 = inv3["regge_comparison"][0].get("delta_Delta_sub", float("nan"))
+        dD2_l0 = inv2["regge_comparison"][0].get("delta_Delta_sub", float("nan"))
         print(f"  {label} ({eng.n_deriv} derivs, {time.time()-t_h:.1f}s):")
         print(f"    d=3: De_max={de3:.6f} (bench {BENCH['d3_Delta_eps']:.6f}), lam_sse={sp3['zeros'][0]['lam_ope']:.6f} (bench {BENCH['d3_lam_sse']:.6f}), "
-              f"CT/Cfree={sp3['CT_ratio']:.6f} (bench {BENCH['d3_CT_ratio']:.6f}), cross_res={sp3['crossing_rel_residual']:.2e}, BPZ_def={bpz3:.5f}")
+              f"CT/Cfree={sp3['CT_ratio']:.6f} (bench {BENCH['d3_CT_ratio']:.6f}), cross_res={sp3['crossing_rel_residual']:.2e}, BPZ_def={bpz3:.5f}, dDelta_l0={dD3_l0:.6f}")
         print(f"    d=2: De_max={de2:.6f} (exact 1.000000), lam_sse={sp2['zeros'][0]['lam_ope']:.6f} (exact 0.500000), "
-              f"CT/Cfree={sp2['CT_ratio']:.6f} (exact 0.500000), cross_res={sp2['crossing_rel_residual']:.2e}, BPZ_def={bpz2:.6f}, alpha_cos(Kac 3,2)={alpha_at_kac_2d:.5f}")
+              f"CT/Cfree={sp2['CT_ratio']:.6f} (exact 0.500000), cross_res={sp2['crossing_rel_residual']:.2e}, BPZ_def={bpz2:.6f}, dDelta_l0={dD2_l0:.6f}, alpha_cos(Kac 3,2)={alpha_at_kac_2d:.5f}")
 
     assert high_order["Lambda13"]["d3"]["Delta_eps_bound"] >= BENCH["d3_Delta_eps"] - 1e-4, \
         "Lambda13 upper bound violated benchmark!"
     assert high_order["Lambda13"]["d3"]["Delta_eps_bound"] <= high_order["Lambda9"]["d3"]["Delta_eps_bound"] + 1e-4, \
         "Lambda13 bound should tighten relative to Lambda9!"
 
-    # 3. Continuous-Dimension Homotopy d in [2.00, 3.95] at Lambda = 11 (21 derivatives)
+    # 3. Continuous-Dimension Homotopy d in [2.00, 3.95] at Lambda = 11 (21 derivatives, ell_max = 12)
+    # Evaluates BOTH:
+    #   (A) Ising reference curve Delta_sigma^{Ising}(d):
+    #       d=2.00: exact 2D Ising (1/8)
+    #       d=2.25, 2.50, 2.75: Cappelli, Maffi, & Okuda, JHEP 01 (2019) 161 (arXiv:1811.07751)
+    #       d=3.00: 3D Ising anchor (Chang et al., JHEP 03 (2025) 136, arXiv:2411.15300)
+    #       d=3.25, 3.50, 3.75: Bonanno, Cappelli, Kompaniets, Okuda, & Wiese, SciPost Phys. 14 (2023) 135 (arXiv:2210.03051)
+    #       d=3.95: 3-loop 4-eps expansion (d-2)/2 + (eps^2/54 + 109*eps^3/5832)/2 at eps=0.05
+    #   (B) Single-correlator local minimum-C_T scan (explicitly labeled as min-C_T points, which
+    #       differ from the Ising theory at finite Lambda=11) to quantify selection-rule sensitivity.
     d_grid_info = [
-        (2.00, 0.125, (0.105, 0.145), (0.80, 1.30)),
-        (2.25, 0.214, (0.195, 0.235), (0.95, 1.45)),
-        (2.50, 0.312, (0.292, 0.332), (1.05, 1.55)),
-        (2.75, 0.415, (0.395, 0.435), (1.15, 1.65)),
-        (3.00, 0.51815, (0.500, 0.538), (1.25, 1.65)),
-        (3.25, 0.630, (0.618, 0.646), (1.40, 1.80)),
-        (3.50, 0.753, (0.742, 0.766), (1.55, 1.95)),
-        (3.75, 0.876, (0.869, 0.885), (1.72, 2.05)),
-        (3.95, 0.975, (0.972, 0.979), (1.90, 2.08)),
+        (2.00, 0.125,       "exact_2d_ising",           (0.105, 0.145), (0.80, 1.30)),
+        (2.25, 0.20822,     "Cappelli_Maffi_Okuda_2019",(0.195, 0.235), (0.95, 1.45)),
+        (2.50, 0.30341,     "Cappelli_Maffi_Okuda_2019",(0.292, 0.332), (1.05, 1.55)),
+        (2.75, 0.40747,     "Cappelli_Maffi_Okuda_2019",(0.395, 0.435), (1.15, 1.65)),
+        (3.00, 0.518148806, "Chang_et_al_2025_anchor",  (0.500, 0.538), (1.25, 1.65)),
+        (3.25, 0.633883,    "Bonanno_et_al_2023",       (0.618, 0.646), (1.40, 1.80)),
+        (3.50, 0.753398,    "Bonanno_et_al_2023",       (0.742, 0.766), (1.55, 1.95)),
+        (3.75, 0.8757175,   "Bonanno_et_al_2023",       (0.869, 0.885), (1.72, 2.05)),
+        (3.95, 0.9750243,   "3loop_4meps_expansion",    (0.972, 0.979), (1.90, 2.08)),
     ]
 
-    d_homotopy = []
-    print("\n=== Running Continuous-Dimension Homotopy d in [2.00, 3.95] (Lambda=11) ===")
-    for (d_val, ds_approx, ds_win, de_win) in d_grid_info:
+    d_homotopy_ising_ref = []
+    d_homotopy_min_ct = []
+    print("\n=== Running Continuous-Dimension Homotopy d in [2.00, 3.95] (Lambda=11: Ising ref & min-CT scan) ===")
+    for (d_val, ds_ref, ds_src, ds_win, de_win) in d_grid_info:
         t_d = time.time()
         table = build_spectrum_table(engine_L11, d_val, ell_list=(0, 2, 4, 6, 8, 10, 12))
 
+        # --- (A) Primary series: Ising reference curve Delta_sigma^{Ising}(d) ---
+        de_ref, alpha_ref, Fid_ref, Fby_ref, Tv_ref = find_scalar_gap_bound(
+            engine_L11, table, d_val, float(ds_ref), de_win[0], de_win[1], tol=1e-6
+        )
+        spec_ref = extract_extremal_spectrum(
+            engine_L11, d_val, float(ds_ref), float(de_ref), alpha_ref, Fid_ref, Fby_ref, Tv_ref,
+            ell_scan=(0, 2, 4, 6, 8, 10)
+        )
+        scalars_r = sorted([z for z in spec_ref["zeros"] if z["ell"] == 0 and z["p_ope_sq"] > 1e-7], key=lambda x: x["Delta"])
+        spin2_r = sorted([z for z in spec_ref["zeros"] if z["ell"] == 2 and z["p_ope_sq"] > 1e-7], key=lambda x: x["Delta"])
+        spin4_r = sorted([z for z in spec_ref["zeros"] if z["ell"] == 4 and z["p_ope_sq"] > 1e-7], key=lambda x: x["Delta"])
+        eps_r = scalars_r[0] if len(scalars_r) >= 1 else None
+        eps_p_r = scalars_r[1] if len(scalars_r) >= 2 else None
+        Tp_r = spin2_r[1] if len(spin2_r) >= 2 else None
+        C4_r = spin4_r[0] if len(spin4_r) >= 1 else None
+        bpz_ref = compute_bpz_null_state_defect(d_val, float(ds_ref), spec_ref["zeros"])
+        inv_ref = lorentzian_inversion_analysis(
+            d_val, float(ds_ref), float(de_ref),
+            eps_r["p_ope_sq"] if eps_r else 0.0,
+            spec_ref["p_T"],
+            spec_ref["zeros"],
+        )
+        ell0_ref = inv_ref["regge_comparison"][0]
+        rec_ref = {
+            "d": d_val,
+            "selection_rule": "ising_reference_curve_L11",
+            "Delta_sigma_ref_source": ds_src,
+            "Delta_phi_free": 0.5 * (d_val - 2.0),
+            "Delta_sigma_ref": float(ds_ref),
+            "eta_ref": 2.0 * (float(ds_ref) - 0.5 * (d_val - 2.0)),
+            "Delta_eps_bound": float(de_ref),
+            "lam_sse": eps_r["lam_ope"] if eps_r else None,
+            "p_eps": eps_r["p_ope_sq"] if eps_r else None,
+            "CT_ratio": spec_ref["CT_ratio"],
+            "Delta_eps_prime": eps_p_r["Delta"] if eps_p_r else None,
+            "p_eps_prime": eps_p_r["p_ope_sq"] if eps_p_r else 0.0,
+            "Delta_Tprime": Tp_r["Delta"] if Tp_r else None,
+            "p_Tprime": Tp_r["p_ope_sq"] if Tp_r else 0.0,
+            "Delta_C4": C4_r["Delta"] if C4_r else None,
+            "p_C4": C4_r["p_ope_sq"] if C4_r else 0.0,
+            "bpz_null_state_defect": bpz_ref,
+            "crossing_rel_residual": spec_ref["crossing_rel_residual"],
+            "lorentzian_inversion": inv_ref,
+            "ell0_subtraction_delta_p": ell0_ref.get("delta_p_diag_sub"),
+            "ell0_subtraction_delta_Delta": ell0_ref.get("delta_Delta_sub"),
+            "ell0_gamma_inv": ell0_ref.get("gamma_inv"),
+            "ell0_gamma_true": ell0_ref.get("gamma_true"),
+            "extremal_zeros": spec_ref["zeros"],
+        }
+        d_homotopy_ising_ref.append(rec_ref)
+
+        # --- (B) Comparison series: single-correlator local minimum-C_T scan (differs from Ising at Lambda=11) ---
         ds_scan = np.linspace(ds_win[0], ds_win[1], 11)
         de_scan = []
         ct_scan = []
@@ -1125,15 +1195,18 @@ def main():
         )
         ell0_inv = inv_res["regge_comparison"][0]
 
-        rec = {
+        rec_minct = {
             "d": d_val,
+            "selection_rule": "min_CT_scan_L11",
             "Delta_phi_free": 0.5 * (d_val - 2.0),
+            "Delta_sigma_minCT": ds_kink,
             "Delta_sigma_kink": ds_kink,
-            "eta_kink": 2.0 * (ds_kink - 0.5 * (d_val - 2.0)),
+            "eta_minCT": 2.0 * (ds_kink - 0.5 * (d_val - 2.0)),
+            "Delta_eps_minCT": de_kink,
             "Delta_eps_kink": de_kink,
-            "lam_sse_kink": eps_op["lam_ope"] if eps_op else None,
-            "p_eps_kink": eps_op["p_ope_sq"] if eps_op else None,
-            "CT_ratio_kink": spec_kink["CT_ratio"],
+            "lam_sse_minCT": eps_op["lam_ope"] if eps_op else None,
+            "p_eps_minCT": eps_op["p_ope_sq"] if eps_op else None,
+            "CT_ratio_minCT": spec_kink["CT_ratio"],
             "kink_min_curvature": float(np.min(curv[1:-1])),
             "Delta_sigma_kink_by_curv": float(ds_scan[kink_idx_curv]),
             "Delta_eps_prime": eps_p_op["Delta"] if eps_p_op else None,
@@ -1149,6 +1222,12 @@ def main():
             "ell0_subtraction_delta_Delta": ell0_inv.get("delta_Delta_sub"),
             "ell0_gamma_inv": ell0_inv.get("gamma_inv"),
             "ell0_gamma_true": ell0_inv.get("gamma_true"),
+            "shift_vs_ising_ref": {
+                "dDelta_sigma": float(ds_kink - ds_ref),
+                "dDelta_eps": float(de_kink - de_ref),
+                "dBPZ_defect": float(bpz_defect - bpz_ref),
+                "dEll0_gap": float(ell0_inv.get("delta_Delta_sub") - ell0_ref.get("delta_Delta_sub")),
+            },
             "scan_curve": {
                 "Delta_sigma": [float(x) for x in ds_scan],
                 "Delta_eps_max": de_scan,
@@ -1157,12 +1236,12 @@ def main():
             },
             "extremal_zeros": spec_kink["zeros"],
         }
-        d_homotopy.append(rec)
-        print(f"  d={d_val:4.2f} ({time.time()-t_d:4.1f}s): Ds={ds_kink:.5f}, De={de_kink:.5f}, "
-              f"lam={rec['lam_sse_kink']:.5f}, CT/Cf={rec['CT_ratio_kink']:.5f}, "
-              f"De'={rec['Delta_eps_prime']}, p_e'={rec['p_eps_prime']:.5f}, "
-              f"BPZ_def={bpz_defect:.4f}, dP_l0={rec['ell0_subtraction_delta_p']:.4f}, "
-              f"g0_inv={rec['ell0_gamma_inv']:.3f} vs g0_true={rec['ell0_gamma_true']:.3f}")
+        d_homotopy_min_ct.append(rec_minct)
+        print(f"  d={d_val:4.2f} ({time.time()-t_d:4.1f}s):")
+        print(f"    [Ising ref] Ds={ds_ref:.7f}, De={de_ref:.6f}, lam={rec_ref['lam_sse']:.6f}, "
+              f"CT/Cf={rec_ref['CT_ratio']:.6f}, BPZ={bpz_ref:.6e}, dDelta_l0={rec_ref['ell0_subtraction_delta_Delta']:.6f}, dp_l0={rec_ref['ell0_subtraction_delta_p']:+.6f}")
+        print(f"    [min-C_T  ] Ds={ds_kink:.7f}, De={de_kink:.6f}, lam={rec_minct['lam_sse_minCT']:.6f}, "
+              f"CT/Cf={rec_minct['CT_ratio_minCT']:.6f}, BPZ={bpz_defect:.6e}, dDelta_l0={rec_minct['ell0_subtraction_delta_Delta']:.6f}, dp_l0={rec_minct['ell0_subtraction_delta_p']:+.6f}")
 
     # 4. Fine d=3 kink curve at Lambda = 11 for Panel A of publication figure
     print("\n=== Fine d=3 Kink Curve at Lambda=11 ===")
@@ -1177,19 +1256,32 @@ def main():
         ct_fine_3d.append(sp_b["CT_ratio"])
     print(f"  d=3 Lambda=11 fine kink curve done ({len(ds_fine_3d)} pts), min CT/Cfree={min(ct_fine_3d):.6f}")
 
-    # 5. Summary correlations & Regge comparison print at d=3 Lambda=13
-    sub_dp = np.array([r["ell0_subtraction_delta_p"] for r in d_homotopy], dtype=np.float64)
-    sub_dD = np.array([r["ell0_subtraction_delta_Delta"] for r in d_homotopy], dtype=np.float64)
-    one_minus_ct = np.array([1.0 - r["CT_ratio_kink"] for r in d_homotopy], dtype=np.float64)
-    eta_arr = np.array([r["eta_kink"] for r in d_homotopy], dtype=np.float64)
-    bpz_arr = np.array([r["bpz_null_state_defect"] for r in d_homotopy], dtype=np.float64)
-    p_eps_arr = np.array([r["p_eps_kink"] for r in d_homotopy], dtype=np.float64)
-    d_arr = np.array([r["d"] for r in d_homotopy], dtype=np.float64)
-    rel_sub_arr = sub_dp / p_eps_arr
+    # 5. Summary correlations & Regge comparison print for BOTH Ising reference and min-C_T series
+    def summarize_series(series, ct_key, eta_key, p_key, rule_name):
+        sub_dp_s = np.array([r["ell0_subtraction_delta_p"] for r in series], dtype=np.float64)
+        sub_dD_s = np.array([r["ell0_subtraction_delta_Delta"] for r in series], dtype=np.float64)
+        one_minus_ct_s = np.array([1.0 - r[ct_key] for r in series], dtype=np.float64)
+        eta_s = np.array([r[eta_key] for r in series], dtype=np.float64)
+        bpz_s = np.array([r["bpz_null_state_defect"] for r in series], dtype=np.float64)
+        p_eps_s = np.array([r[p_key] for r in series], dtype=np.float64)
+        d_s = np.array([r["d"] for r in series], dtype=np.float64)
+        return {
+            "selection_rule": rule_name,
+            "d_values": [float(x) for x in d_s],
+            "delta_p_l0_sub": [float(x) for x in sub_dp_s],
+            "rel_delta_p_l0_sub": [float(x) for x in (sub_dp_s / p_eps_s)],
+            "delta_Delta_l0_sub": [float(x) for x in sub_dD_s],
+            "one_minus_CT_ratio": [float(x) for x in one_minus_ct_s],
+            "eta": [float(x) for x in eta_s],
+            "bpz_null_state_defect": [float(x) for x in bpz_s],
+            "pearson_r_sub_vs_1minusCT": float(np.corrcoef(sub_dp_s, one_minus_ct_s)[0, 1]),
+            "pearson_r_sub_vs_eta": float(np.corrcoef(sub_dp_s, eta_s)[0, 1]),
+            "pearson_r_dDelta_vs_1minusCT": float(np.corrcoef(sub_dD_s, one_minus_ct_s)[0, 1]),
+            "pearson_r_dDelta_vs_eta": float(np.corrcoef(sub_dD_s, eta_s)[0, 1]),
+        }
 
-    corr_sub_ct = float(np.corrcoef(sub_dp, one_minus_ct)[0, 1])
-    corr_sub_eta = float(np.corrcoef(sub_dp, eta_arr)[0, 1])
-    corr_dD_ct = float(np.corrcoef(sub_dD, one_minus_ct)[0, 1])
+    corr_ising = summarize_series(d_homotopy_ising_ref, "CT_ratio", "eta_ref", "p_eps", "ising_reference_curve_L11")
+    corr_minct = summarize_series(d_homotopy_min_ct, "CT_ratio_minCT", "eta_minCT", "p_eps_minCT", "min_CT_scan_L11")
 
     print("\n=== d=3 (Lambda=13) Lorentzian Inversion vs Extremal Functional Spectrum ===")
     for row in high_order["Lambda13"]["d3"]["lorentzian_inversion"]["regge_comparison"]:
@@ -1198,11 +1290,15 @@ def main():
               f"p_EFM={row.get('p_diag_EFM', float('nan')):.6f}, p_inv={row['p_diag_inv']:.6f} "
               f"(rel_err={100*row.get('rel_p_err', float('nan')):.2f}%)")
 
-    print("\n=== Hidden Invariant & Obstruction Diagnostics ===")
-    print(f"  Pearson r(delta_p_l0_sub, 1 - CT/Cfree)     = {corr_sub_ct:.6f}")
-    print(f"  Pearson r(delta_p_l0_sub, eta)              = {corr_sub_eta:.6f}")
-    print(f"  Pearson r(delta_Delta_l0_sub, 1 - CT/Cfree) = {corr_dD_ct:.6f}")
-    print(f"  BPZ null-state defect: d=2.00 -> {bpz_arr[0]:.5f}, d=3.00 -> {bpz_arr[4]:.5f}, d=3.95 -> {bpz_arr[-1]:.5f}")
+    print("\n=== Hidden Invariant & Obstruction Diagnostics (Ising ref vs. min-C_T scan at Lambda=11) ===")
+    print(f"  [Ising ref] Pearson r(dDelta_l0, 1 - CT/Cf) = {corr_ising['pearson_r_dDelta_vs_1minusCT']:.6f}, "
+          f"r(dDelta_l0, eta) = {corr_ising['pearson_r_dDelta_vs_eta']:.6f}")
+    print(f"  [Ising ref] BPZ defect: d=2.00 -> {corr_ising['bpz_null_state_defect'][0]:.6e}, "
+          f"d=3.00 -> {corr_ising['bpz_null_state_defect'][4]:.6f}, d=3.95 -> {corr_ising['bpz_null_state_defect'][-1]:.6f}")
+    print(f"  [min-C_T  ] Pearson r(dDelta_l0, 1 - CT/Cf) = {corr_minct['pearson_r_dDelta_vs_1minusCT']:.6f}, "
+          f"r(dDelta_l0, eta) = {corr_minct['pearson_r_dDelta_vs_eta']:.6f}")
+    print(f"  [min-C_T  ] BPZ defect: d=2.00 -> {corr_minct['bpz_null_state_defect'][0]:.6f}, "
+          f"d=3.00 -> {corr_minct['bpz_null_state_defect'][4]:.6f}, d=3.95 -> {corr_minct['bpz_null_state_defect'][-1]:.6f}")
 
     output = {
         "metadata": {
@@ -1212,25 +1308,16 @@ def main():
             "benchmarks": BENCH,
         },
         "hard_verification_controls": controls,
-        "continuous_d_homotopy_L11": d_homotopy,
+        "continuous_d_ising_ref_L11": d_homotopy_ising_ref,
+        "continuous_d_minCT_scan_L11": d_homotopy_min_ct,
         "high_order_convergence": high_order,
         "d3_fine_kink_L11": {
             "Delta_sigma": [float(x) for x in ds_fine_3d],
             "Delta_eps_max": de_fine_3d,
             "CT_ratio": ct_fine_3d,
         },
-        "obstruction_correlations": {
-            "d_values": [float(x) for x in d_arr],
-            "delta_p_l0_sub": [float(x) for x in sub_dp],
-            "rel_delta_p_l0_sub": [float(x) for x in rel_sub_arr],
-            "delta_Delta_l0_sub": [float(x) for x in sub_dD],
-            "one_minus_CT_ratio": [float(x) for x in one_minus_ct],
-            "eta": [float(x) for x in eta_arr],
-            "bpz_null_state_defect": [float(x) for x in bpz_arr],
-            "pearson_r_sub_vs_1minusCT": corr_sub_ct,
-            "pearson_r_sub_vs_eta": corr_sub_eta,
-            "pearson_r_dDelta_vs_1minusCT": corr_dD_ct,
-        },
+        "obstruction_correlations": corr_ising,
+        "obstruction_correlations_minCT_scan": corr_minct,
     }
 
     out_path = os.path.join(DATA_DIR, "exp12a_extremal_functional_d_interp.json")

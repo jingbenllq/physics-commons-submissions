@@ -56,47 +56,51 @@ C_LIGHTGRAY = "#d5dbe0"
 # =============================================================================
 ax = axes[0, 0]
 obs = d12a["obstruction_correlations"]
+obs_mct = d12a["obstruction_correlations_minCT_scan"]
 d_vals = np.array(obs["d_values"])
 bpz_def = np.array(obs["bpz_null_state_defect"])
+bpz_mct = np.array(obs_mct["bpz_null_state_defect"])
 one_minus_ct = np.array(obs["one_minus_CT_ratio"])
 dDelta_l0 = np.array(obs["delta_Delta_l0_sub"])
 r_dDelta_ct = obs["pearson_r_dDelta_vs_1minusCT"]
 
-l1, = ax.plot(d_vals, bpz_def, "-o", color=C_RED, lw=2.1, ms=5.8,
-              label=r"BPZ level-2 defect $\mathcal{D}_{\mathrm{BPZ}}$ ($\Lambda=11$)")
-l2, = ax.plot(d_vals, one_minus_ct, "--s", color=C_BLUE, lw=1.9, ms=5.3,
-              label=r"Central-charge deficit $1 - C_T/C_T^{\mathrm{free}}$")
+l1, = ax.plot(d_vals, bpz_def, "-o", color=C_RED, lw=2.1, ms=5.6,
+              label=r"BPZ defect $\mathcal{D}_{\mathrm{BPZ}}$ (Ising ref, $\Lambda=11$)")
+l1m, = ax.plot(d_vals, bpz_mct, ":o", color=C_ORANGE, lw=1.4, ms=3.8, alpha=0.85,
+               label=r"BPZ defect (min-$C_T$ scan, $\Lambda=11$)")
+l2, = ax.plot(d_vals, one_minus_ct, "--s", color=C_BLUE, lw=1.8, ms=5.0,
+              label=r"$1 - C_T/C_T^{\mathrm{free}}$ (Ising ref, $\Lambda=11$)")
 
-# Exact d=2 Lambda=13 endpoint marker
+# Separate fixed-Ising Lambda=13 anchor marker at d=2
 bpz_d2_L13 = d12a["high_order_convergence"]["Lambda13"]["d2"]["bpz_null_state_defect"]
-l4 = ax.scatter([2.0], [bpz_d2_L13], marker="*", s=95, color=C_PURPLE, zorder=7,
-                label=rf"$d=2, \Lambda=13$ null closure (${bpz_d2_L13:.1e}$)")
+l4 = ax.scatter([2.0], [bpz_d2_L13], marker="*", s=105, color=C_PURPLE, zorder=7,
+                label=rf"Anchor $d=2, \Lambda=13$ (${bpz_d2_L13:.2e}$)")
 
 ax.axvline(3.0, color=C_GRAY, ls=":", lw=1.3, alpha=0.85)
-ax.text(3.04, 0.245, r"$d=3$ Ising" + "\n" + rf"$\mathcal{{D}}_{{\mathrm{{BPZ}}}}={bpz_def[4]:.3f}$",
-        fontsize=8.0, color="#333333",
-        bbox=dict(boxstyle="round,pad=0.2", fc="white", ec=C_LIGHTGRAY, lw=0.6, alpha=0.9))
+ax.text(3.04, 0.275, r"$d=3$ Ising ($\Lambda=11$)" + "\n" + rf"$\mathcal{{D}}_{{\mathrm{{BPZ}}}}={bpz_def[4]:.3f}$",
+        fontsize=7.8, color="#333333",
+        bbox=dict(boxstyle="round,pad=0.2", fc="white", ec=C_LIGHTGRAY, lw=0.6, alpha=0.92))
 
-ax.set_title(r"(a) Stage A1: Homotopy $d\in[2,4]$, BPZ defect & $\ell=0$ gap", fontsize=10.8, pad=8)
+ax.set_title(r"(a) Stage A1: Ising-ref homotopy $d\in[2,4]$, BPZ & $\ell=0$ gap", fontsize=10.6, pad=8)
 ax.set_xlabel("Spacetime dimension $d$", fontsize=9.6)
 ax.set_ylabel(r"BPZ defect & $1-C_T/C_T^{\mathrm{free}}$", fontsize=9.2)
 ax.set_xlim(1.90, 4.05)
-ax.set_ylim(-0.03, 0.78)
+ax.set_ylim(-0.03, 0.88)
 ax.grid(True, alpha=0.25, ls="--")
 
 ax_r = ax.twinx()
-l3, = ax_r.plot(d_vals, dDelta_l0, "-.^", color=C_TEAL, lw=2.0, ms=5.8,
-                label=rf"$\ell=0$ gap $\Delta\Delta_{{\ell=0}}$ ($r={r_dDelta_ct:.3f}$)")
+l3, = ax_r.plot(d_vals, dDelta_l0, "-.^", color=C_TEAL, lw=2.0, ms=5.6,
+                label=rf"$\Delta\Delta_{{\ell=0}}$ (Ising ref, $r={r_dDelta_ct:.3f}$)")
 ax_r.set_ylabel(r"$\ell=0$ gap $\Delta_{\mathrm{EFM}}-\Delta_{\mathrm{inv}}$", fontsize=9.2, color=C_TEAL)
 ax_r.tick_params(axis="y", labelcolor=C_TEAL)
-ax_r.set_ylim(-0.12, 2.95)
+ax_r.set_ylim(-0.12, 3.65)
 
-lines_a = [l1, l2, l3, l4]
+lines_a = [l1, l1m, l2, l3, l4]
 labels_a = [ln.get_label() for ln in lines_a]
-ax.legend(lines_a, labels_a, loc="upper left", fontsize=7.1, frameon=True, framealpha=0.94)
+ax.legend(lines_a, labels_a, loc="upper left", fontsize=6.7, frameon=True, framealpha=0.94)
 
 # Inset: Sequential crossing closure at d=3, Lambda=13
-ax_in_a = inset_axes(ax, width="38%", height="32%", loc="upper right",
+ax_in_a = inset_axes(ax, width="37%", height="31%", loc="upper right",
                      bbox_to_anchor=(0.0, -0.02, 0.99, 0.99), bbox_transform=ax.transAxes)
 ax_in_a.set_facecolor("white")
 ax_in_a.patch.set_alpha(0.96)
@@ -107,10 +111,10 @@ sbars = ax_in_a.bar(seq_labels, seq_vals, color=[C_RED, C_ORANGE, C_PURPLE, C_BL
                     width=0.58, edgecolor="black", lw=0.55)
 ax_in_a.set_yscale("log")
 ax_in_a.set_ylim(1.5e-4, 0.95)
-ax_in_a.set_title(r"$d=3,\Lambda=13$ crossing residual", fontsize=7.4, pad=3)
-ax_in_a.tick_params(labelsize=6.6)
-ax_in_a.text(0.32, 0.68, r"$\varepsilon$: 99.35% of" + "\nNG $L^2$ norm",
-             transform=ax_in_a.transAxes, fontsize=6.6, color="#222222",
+ax_in_a.set_title(r"$d=3,\Lambda=13$ crossing residual", fontsize=7.3, pad=3)
+ax_in_a.tick_params(labelsize=6.5)
+ax_in_a.text(0.24, 0.64, r"$\|\delta g_\varepsilon\|_2/\sum\|\delta g_c\|_2$" + "\n" + r"$=99.35\%$ on $[.15,.5]^2$",
+             transform=ax_in_a.transAxes, fontsize=6.2, color="#222222",
              bbox=dict(boxstyle="round,pad=0.2", fc="#eef7f5", ec=C_TEAL, lw=0.6))
 
 # =============================================================================
