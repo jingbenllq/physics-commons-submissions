@@ -1,0 +1,65 @@
+﻿==============================================================================
+OPENRSI PHYSICS COMMONS PROBLEM 9 (FACE MAGIC STATE STABILIZER RANK)
+EXACT Q(zeta_12) & Z[omega] CERTIFICATION SUITE
+==============================================================================
+[PASS] Step 1: Exact Q(zeta_12) two-qubit stabilizer basis lift certified (0 error):
+       |E_0> = (1, 0, 0, i)                   stabilized by <ZZ, XY>
+       |E_1> = w^2(-1+i)/2 * (1, 1, 1, -1)    stabilized by <XZ, ZX>
+       |E_2> = w  (-1-i)/2 * (1, i, i, 1)     stabilized by <XX, YZ>
+       Identity: |E_x> = |F>^{otimes 2} + omega^x |G>, ||F^2||^2 = ||G||^2 = 1, <F^2|G> = 0.
+
+[Step 2] Exact Base Cubatures (Z[omega] AND full 2^m-amplitude Q(zeta_12) checks):
+  [PASS] M1: m= 2 (k=1), rank= 2, denom= 3 | Z[w] 0/2 bad | Q(z12) 0/   4 bad | log2(r)/m = 0.500000
+  [PASS] M2: m= 4 (k=2), rank= 3, denom= 3 | Z[w] 0/4 bad | Q(z12) 0/  16 bad | log2(r)/m = 0.396241
+  [PASS] M3: m= 6 (k=3), rank= 6, denom= 9 | Z[w] 0/8 bad | Q(z12) 0/  64 bad | log2(r)/m = 0.430827
+  [PASS] M4: m= 8 (k=4), rank= 9, denom= 9 | Z[w] 0/16 bad | Q(z12) 0/ 256 bad | log2(r)/m = 0.396241
+  [PASS] M5: m=10 (k=5), rank=15, denom=27 | Z[w] 0/32 bad | Q(z12) 0/1024 bad | log2(r)/m = 0.390689
+  [PASS] C0: m=12 (k=6), rank=24, denom=27 | Z[w] 0/64 bad | Q(z12) 0/4096 bad | log2(r)/m = 0.382080
+  [PASS] C1: m=12 (k=6), rank=24, denom=27 | Z[w] 0/64 bad | Q(z12) 0/4096 bad | log2(r)/m = 0.382080
+  [PASS] C2: m=12 (k=6), rank=24, denom=27 | Z[w] 0/64 bad | Q(z12) 0/4096 bad | log2(r)/m = 0.382080
+
+[Step 3] Exact Glued Certificates (Z[omega] Full-Row Verification):
+  [PASS] m=18 (k=9,  C1--M5):       rank=   120, denom=  243 | Z[w] 0/   512 bad | log2(r)/m = 0.383716
+  [PASS] m=20 (k=10, C1--C1):       rank=   189, denom=  243 | Z[w] 0/  1024 bad | log2(r)/m = 0.378112 (all legs (63,63,63))
+         Intermediate C1--C0_1 (k=10): rank=189, exit leg (idx 8) hist=(57, 69, 63)
+  [PASS] m=28 (k=14, L=3, pi=(2, 0, 1)): rank=  1494, denom= 2187 | Z[w] 0/ 16384 bad | log2(r)/m = 0.376606
+  [PASS] m=36 (k=18, L=4, C1--C0_1--C0_2--C1): rank= 11835, denom=19683 | Z[w] 0/262144 bad (1.50s)!
+
+[Step 4] Exact Cross-Block Transfer Matrix & Pure-Integer Proof that rho < 3945:
+  Gluing spec: pi1=(1, 0, 2), pi2=(1, 0, 2), pi3=(1, 2, 0)
+  Interior free legs: legA=8 (hist=[4005, 3897, 3933]), legB=9 (hist=[4005, 3933, 3897])
+  Periodic gluing permutation: pi_ext=(1, 2, 0) (even cyclic shift=True; 32 tied even-shift optima share this char poly)
+  T_cross = [[1359, 1287, 1359], [1359, 1287, 1251], [1287, 1359, 1287]]
+  M = T_cross * P(pi_ext) = [[1359, 1359, 1287], [1251, 1359, 1287], [1287, 1287, 1359]]
+  Exact char poly: p(x) = x^3 - 4077*x^2 + 527796*x - 20575296
+  Scaled (x = 9*u): p(9u)/729 = u^3 - 453*u^2 + 6516*u - 28224
+  [PROVED IN PURE INTEGER ARITHMETIC]:
+    p'(x) > 0 for all x >= 3944 (vertex c2/3 = 4077/3 < 3944, p'(3944) = 15033828 > 0)
+    p(3944) = -7780960 < 0 < p(3945) = 7260624
+    Rational bracket: 3944.5174 < rho(M) < 3944.5175 < 3945  (Q.E.D.)!
+
+  50-digit Perron-Frobenius root:
+    rho(M)      = 3944.5174253439097330139207849299472
+    gamma_new   = 0.37330103423467218264683158789056788
+    gamma_old   = 0.37330654952815065250758249300355479  (log2(3945)/32)
+    improvement = 5.51529347846986e-6
+
+[Step 5] Exact Finite Ranks for Periodic Cross-Block Chain at m = 32t + 4 (t = 1..10):
+   t |   m |           Cross-Block Rank |             Prior 3*3945^t |            Terms Saved |  log2(chi/3)/(m-4)
+  ----------------------------------------------------------------------------------------------------------------
+   1 |  36 |                     11,835 |                     11,835 |                      0 |     0.373306549528
+   2 |  68 |                 46,683,459 |                 46,689,075 |                  5,616 |     0.373303837885
+   3 | 100 |            184,143,722,571 |            184,188,400,875 |             44,678,304 |     0.373302903749
+   4 | 132 |        726,358,122,623,763 |        726,623,241,451,875 |        265,118,828,112 |     0.373302436373
+   5 | 164 |  2,865,132,271,726,227,099 |  2,866,528,687,527,646,875 |  1,396,415,801,419,776 |     0.373302155945
+   6 | 196 | 11,301,564,171,737,936,472,291 | 11,308,455,672,296,566,921,875 | 6,891,500,558,630,449,584 |     0.373301968994
+   7 | 228 | 44,579,216,809,062,539,459,945,451 | 44,611,857,627,209,956,506,796,875 | 32,640,818,147,417,046,851,424 |     0.373301835457
+   8 | 260 | 175,843,497,511,531,297,013,393,449,395 | 175,993,778,339,343,278,419,313,671,875 | 150,280,827,811,981,405,920,222,480 |     0.373301735304
+   9 | 292 | 693,617,740,067,653,628,724,150,307,050,555 | 694,295,455,548,709,233,364,192,435,546,875 | 677,715,481,055,604,640,042,128,496,320 |     0.373301657407
+  10 | 324 | 2,735,987,262,224,522,309,101,779,850,626,407,811 | 2,738,995,572,139,657,925,621,739,158,232,421,875 | 3,008,309,915,135,616,519,959,307,606,014,064 |     0.373301595090
+
+  [PASS] Direct point-level cross-check for t=2 (m=68): sum_v histB[v] * histA[pi_ext(v)] = 46,683,459 (EXACT MATCH!)
+
+[SAVED] Certificates written to certificates/
+
+ALL EXACT VERIFICATIONS PASSED (0 errors) in 11.88s.

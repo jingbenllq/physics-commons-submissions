@@ -1,0 +1,17 @@
+﻿==============================================================================
+PROBLEM 9 OFFICIAL SUBMISSION/DECOMPOSITIONS.JSON EXACT Z[zeta_12] VERIFIER
+==============================================================================
+[PASS] Canonical identity (3 - sqrt(3)) * |F_unit>^{otimes 2} == |F_canon>^{otimes 2} verified exactly.
+[BUILT] Wrote submission/decompositions.json (185,011 bytes).
+  [PASS] m= 1: rank=  2 (|0> + (-1+z+z^2-z^3)|1>, checker supplies coefficients)
+  [PASS] m= 2: rank=  2 | Z[z12] 0/      4 bad | max|c|=     2 | log2(r)/m=0.500000 | checker-auto (cross-checked Z[z12])
+  [PASS] m= 4: rank=  3 | Z[z12] 0/     16 bad | max|c|=     4 | log2(r)/m=0.396241 | checker-auto (cross-checked Z[z12])
+  [PASS] m= 6: rank=  6 | Z[z12] 0/     64 bad | max|c|=    12 | log2(r)/m=0.430827 | checker-auto (cross-checked Z[z12])
+  [PASS] m= 8: rank=  9 | Z[z12] 0/    256 bad | max|c|=    32 | log2(r)/m=0.396241 | checker-auto (cross-checked Z[z12])
+  [PASS] m=10: rank= 15 | Z[z12] 0/   1024 bad | max|c|=    52 | log2(r)/m=0.390689 | checker-auto (cross-checked Z[z12])
+  [PASS] m=12: rank= 24 | Z[z12] 0/   4096 bad | max|c|=   120 | log2(r)/m=0.382080 | checker-auto (cross-checked Z[z12])
+  [PASS] m=14: rank= 45 | Z[z12] 0/  16384 bad | max|c|=   388 | log2(r)/m=0.392275 | submitted Z[z12] coeffs
+  [PASS] m=18: rank=120 | Z[z12] 0/ 262144 bad | max|c|=  2508 | log2(r)/m=0.383716 | submitted Z[z12] coeffs
+  [PASS] m=20: rank=189 | Z[z12] 0/1048576 bad | max|c|=  5792 | log2(r)/m=0.378112 | submitted Z[z12] coeffs
+
+ALL SUBMISSION JSON EXACT CHECKS PASSED (0 errors) in 11.54s.
