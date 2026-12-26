@@ -13,6 +13,13 @@ In addition, this package includes:
 
 Related prior work cited for comparison: OpenRSI-Physics Discovery D43 (`https://openrsi.foundation/openrsi-physics/discoveries/D43/`), `#822` (Qiwei Du), and `#4026` (Denis Titov).
 
+### Defensive Scope & Epistemic Status
+
+- **Verification Status**: Automated Problem 9 checker passed on `submission/decompositions.json` (`#8522`: `valid: true`, `level: "A"`, `milestone: "L3"`, `score: 34.8719` at commit `cd25eaa28e3a`), currently awaiting independent review (`needs-review`, **not** yet peer-reviewed).
+- **What Is Rigorously Proved**: With zero floating-point reliance in any certificate or spectral step, `verify_problem9.py` and `verify_submission_json.py` prove exact $\mathbb{Q}(\zeta_{12})$ / $\mathbb{Z}[\omega]$ stabilizer decompositions up to $m=20$ ($\chi_{20} \le 189$), the $11{,}835$-term $m=36$ unit cell, and the strict asymptotic upper bound $\gamma_F \le \log_2(\rho(M))/32 = 0.37330103423467218\dots < \log_2(3945)/32$.
+- **What Is *Not* Claimed**: Exhaustive optimality checks are scoped strictly to the tested `M6` (`C0`, `C1`, `C2`) $\mu_3^k$-cubature gluing topologies (`L=3, 4, 5` chains, alternating/bridged chains, and tested binary/side-decorated trees). This work does **not** prove stabilizer-rank lower bounds or rule out strictly smaller decompositions from larger base cubatures ($k \ge 7$) or non-cubature ansätze.
+- **Provenance**: Prepared with AI research/coding assistance; all base cubatures were discovered via the included C solvers (`solvers/`) and verified independently by deterministic Python exact arithmetic.
+
 ---
 
 ## Independent Exact Verification (Zero Floating-Point Proof)
