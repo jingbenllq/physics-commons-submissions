@@ -17,13 +17,19 @@ Verifies:
      three steps (W_0 = 0 via Laplace exponential growth; W_2|_Hsym = 0 via
      opposite-sign s-cut l=2 & u-cut l=0 PSD; W_4^cross = 0 via diagonal-maximum
      exponential growth, illustrated on an explicit contact-vanishing state),
-     plus extension to arbitrary real subtraction point s_0 and single-mode
-     functional-equation pole-lattice obstruction.
+      plus diagnostic pole scan for s_0 != c (noting explicitly that Lemma 1's
+      deg_{q_w^2} <= 2 bound fails for s_0 != c, restricting Theorem 1 to s_0 = c).
   5. Obstruction Theorem 2 (ISO(1,2) UV-Positivity Obstruction): exact
-     forward-endpoint dichotomy identities D_s + D_u > 0 and D_u(k1,k2,k2,k1) > 0,
-     explicit 2x2 Gram-matrix counterexamples on both s_|| and u_|| cuts for
-     factorized smearing AND for a non-factorized v2-inspired shifted cutoff.
-  6. Measure cuts (monodromy cut, half-space sqrt(-t_||) continuum branch point
+      forward-endpoint dichotomy identities D_s + D_u > 0 and D_u(k1,k2,k2,k1) > 0,
+      explicit 2x2 Gram-matrix counterexamples on both s_|| and u_|| cuts for
+      factorized smearing AND for a non-factorized v2-inspired shifted cutoff.
+  6. Literal arXiv:2610.19149v1 eq. (5.40) kernel -1/(s_h^2 u_h) at fixed w_||:
+      50-digit 2SDR contour check, flat-space & half-space infinite Catalan EFT
+      series, positive M^2 > 0 singularity spectrum for nonnegative measures,
+      exact Catalan-Chebyshev collapse for zero-mean signed measures (l=0, l=2),
+      u-cut positivity failure of the t<->u symmetrized kernel, and 2x2 ISO(1,2)
+      Gram-matrix counterexample directly for -1/(s_h^2 u_h).
+  7. Measure cuts (monodromy cut, half-space sqrt(-t_||) continuum branch point
      vs. DD-strip meromorphicity, Jacobian endpoint singularity, Gram-determinant
      crossing), single-standing-wave graviton IR scaling (15+2*pi^2)/(36*pi^2) Y_0^2,
      and localized Gaussian packet boundary-local error fractions.
@@ -468,13 +474,24 @@ def verify_section3_obstruction1() -> None:
     assert moments[-1] / moments[-2] > a_max_seen * 0.9, "Asymptotic growth rate should approach a_max"
     print(f"[PASS] Step 3 verified: p=1,2 vanish (contact-vanishing state), yet p>=3 explodes strictly positively as ~{a_max_seen}^p!")
 
-    # Extension to arbitrary real subtraction point Omega = 1/(s_|| - s_0)^3:
-    # Check M_s^2 = s_0 - (k1-k2)^2 (worst case k1=k2 => s_0) and M_u^2 = u_+ - (k1-k4)^2 (worst case k1=k4 => u_+)
-    # where u_+ = 0.5 * ((c - s_0) + sqrt((c - s_0)^2 + 4*(c - s_0)*q_w^2)) when s_0 < c
-    # (and for s_0 >= c, M_s^2 = s_0 >= c > 0!).
+    # Diagnostic scan for arbitrary real subtraction point s_0 != c (NOT extending Theorem 1 to signed measures!):
+    # First verify explicitly that Lemma 1 (deg_{q_w^2} <= 2) FAILS for s_0 != c:
+    # For X^3 at delta_s = s_0 - c, [s'^2](X^3)_even contains -24*(s_0 - c)*q_w^6 != 0!
+    sp_v, delta_s, qw2_s, kt2_s, ku2_s = sp.symbols("sp_v delta_s qw2_s kt2_s ku2_s")
+    sig_sub = sp_v + delta_s
+    D2_sub = sig_sub * (sig_sub - 4 * qw2_s)
+    A_sub = 2 * (kt2_s**2 + kt2_s * ku2_s + ku2_s**2) + (3 * (kt2_s + ku2_s) - 2 * qw2_s) * sig_sub + 2 * sig_sub**2
+    B_sub = ku2_s - kt2_s
+    X3_even_sub = sp.expand(A_sub**3 + 3 * A_sub * B_sub**2 * D2_sub)
+    c2_X3_s0 = sp.expand(sp.series(X3_even_sub, sp_v, 0, 3).removeO().coeff(sp_v, 2))
+    qw6_coeff = sp.factor(sp.Poly(c2_X3_s0, qw2_s).nth(3))
+    assert sp.simplify(qw6_coeff - (-24 * delta_s)) == 0
+    print(f"\n[NOTE] Lemma 1 failure for s_0 != c: [s'^2, q_w^6](X^3)_even = {qw6_coeff} != 0 (cubic in q_w^2).")
+    print("       Obstruction Theorem 1 is therefore strictly restricted to the canonical kernel s_0 = c.")
+
     c_num = 0.16
     qw_num = 0.15
-    print(f"\nArbitrary real subtraction point s_0 scan (c = {c_num}, q_w = {qw_num}, equal-mode worst case k_i=k):")
+    print(f"\nDiagnostic pole scan for unsmeared / W_0 > 0 scalar probe at s_0 != c (c = {c_num}, q_w = {qw_num}):")
     for s0 in [-0.20, 0.0, 0.08, 0.16, 0.30]:
         Ms2 = s0  # since (k1 - k2)^2 = 0 for k1 = k2
         if c_num - s0 > 0:
@@ -485,7 +502,7 @@ def verify_section3_obstruction1() -> None:
         assert max_pos > 0, f"Expected at least one positive real pole at s0={s0}"
         Mu2_str = f"{Mu2:.6f}" if Mu2 is not None else "complex/<=0"
         print(f"  s_0 = {s0:+.2f} -> M_s^2 = {Ms2:+.6f}, M_u^2 = {Mu2_str:>11s}, max_real_pole = {max_pos:+.6f} > 0")
-    print("[PASS] For every real s_0 in R, at least one cut has a strictly positive real M^2 pole -> infinite 1/M^2 series.")
+    print("[PASS] Diagnostic pole scan verified (unsmeared / W_0 > 0 only; signed W_0 = 0 at s_0 != c not claimed).")
 
     # Single-mode functional equation pole-lattice obstruction:
     # Suppose Phi(z) + (1/2) Phi(z + Delta) = P(1/z) where Delta = 4 k^2 > 0, P != 0 is polynomial in 1/z.
@@ -799,11 +816,197 @@ def verify_section5_cuts_and_boundary() -> None:
     print("[PASS] Boundary-local wall-layer fractions decay super-exponentially as O(exp(-2*sigma^2*y_0^2)).")
 
 
+def verify_section6_eq540_kernel() -> None:
+    section("SECTION 6: Literal arXiv:2610.19149v1 Eq. (5.40) Kernel -1/(s_h^2 u_h) at Fixed w_||")
+    mp.mp.dps = 50
+
+    # 6A. 50-digit Cauchy contour verification of exact 2SDR for -M/(s_h^2 u_h) (k_0 = 0 slice)
+    def run_540_contour(M_val, kt, ku, qw):
+        M2v = mp.mpf(M_val)**2
+        kt2v = mp.mpf(kt)**2; ku2v = mp.mpf(ku)**2; qw2v = mp.mpf(qw)**2
+        R = mp.mpf("2.0"); N = 128
+
+        def M_res(s, t, u):
+            return 1 / (M2v - s) + 1 / (M2v - t) + 1 / (M2v - u)
+
+        I_unsym = mp.mpc(0); I_sym = mp.mpc(0)
+        for j in range(N):
+            sig = R * mp.exp(2 * mp.pi * mp.j * j / N)
+            dsig = 2 * mp.pi * mp.j * sig / N
+            D = sig * mp.sqrt(1 - 4 * qw2v / sig)
+            tp = (-sig + D) / 2; up = (-sig - D) / 2
+            sv = sig + kt2v + ku2v; tv = tp - kt2v; uv = up - ku2v
+            mv = M_res(sv, tv, uv)
+            I_unsym += (-mv / (sv**2 * uv)) * dsig / (2 * mp.pi * mp.j)
+            I_sym += (-mv / (2 * sv**2) * (1 / uv + 1 / tv)) * dsig / (2 * mp.pi * mp.j)
+
+        sig_s = M2v - kt2v - ku2v
+        D_s = sig_s * mp.sqrt(1 - 4 * qw2v / sig_s)
+        t_s = (-sig_s + D_s) / 2 - kt2v
+        u_s = (-sig_s - D_s) / 2 - ku2v
+        UV_s_u = -1 / (M2v**2 * u_s)
+        UV_s_s = -(1 / u_s + 1 / t_s) / (2 * M2v**2)
+
+        up_u = M2v + ku2v
+        tp_u = -qw2v * up_u / (up_u + qw2v)
+        s_u = -up_u**2 / (up_u + qw2v) + kt2v + ku2v
+        t_u = tp_u - kt2v
+        neg_dsig_dup = up_u * (up_u + 2 * qw2v) / (up_u + qw2v)**2
+        UV_u_u = neg_dsig_dup / (s_u**2 * M2v)
+        UV_u_s = neg_dsig_dup * (1 / M2v + 1 / t_u) / (2 * s_u**2)
+
+        err_u = abs(I_unsym - (UV_s_u + UV_u_u))
+        err_s = abs(I_sym - (UV_s_s + UV_u_s))
+        assert err_u < mp.mpf("1e-45") and err_s < mp.mpf("1e-45")
+        return mp.re(I_unsym), UV_s_u, UV_u_u, err_u, UV_s_s, UV_u_s, err_s
+
+    Iu_f, Us_f, Uu_f, eu_f, Uss_f, Uus_f, es_f = run_540_contour("2.3", "0", "0", "0.19")
+    Iu_h, Us_h, Uu_h, eu_h, Uss_h, Uus_h, es_h = run_540_contour("2.3", "0.17", "0.29", "0.19")
+    assert Uus_f < 0 and Uus_h < 0
+    print(f"[PASS] 6A. 50-digit 2SDR contour for eq. (5.40) -1/(s_h^2 u_h):")
+    print(f"       Flat space:  |LHS-RHS| = {mp.nstr(eu_f, 3)} (unsym, UV_s={mp.nstr(Us_f, 6)}, UV_u={mp.nstr(Uu_f, 6)})")
+    print(f"                    |LHS-RHS| = {mp.nstr(es_f, 3)} (sym,   UV_s={mp.nstr(Uss_f, 6)}, UV_u={mp.nstr(Uus_f, 6)} < 0 -> POSITIVITY BROKEN!)")
+    print(f"       Half-space:  |LHS-RHS| = {mp.nstr(eu_h, 3)} (unsym, UV_s={mp.nstr(Us_h, 6)}, UV_u={mp.nstr(Uu_h, 6)})")
+    print(f"                    |LHS-RHS| = {mp.nstr(es_h, 3)} (sym,   UV_s={mp.nstr(Uss_h, 6)}, UV_u={mp.nstr(Uus_h, 6)} < 0 -> POSITIVITY BROKEN!)")
+
+    # 6B. Exact flat-space infinite Catalan EFT tower & symmetrized negative u-cut weight
+    M2, kt2, ku2, qw2, y, z, U = sp.symbols("M2 kt2 ku2 qw2 y z U", positive=True)
+    lam_s_flat = 2 / (M2**2 * (M2 + M2 * sp.sqrt(1 - 4 * qw2 / M2)))
+    lam_u_flat = (M2 + 2 * qw2) / M2**4
+    ser_flat = sp.series(lam_s_flat + lam_u_flat, M2, sp.oo, 10).removeO()
+    expected_cat = 2 / M2**3 + 3 * qw2 / M2**4 + sum(
+        (sp.binomial(2 * n, n) // (n + 1)) * qw2**n / M2**(3 + n) for n in range(2, 7)
+    )
+    assert sp.simplify(ser_flat - expected_cat) == 0
+    print(f"[PASS] 6B. Flat-space eq. (5.40) resonance expansion = 2/M^6 + 3*qw^2/M^8 + sum_{{n>=2}} C_n * qw^(2n) / M^(6+2n) (INFINITE tower even in flat space!).")
+
+    # Contour check on bulk EFT operators X^1..X^6 (flat space vs half-space)
+    def eft_X_540(kt_v, ku_v, qw_v):
+        kt2v = mp.mpf(kt_v)**2; ku2v = mp.mpf(ku_v)**2; qw2v = mp.mpf(qw_v)**2
+        R = mp.mpf("2.0"); N = 128; vals = []
+        for p in range(1, 7):
+            tot = mp.mpc(0)
+            for j in range(N):
+                sig = R * mp.exp(2 * mp.pi * mp.j * j / N)
+                dsig = 2 * mp.pi * mp.j * sig / N
+                D = sig * mp.sqrt(1 - 4 * qw2v / sig)
+                tp = (-sig + D) / 2; up = (-sig - D) / 2
+                sv = sig + kt2v + ku2v; tv = tp - kt2v; uv = up - ku2v
+                tot += -((sv**2 + tv**2 + uv**2)**p) / (sv**2 * uv) * dsig / (2 * mp.pi * mp.j)
+            vals.append(float(mp.re(tot)))
+        return vals
+
+    xf = eft_X_540("0", "0", "0.19")
+    xh = eft_X_540("0.17", "0.29", "0.19")
+    assert all(abs(v) > 1e-10 for v in xf) and all(abs(v) > 1e-9 for v in xh)
+    print(f"       oint -X^p/(s^2 u) (flat, p=1..6): {[float(f'{v:.3e}') for v in xf]}")
+    print(f"       oint -X^p/(s_h^2 u_h) (half, p=1..6): {[float(f'{v:.3e}') for v in xh]}")
+
+    # 6C. Symbolic positivity of all M^2 > 0 singularities for half-space -1/(s_h^2 u_h)
+    denom_im = sp.factor(sp.expand((2 * ku2 + y)**2 + y * (4 * qw2 - y)))
+    assert sp.expand(denom_im - 4 * (ku2**2 + ku2 * y + qw2 * y)) == 0
+    sig0 = -ku2**2 / (ku2 + qw2)
+    D0 = -ku2 * (ku2 + 2 * qw2) / (ku2 + qw2)
+    dus0 = sp.simplify(-sp.Rational(1, 2) * (1 + (sig0 - 2 * qw2) / D0))
+    res_s = sp.factor(-1 / ((kt2 + ku2 * qw2 / (ku2 + qw2))**2 * dus0))
+    assert sp.simplify(res_s - ku2 * (ku2 + 2 * qw2) / (kt2 * ku2 + kt2 * qw2 + ku2 * qw2)**2) == 0
+    su_U = kt2 + ku2 - U**2 / (U + qw2)
+    assert sp.simplify(U * (U + 2 * qw2) / ((U - ku2) * (U + qw2)**2 * su_U**2) - (1 / (U - ku2)) * sp.diff(1 / su_U, U)) == 0
+    # Strict upper bound M_u^2 < kt^2 + qw^2 < kt^2 + ku^2 + 4*qw^2:
+    Sk = sp.Symbol("S_k", nonnegative=True)
+    assert sp.expand((Sk + 2 * qw2)**2 - (Sk**2 + 4 * Sk * qw2)) == 4 * qw2**2
+    print("[PASS] 6C. All M^2 > 0 singularities of eq. (5.40) kernel verified symbolically:")
+    print("       (1) s-cut branch cut on (kt^2+ku^2, kt^2+ku^2+4*qw^2) with strictly positive spectral density (denom = 4*(ku^4+(ku^2+qw^2)*y) > 0).")
+    print("       (2) s-cut simple pole at M_p^2 = kt^2 + ku^2*qw^2/(ku^2+qw^2) with residue = ku^2*(ku^2+2*qw^2)/(kt^2*ku^2+kt^2*qw^2+ku^2*qw^2)^2 > 0.")
+    print("       (3) u-cut double pole at M_u^2 < kt^2 + qw^2 < kt^2+ku^2+4*qw^2 with positive double-pole coeff 1/(M_u^2*(-s_u'(U_p))) > 0.")
+
+    # 6D. Exact Catalan-Chebyshev induction for zero-mean signed measures (W_0 = 0 => W_{2m} = 0 for all m >= 1)
+    f_base = 2 / (1 + sp.sqrt(1 - 4 * z))
+    s0_ser = sp.series(f_base, z, 0, 13).removeO()
+    s2_ser = sp.series(sp.chebyshevt(2, sp.sqrt(1 - 4 * z)) * f_base, z, 0, 13).removeO()
+    assert sp.expand(sp.chebyshevt(2, sp.sqrt(1 - 4 * z)) - (1 - 8 * z)) == 0
+    for m in range(1, 13):
+        C_m = sp.binomial(2 * m, m) // (m + 1)
+        C_mm1 = sp.binomial(2 * (m - 1), m - 1) // m
+        assert s0_ser.coeff(z, m) == C_m
+        assert s2_ser.coeff(z, m) == -sp.Rational(4 * m + 10, m + 1) * C_mm1
+    print("[PASS] 6D. Catalan-Chebyshev zero-mean signed-measure collapse verified for m = 1..12:")
+    print("       l=0 coeff = +C_m > 0,  l=2 coeff = -(4m+10)/(m+1)*C_{m-1} < 0  =>  W_{2m}|_Hsym = 0 for all m >= 1!")
+
+    # 6E. Literal eq. (5.40) kernel 2x2 ISO(1,2) Gram-matrix counterexample (x = 1.0, kA = 0.1, kB = 0.2, q_max = 0.4)
+    x_v = 1.0; kA = 0.1; kB = 0.2; q_max = 0.4
+
+    def T_ell_np(ell, z_v):
+        if abs(z_v) <= 1.0:
+            return math.cos(ell * math.acos(z_v))
+        if z_v > 1.0:
+            return math.cosh(ell * math.acosh(z_v))
+        return ((-1)**ell) * math.cosh(ell * math.acosh(-z_v))
+
+    def gram_540_s(ell):
+        pairs = {(0, 0): (kA, kA, kA, kA), (1, 1): (kB, kB, kB, kB), (0, 1): (kA, kA, kB, kB)}
+        G = np.zeros((2, 2))
+        for (i, j), (a, b, c_, d) in pairs.items():
+            cs = a**2 + b**2 + c_**2 + d**2
+            sig = x_v - cs
+            l1 = x_v**2 - 2 * x_v * (a**2 + b**2) + (a**2 - b**2)**2
+            l2 = x_v**2 - 2 * x_v * (c_**2 + d**2) + (c_**2 - d**2)**2
+            # Literal Dong v1 eq. (5.40): s_h = s_p - k_s^2, t_h = t_p - k_t^2, u_h = k_0^2 - s_h - t_h
+            # Image signs (+1, -1, -1, +1) satisfy k_0 = a - b - c_ + d == 0 on ALL three pairs!
+            k0_v = a - b - c_ + d
+            ks2_v = (a - b)**2; kt2_v = (a - c_)**2
+            def integ(q):
+                tp = 0.5 * (-sig + math.sqrt(sig * (sig - 4 * q**2)))
+                sh = x_v - ks2_v; th = tp - kt2_v
+                uh = k0_v**2 - sh - th
+                cos_s = (2 * x_v * tp + x_v**2 - cs * x_v + (a**2 - b**2) * (c_**2 - d**2)) / math.sqrt(l1 * l2)
+                return (1.0 - q / q_max)**3 * (-1.0 / (sh**2 * uh)) * T_ell_np(ell, cos_s)
+            val, _ = integrate.quad(integ, 0.0, q_max, epsabs=1e-12, epsrel=1e-11, limit=200)
+            G[i, j] = G[j, i] = val
+        return np.linalg.eigvalsh(G)[0]
+
+    def gram_540_u(ell):
+        pairs = {(0, 0): (kA, kA, kA, kA), (1, 1): (kB, kB, kB, kB), (0, 1): (kA, kB, kB, kA)}
+        G = np.zeros((2, 2))
+        for (i, j), (a, b, c_, d) in pairs.items():
+            cs = a**2 + b**2 + c_**2 + d**2
+            l1 = x_v**2 - 2 * x_v * (a**2 + d**2) + (a**2 - d**2)**2
+            l2 = x_v**2 - 2 * x_v * (c_**2 + b**2) + (c_**2 - b**2)**2
+            # Image signs (+1, -1, +1, -1) satisfy k_0 = a - b + c_ - d == 0 on ALL three pairs!
+            k0_v = a - b + c_ - d
+            ks2_v = (a - b)**2; kt2_v = (a + c_)**2
+            def integ(q):
+                tp = -q**2 * x_v / (x_v + q**2)
+                sp_u = cs - x_v**2 / (x_v + q**2)
+                sh = sp_u - ks2_v; th = tp - kt2_v
+                uh = k0_v**2 - sh - th
+                neg_dsp_du = x_v * (x_v + 2 * q**2) / (x_v + q**2)**2
+                om_u = neg_dsp_du / (sh**2 * uh)
+                cos_u = (2 * x_v * tp + x_v**2 - cs * x_v + (a**2 - d**2) * (c_**2 - b**2)) / math.sqrt(l1 * l2)
+                return (1.0 - q / q_max)**3 * om_u * T_ell_np(ell, cos_u)
+            val, _ = integrate.quad(integ, 0.0, q_max, epsabs=1e-12, epsrel=1e-11, limit=200)
+            G[i, j] = G[j, i] = val
+        return np.linalg.eigvalsh(G)[0]
+
+    print(f"\n  6E. Literal eq. (5.40) kernel 2x2 Gram-matrix counterexample (x=1.0, k_A=0.1, k_B=0.2, q_max=0.4):")
+    print(f"      {'ell':>5s} | {'eq.(5.40) s-cut min_eig':>24s} | {'eq.(5.40) u-cut min_eig':>24s}")
+    print("      " + "-" * 60)
+    e540_s, e540_u = {}, {}
+    for ell in [0, 2, 4, 10, 20, 40, 80, 120, 160]:
+        es = gram_540_s(ell); eu = gram_540_u(ell)
+        e540_s[ell] = es; e540_u[ell] = eu
+        print(f"      {ell:5d} | {es:+24.6e} | {eu:+24.6e}")
+    assert e540_s[0] < 0 and e540_u[4] < 0
+    assert e540_s[160] < -100 and e540_u[160] < -100
+    print("[PASS] 6E. Literal eq. (5.40) factorized smearing fails ISO(1,2) PSD (s-cut at ell=0, u-cut at ell=4) and explodes exponentially!")
+
+
 def main() -> int:
     verify_section1_bulk_algebra()
     verify_section2_2sdr_resonance()
     verify_section3_obstruction1()
     verify_section4_obstruction2()
+    verify_section6_eq540_kernel()
     verify_section5_cuts_and_boundary()
     print("\n" + "=" * 78)
     print("ALL VERIFICATION CHECKS PASSED (EXIT 0)")

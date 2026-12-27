@@ -1,118 +1,110 @@
-=== Verification Replay Log: PC-13407 ===
+=== Verification Replay Log: PC-13407 (Revision 2) ===
 Command: python3 -u verify_pc13407.py  (executed locally as: py -3 -u verify_pc13407.py)
 Runtime: Python 3.14.4
 Threads: OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4
-Timestamp: 2026-12-27 06:01:04 UTC
-Elapsed: 3.08s
+Timestamp: 2026-12-27 12:54:21 UTC
+Elapsed: 8.84s
 Exit Code: 0
 ==========================================
 
-========================================================================================
-MODULE 1: SYMBOLIC TREE-LEVEL DILATON EFT FOR ARBITRARY (d, Delta_O)
-========================================================================================
-  <O>               = -F_D**2*m_D**2/Delta_O
-  <0|O|D> = O1      = F_D*m_D**2
-  V_3(k1,k2,k3)     = -(-2*Delta_O*m_D**2 + d*k1sq + d*k2sq + d*k3sq - 2*d*m_D**2 - 2*k1sq - 2*k2sq - 2*k3sq)/(2*F_D)
-  Theta_D(t)        = m_D**2*(-2*Delta_O*t + d*t - 4*m_D**2 - 2*t)/(2*(-m_D**2 + t))
-  Theta_D(0)        = 2*m_D**2   [IDENTICALLY 2*m_D^2 FOR ALL (d, Delta_O)!]
-  WI1 residual      = 0   [EXACT FOR ALL (d, Delta_O)]
-  WI3 residual      = 0   [EXACT FOR ALL (d, Delta_O)]
-  G3 double pole    = -2*F_D**2*m_D**6 / (s - m_D^2)^2
-  G3 single pole    = F_D**2*m_D**4*(-2*Delta_O + d - 2) / (s - m_D^2)
-  Soft bremsstrahlung expansion (p^2=m_D^2, q^2=0, (p+q)^2=m_D^2+2*p.q):
-    1/(p.q) pole    = (m_D**4*(-Delta_O - 2)/2) / (p.q)  [NON-VANISHING FOR ALL m_D != 0!]
-    O((p.q)^0) term = m_D**2*(-Delta_O + d/2 - 1)
-  [PASS] Module 1 verified symbolically for arbitrary (d, Delta_O).
 
-========================================================================================
-MODULE 2: EXACT d=3 LARGE-N O(N) MODEL (Delta_O = 0.5, 1.0, 1.5, 2.0, 2.5)
-========================================================================================
+================================================================================
+MODULE 1: SYMBOLIC TREE-LEVEL DET & EXACT OFF-SHELL REMAINDER q.R_rem
+================================================================================
+  <O>                          = -F_D**2*m_D**2/Delta_O
+  <0|O|D> = O1                 = F_D*m_D**2
+  V_3(k1,k2,k3)                = -(-2*Delta_O*m_D**2 + d*k1sq + d*k2sq + d*k3sq - 2*d*m_D**2 - 2*k1sq - 2*k2sq - 2*k3sq)/(2*F_D)
+  Theta_D(t)                   = -m_D**2*(-2*Delta_O*t_g + d*t_g - 4*m_D**2 - 2*t_g)/(2*(m_D**2 - t_g))
+  Theta_D(0)                   = 2*m_D**2   [IDENTICALLY 2*m_D^2 FOR ALL (d, Delta_O)]
+  WI1 / WI3 residuals          = 0 / 0
+  G3 double / single pole      = (-2*F_D**2*m_D**6) / (s-m_D^2)^2 + (F_D**2*m_D**4*(-2*Delta_O + d - 2)) / (s-m_D^2)
+  Single-soft q.R_rem          = 0  (exact in tree-level DET)
+  Exact double-soft remainder  = -q.R_rem/F_D = (2 m_D^4 - (d-2) m_D^2 (q^2 - p.q)) / (q^2 - 2 p.q)
+    (no 1/(q^2-m_D^2) pole; completely independent of Delta_O!)
+    Off-shell q=lam*n -> 0     : -d*m_D**2/2 - m_D**4*r/2 + m_D**2 - m_D**4/lam + O(lam)
+    On-shell q^2=m_D^2, t=0    : -q.R_rem/F_D = -2*m_D**2  (cancels Theta_D(0) = +2 m_D^2!)
+  Schwartz IBP (d=2 test)      = 0  (-d cancels identically!)
+  [PASS] Module 1 verified symbolically for arbitrary (d, Delta_O, q^2, p.q).
 
---- 2A. Massless Goldstone Pions (kappa = 0, m_pi = 0, eta = 0.8, sigma_bar = sqrt(2)) ---
-Delta_O |        M_D |    Gamma_D |    WI1 err | Re(-F_D^2 s_D)/(De<O>) | Im(-F_D^2 s_D)/(De<O>)
---------------------------------------------------------------------------------------------------
-    0.5 |  1.9990232 |      0.125 |   1.75e-46 |                    1.0 | -0.0312652699740361208
-    1.0 |  1.7881555 |        0.1 |   1.75e-46 |                    1.0 | -0.0279617744210284069
-    1.5 |  1.5487394 |      0.075 |   1.75e-46 |                    1.0 | -0.0242132406760747741
-    2.0 |   1.264664 |       0.05 |   8.76e-47 |                    1.0 | -0.0197680967095611392
-    2.5 | 0.89433984 |      0.025 |   8.76e-47 |                    1.0 | -0.0139767898469102097
+================================================================================
+MODULE 2: EXACT d=3 TWO-SECTOR BMB FLAT-DIRECTION MODEL (ZERO TRACE ANOMALY)
+================================================================================
+  2A. Exact flat-direction limit (delta = g_p = 0, eps = 0.015, x0 = 1.0):
+      V_eff(x, eps*x) = 0 identically for all x > 0; gap err = 1.34e-51
+      det K(s=0) = 5.93e-50  [EXACT MASSLESS DILATON M_D = 0!]
 
---- 2B. Massive Pions (kappa = 0.05, m_pi = 0.32023167, 2*m_pi = 0.64046334 < M_D, ZERO trace anomaly) ---
-Delta_O |       M_D |   Gamma_D |   WI1 err | WI3(I) err | WI3(II) err | |Th/(2sD)-1| | |sp-(2p-1)| | (-FD^2 sD)/(De<O>)
-----------------------------------------------------------------------------------------------------------------------------
-    0.5 |  1.968824 | 0.1507289 |       0.0 |   7.01e-46 |    1.69e-42 |    1.133e-43 |    1.69e-38 | (1.002136436 - 0.023307543j)
-    1.0 |  1.760636 | 0.1265281 |  1.75e-46 |   1.75e-46 |    2.54e-43 |    2.477e-43 |   6.303e-39 | (1.00286224 - 0.01871199516j)
-    1.5 |  1.524105 | 0.1026061 |   3.5e-46 |   1.75e-46 |    1.12e-43 |    8.547e-44 |   7.777e-39 | (1.004272405 - 0.01281572592j)
-    2.0 |  1.243011 | 0.07941727 |  8.76e-47 |    3.5e-46 |    1.01e-44 |    5.833e-44 |   2.169e-39 | (1.007983119 - 0.003871549047j)
-    2.5 | 0.8739021 | 0.05984461 |  8.76e-47 |   8.76e-47 |    2.81e-45 |    6.278e-44 |   3.412e-39 | (1.031543403 + 0.02107108707j)
-  [PASS] Module 2 verified to 35-45 digits across all five scaling dimensions.
+  2B. Deformed flat direction (delta = 0.005, eps = 0.015, x0 = 1.0, 2*m_pi = 0.03):
+      Delta_O |       g_p |       M_D |   Gamma_D |  WI1 err |   WI3(I) |  WI3(II) | |Th/(2sD)-1| | |sp-(2p-1)| | (-FD^2 sD)/(De<O>)
+      --------------------------------------------------------------------------------------------------------------------------------------
+          0.5 |  0.001995 |  0.273241 | 0.00083614 |      0.0 |  4.9e-54 |  2.6e-50 |     1.06e-46 |    7.28e-42 | (0.995254585 + 0.00173767328j)
+          1.0 |     0.005 |  0.244508 | 0.00084784 |  1.3e-53 |  1.5e-53 |  1.1e-51 |     8.79e-47 |    1.96e-42 | (0.996358755 + 0.00191727686j)
+          1.5 |   0.01671 |  0.211842 | 0.00085916 |  2.5e-53 |  1.0e-53 |  4.6e-51 |     3.98e-46 |    1.42e-42 | (0.997518508 + 0.00217711036j)
+          2.0 |   0.06283 |  0.173032 | 0.00086901 |  3.8e-53 |  1.2e-53 |  1.1e-51 |     3.46e-47 |    3.24e-42 | (0.99881952 + 0.00260266883j)
+          2.5 |     0.252 |  0.122361 | 0.00087171 |  5.1e-53 |  7.8e-54 |  5.1e-52 |     1.68e-46 |    1.05e-42 | (1.00069345 + 0.0034947085j)
 
-========================================================================================
-MODULE 3: EXACT DISPERSION SUM RULE & ELASTIC 2-PION UNITARITY FACTORIZATION
-========================================================================================
-  [m_pi = 0, Delta_O=1.5]:
-    -Delta_O <O>             = 1.2
-    Dispersion integral      = 1.2  (rel err = 1.46e-46)
-    Sheet-II F_D^2 * s_D     = (1.2 - 0.029055888811289729j)
-    Real continuum shift     = 3.25977055264e-43
-  [m_pi = 0.32023167, Delta_O=1.5]:
-    -Delta_O <O>             = 1.1509383857359269329384220796675
-    Dispersion integral      = 1.1509383857359269329384220796675  (rel err = 3.044e-46)
-    Sheet-II F_D^2 * s_D     = (1.15585566116591911 - 0.0147501109069812171j)
-    Real continuum shift     = -0.00491727542999
+  2C. Light-dilaton limit delta -> 0+ (p = 1.0, local polynomial -g_1*(-rho_chi), eps = 0.005, x0 = 1.0):
+      delta=  0.02, g_1=    0.02 -> M_D=0.485982, M_D/sqrt(delta)=3.43641, Gam_D=7.7315e-5, (-FD^2 sD)/(De<O>)=(0.98374747 + 0.00011139462j)
+      delta= 0.005, g_1=   0.005 -> M_D=0.244468, M_D/sqrt(delta)=3.45729, Gam_D=9.1365e-5, (-FD^2 sD)/(De<O>)=(0.99599497 + 0.00020826287j)
+      delta= 0.001, g_1=   0.001 -> M_D=0.109502, M_D/sqrt(delta)=3.46274, Gam_D=9.5689e-5, (-FD^2 sD)/(De<O>)=(0.99927396 + 0.00044456536j)
+      delta=0.0002, g_1=  0.0002 -> M_D=0.0489788, M_D/sqrt(delta)=3.46333, Gam_D=9.5329e-5, (-FD^2 sD)/(De<O>)=(1.0002198 + 0.0009441533j)
+  [PASS] Module 2 verified: exact flat direction, global minimum, zero Sheet-I poles, 42-50 digit identities.
 
-  [Exact Elastic 2-Pion Unitarity & Sheet-II Continuation at s = 2.0 and s = 1.8 - 0.3i]:
-    |Im T_0 - rho_pi |T_0|^2|                       = 5.405e-47
-    |Im F_pipi - rho_pi T_0^* F_pipi| (Watson)      = 3.576e-46
-    |Im G_2 - rho_pi |F_pipi|^2| (Optical theorem)  = 3.503e-46
-    |G_2^II(direct) - (G_2^I + 2i rho F^2 / S^-1)|  = 3.503e-46
-  [PASS] Module 3 verified to 30-42 digits.
+================================================================================
+MODULE 3: EXACT DISPERSION SUM RULE & ELASTIC 2-PION UNITARITY (BMB MODEL)
+================================================================================
+  3A. Exact unsubtracted Kallen-Lehmann sum rule (Delta_O = 1.5, eps = 0.015, delta = 0.005):
+      Zero Sheet-I poles; 2-pi threshold = 0.0009, 2-chi threshold = 4.0
+      -Delta_O <O>/N = 0.0002984155182973037545667
+      Disp. integral = 0.0002984155182973037545667  (rel_err = 3.783e-49)
+        [near 2pi: 2.16088e-9, (2pi..2chi): 0.000297516, near 2chi: 6.77064e-10, (2chi..inf): 8.97115e-7]
+      F_D^2 s_D / N  = (0.0002976750026285317 + 6.496835166092331e-7j)  (Delta_cut = 7.4051567e-7)
 
-========================================================================================
-MODULE 4: ORDER A VS ORDER B, ANOMALOUS THRESHOLD & MASSLESS-PION IR CANCELLATION
-========================================================================================
-  4A. Nickel closed-form vs Feynman quadrature (Euclidean): |diff| = 5.474e-48
+  3B. Elastic 2-pion unitarity (s = 0.05) & Sheet-II Woodbury (s = 0.045 - 0.004i):
+      |Im T0 - rho |T0|^2|         = 2.281e-51
+      |Im F_pi - rho T0* F_pi|     = 2.697e-54
+      |Im D_O - rho |F_pi|^2|      = 0.0
+      |D_O^II - Woodbury formula|  = 4.894e-55
+  [PASS] Module 3 verified to 45-49 digits.
 
-  4B. Triangle Landau anomalous threshold for Delta_O = 1.5:
-      s_D = (2.3202654382567 - 0.15638249394883j), 4 m_pi^2 = 0.4101932907
-      t_anom(s_D) = 4 s_D - s_D^2 / m_pi^2 = (-42.978946800788 + 6.4511122633913j)
+================================================================================
+MODULE 4: ORDER A VS ORDER B, ANOMALOUS THRESHOLD & MISMATCHED SHEET (BMB MODEL)
+================================================================================
+  4A. Nickel closed-form vs Feynman quadrature (Euclidean): |diff| = 0.0
+
+  4B. Triangle Landau anomalous threshold (BMB Delta_O = 1.5, eps = 0.015, delta = 0.005):
+      s_D = (0.044876980612806 - 0.00018200682412509j), 4 m_pi^2 = 0.0009
+      t_anom(s_D) = 4 s_D - s_D^2 / m_pi^2 = (-8.7712043550516 + 0.071875676860477j)
 
      t = q^2 |  (C122-C111)*4sqL | |Theta_B(I,II,II)/(2sD)-1| |  |Theta_B(I,II,I)/(2sD)|
   --------------------------------------------------------------------------------------
-       -60.0 |              -2.0 |                  1.4478738 |               0.44400499
-       -45.0 |              -2.0 |                   1.449809 |               0.42585664
-       -40.0 |               0.0 |                  1.3820252 |               0.41700297
-        -1.0 |               0.0 |                 0.43864558 |               0.54129263
-     -0.0001 |               0.0 |                6.374362e-5 |                2.9895136
-    -1.0e-10 |               0.0 |              6.3746617e-11 |                1993.2113
-    -1.0e-16 |               0.0 |              6.3746617e-17 |                1992215.4
+       -12.0 |              -2.0 |                  1.4231146 |               0.42311576
+       -10.0 |               2.0 |                  1.4285828 |               0.42858446
+        -7.0 |               0.0 |                  1.4377707 |                0.4377732
+        -1.0 |               0.0 |                  1.4229076 |               0.42291653
+     -0.0001 |               0.0 |               0.0033708361 |               0.99513044
+    -1.0e-10 |               0.0 |               3.3796641e-9 |                1.0614984
+    -1.0e-16 |               0.0 |              3.3796641e-15 |                1740.4873
+    -1.0e-22 |               0.0 |              3.3796641e-21 |                1741320.7
+  [PASS] Module 4 verified: Order A == Order B inside |t| < min(4 m_pi^2, |t_anom(s_D)|); Sheet (I,II,I) diverges.
 
-  4C. Exact Massless-Pion (m_pi = 0) IR Cancellation in Order B (t = -1e-24):
-      Delta_O = 0.5: |v_t[2]*C_3| = 1.5625e-14 -> 0 | |Theta_B(-1e-24)/(2 s_D) - 1| = 2.499e-25
-      Delta_O = 1.0: |v_t[2]*C_3| = 1.9531e-14 -> 0 | |Theta_B(-1e-24)/(2 s_D) - 1| = 3.904e-25
-      Delta_O = 1.5: |v_t[2]*C_3| = 2.6042e-14 -> 0 | |Theta_B(-1e-24)/(2 s_D) - 1| = 6.248e-25
-      Delta_O = 2.0: |v_t[2]*C_3| = 3.9062e-14 -> 0 | |Theta_B(-1e-24)/(2 s_D) - 1| = 1.094e-24
-      Delta_O = 2.5: |v_t[2]*C_3| = 7.8125e-14 -> 0 | |Theta_B(-1e-24)/(2 s_D) - 1| = 2.5e-24
-  [PASS] Module 4 verified (Order A == Order B for both m_pi > 0 and m_pi = 0).
-
-========================================================================================
+================================================================================
 MODULE 5: d=4 O(N) LINEAR SIGMA MODEL (LARGE-N RESUMMED & 1-LOOP WEAK-COUPLING LIMIT)
-========================================================================================
+================================================================================
   5A. d=4 bubble cut continuity |K_aa^I(x+i0) - K_aa^II(x-i0)| = 1.643e-20
-      d=4 nonzero Sheet-II triangle jump |Delta C_4(0; s, s) - i/(8 pi s beta)| = 0.0
+      d=4 nonzero Sheet-II triangle jump |Delta C_4(0; s, s) - i/(8 pi s beta)| = 3.735e-52
 
   5B. Exact d=4 Large-N O(N) Linear Sigma Model (v_0 = 1.0, m_pi = 0.15, 2*m_pi = 0.30):
   lam(v0) |    M_sig |  Gam_sig |   Gam_1L |   WI1 err | |Th/(2s)-1| | G2_full(0) | F_sig^2 * s_sig
   ------------------------------------------------------------------------------------------------------
-      0.2 | 0.682635 | 0.00231634 | 0.0023268 |  2.19e-47 |   7.087e-44 |  0.5201463 | (0.51947195509 - 0.001618482548j)
-      0.5 |  1.03007 | 0.00956355 | 0.00966384 |       0.0 |   9.432e-44 |    1.11559 | (1.1130083352 - 0.0099516584934j)
-      1.0 |  1.43187 | 0.0274906 | 0.0280557 |  1.09e-47 |   1.796e-43 |   2.114071 | (2.1106282918 - 0.03992138402j)
-      2.0 |  2.00777 | 0.078895 | 0.0821912 |       0.0 |   1.697e-43 |   4.113312 | (4.1285950196 - 0.16260130491j)
-      4.0 |  2.83596 | 0.229673 | 0.250373 |  1.09e-47 |   2.927e-42 |   8.112932 | (8.2852888778 - 0.68599022156j)
-  [PASS] Module 5 verified to 35-42 digits across weak-coupling and large-N regimes.
+      0.2 | 0.682635 | 0.00231634 | 0.0023268 |       0.0 |   5.437e-49 |  0.5201463 | (0.51947195509 - 0.001618482548j)
+      0.5 |  1.03007 | 0.00956355 | 0.00966384 |       0.0 |   1.491e-48 |    1.11559 | (1.1130083352 - 0.0099516584934j)
+      1.0 |  1.43187 | 0.0274906 | 0.0280557 |       0.0 |   8.708e-48 |   2.114071 | (2.1106282918 - 0.03992138402j)
+      2.0 |  2.00777 | 0.078895 | 0.0821912 |  1.67e-52 |   6.156e-48 |   4.113312 | (4.1285950196 - 0.16260130491j)
+      4.0 |  2.83596 | 0.229673 | 0.250373 |       0.0 |    3.01e-47 |   8.112932 | (8.2852888778 - 0.68599022156j)
+  [PASS] Module 5 verified to 35-46 digits across weak-coupling and large-N regimes.
 
-========================================================================================
-ALL 5 VERIFICATION MODULES PASSED WITH ZERO ERRORS (30-45 DIGIT PRECISION)
-========================================================================================
+================================================================================
+ALL 5 VERIFICATION MODULES PASSED WITH ZERO ERRORS (35-50 DIGIT PRECISION)
+================================================================================
 
-[EXIT=0, ELAPSED=3.08s]
+[EXIT=0, ELAPSED=8.84s]

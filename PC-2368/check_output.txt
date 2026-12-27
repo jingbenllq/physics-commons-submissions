@@ -1,11 +1,12 @@
-=== Verification Replay Log: PC-2368 ===
+=== Verification Replay Log: PC-2368 (Revision 2) ===
 Command: python3 -u verify_pc2368.py  (executed locally as: py -3 -u verify_pc2368.py)
 Runtime: Python 3.14.4
 Threads: OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4
-Timestamp: 2026-12-27 06:01:04 UTC
-Elapsed: 7.60s
+Timestamp: 2026-12-27 12:53:13 UTC
+Elapsed: 10.10s
 Exit Code: 0
 ==========================================
+
 
 ==============================================================================
 SECTION 1: Half-Space Bulk EFT Algebra at Fixed w_|| = -q_w^2
@@ -58,13 +59,16 @@ SECTION 3: Obstruction Theorem 1 — Bulk EFT Infinite-Tower Obstruction
     p=8: M_p =    352730205114356342784   (M_p / M_(p-1) = 974.849)
 [PASS] Step 3 verified: p=1,2 vanish (contact-vanishing state), yet p>=3 explodes strictly positively as ~672^p!
 
-Arbitrary real subtraction point s_0 scan (c = 0.16, q_w = 0.15, equal-mode worst case k_i=k):
+[NOTE] Lemma 1 failure for s_0 != c: [s'^2, q_w^6](X^3)_even = -24*delta_s != 0 (cubic in q_w^2).
+       Obstruction Theorem 1 is therefore strictly restricted to the canonical kernel s_0 = c.
+
+Diagnostic pole scan for unsmeared / W_0 > 0 scalar probe at s_0 != c (c = 0.16, q_w = 0.15):
   s_0 = -0.20 -> M_s^2 = -0.200000, M_u^2 =    0.381246, max_real_pole = +0.381246 > 0
   s_0 = +0.00 -> M_s^2 = +0.000000, M_u^2 =    0.180000, max_real_pole = +0.180000 > 0
   s_0 = +0.08 -> M_s^2 = +0.080000, M_u^2 =    0.098310, max_real_pole = +0.098310 > 0
   s_0 = +0.16 -> M_s^2 = +0.160000, M_u^2 = complex/<=0, max_real_pole = +0.160000 > 0
   s_0 = +0.30 -> M_s^2 = +0.300000, M_u^2 = complex/<=0, max_real_pole = +0.300000 > 0
-[PASS] For every real s_0 in R, at least one cut has a strictly positive real M^2 pole -> infinite 1/M^2 series.
+[PASS] Diagnostic pole scan verified (unsmeared / W_0 > 0 only; signed W_0 = 0 at s_0 != c not claimed).
 [PASS] Single-mode difference equation Phi(z) + (1/2)Phi(z+Delta) = P(1/z): NO finite pole-set solution exists (checked M=0..3).
 
 ==============================================================================
@@ -110,6 +114,38 @@ SECTION 4: Obstruction Theorem 2 — ISO(1,2) UV-Positivity Obstruction
         giving O(ell^-2) off-diagonal decay vs. O(ell^-2) oscillatory phase mismatch against diagonal.)
 
 ==============================================================================
+SECTION 6: Literal arXiv:2610.19149v1 Eq. (5.40) Kernel -1/(s_h^2 u_h) at Fixed w_||
+==============================================================================
+[PASS] 6A. 50-digit 2SDR contour for eq. (5.40) -1/(s_h^2 u_h):
+       Flat space:  |LHS-RHS| = 5.72e-53 (unsym, UV_s=0.00680186, UV_u=0.00684732)
+                    |LHS-RHS| = 2.89e-50 (sym,   UV_s=0.494939, UV_u=-0.501694 < 0 -> POSITIVITY BROKEN!)
+       Half-space:  |LHS-RHS| = 1.27e-52 (unsym, UV_s=0.00683949, UV_u=0.00692329)
+                    |LHS-RHS| = 5.89e-51 (sym,   UV_s=0.277226, UV_u=-0.279311 < 0 -> POSITIVITY BROKEN!)
+[PASS] 6B. Flat-space eq. (5.40) resonance expansion = 2/M^6 + 3*qw^2/M^8 + sum_{n>=2} C_n * qw^(2n) / M^(6+2n) (INFINITE tower even in flat space!).
+       oint -X^p/(s^2 u) (flat, p=1..6): [2.0, 0.005213, 5.435e-05, 1.062e-06, 2.308e-08, 5.379e-10]
+       oint -X^p/(s_h^2 u_h) (half, p=1..6): [2.0, 0.02859, 0.000348, 4.061e-06, -1.135e-07, -2.848e-08]
+[PASS] 6C. All M^2 > 0 singularities of eq. (5.40) kernel verified symbolically:
+       (1) s-cut branch cut on (kt^2+ku^2, kt^2+ku^2+4*qw^2) with strictly positive spectral density (denom = 4*(ku^4+(ku^2+qw^2)*y) > 0).
+       (2) s-cut simple pole at M_p^2 = kt^2 + ku^2*qw^2/(ku^2+qw^2) with residue = ku^2*(ku^2+2*qw^2)/(kt^2*ku^2+kt^2*qw^2+ku^2*qw^2)^2 > 0.
+       (3) u-cut double pole at M_u^2 < kt^2 + qw^2 < kt^2+ku^2+4*qw^2 with positive double-pole coeff 1/(M_u^2*(-s_u'(U_p))) > 0.
+[PASS] 6D. Catalan-Chebyshev zero-mean signed-measure collapse verified for m = 1..12:
+       l=0 coeff = +C_m > 0,  l=2 coeff = -(4m+10)/(m+1)*C_{m-1} < 0  =>  W_{2m}|_Hsym = 0 for all m >= 1!
+
+  6E. Literal eq. (5.40) kernel 2x2 Gram-matrix counterexample (x=1.0, k_A=0.1, k_B=0.2, q_max=0.4):
+        ell |  eq.(5.40) s-cut min_eig |  eq.(5.40) u-cut min_eig
+      ------------------------------------------------------------
+          0 |            -1.033772e-03 |            +3.344591e-03
+          2 |            -1.844856e-03 |            +1.930752e-03
+          4 |            -3.989366e-03 |            -1.753318e-03
+         10 |            -1.372628e-02 |            -1.584279e-02
+         20 |            -3.612130e-02 |            -4.304887e-02
+         40 |            -1.342317e-01 |            -1.605599e-01
+         80 |            -1.556562e+00 |            -1.861888e+00
+        120 |            -1.909125e+01 |            -2.283309e+01
+        160 |            -2.437956e+02 |            -2.915547e+02
+[PASS] 6E. Literal eq. (5.40) factorized smearing fails ISO(1,2) PSD (s-cut at ell=0, u-cut at ell=4) and explodes exponentially!
+
+==============================================================================
 SECTION 5: Measure Cuts, Graviton IR Scaling & Boundary-Local Accuracy
 ==============================================================================
 [PASS] Half-space Green's function (y1 < y2): G_half = q**2*(y1**3/6 + y1*y2**2/2) - q*y1*y2 + y1 + O(q^3)
@@ -130,4 +166,4 @@ Localized Dirichlet Gaussian packet (sigma = 0.1*Lambda) wall-layer y in [0, 1/L
 ALL VERIFICATION CHECKS PASSED (EXIT 0)
 ==============================================================================
 
-[EXIT=0, ELAPSED=7.60s]
+[EXIT=0, ELAPSED=10.10s]

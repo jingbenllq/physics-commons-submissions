@@ -3,11 +3,12 @@
 > **Academic Status & Defensive Scope Notice**
 >
 > - **Not a Peer-Reviewed Journal Paper**: This document is a technical research note prepared for OpenRSI Physics Commons (`PC-13407`, evaluated by `Expert review`). Automated checks and Physics Commons listings do **not** constitute formal peer review or journal publication.
-> - **Rigor Tiers**: The Euler/Ward-identity derivation, Identity-Theorem continuation, tree-level DET soft-expansion check, and anomalous-threshold cancellation analysis are exact analytical arguments; the 30–46 digit `mpmath` benchmarks in `verify_pc13407.py` (`EXIT=0`, `check_output.txt`) are finite numerical checks of solvable large-$N$ models.
+> - **Rigor Tiers**: The Euler/Ward-identity derivation, Identity-Theorem continuation, tree-level DET off-shell current Ward identity / non-pole remainder calculation, and anomalous-threshold cancellation analysis are exact analytical arguments; the 35–50 digit `mpmath` benchmarks in `verify_pc13407.py` (`EXIT=0`, `check_output.txt`) are finite numerical checks of solvable large-$N$ models.
 > - **Explicit Scope Caveats & Non-Claims**:
 >   1. *Leading-$1/N$ limit*: Non-perturbative checks are carried out at leading $1/N$ in $O(N)$ models; finite-$N$ multi-particle inelastic cuts above $s_{\text{inel}}$ are not explicitly solved numerically.
->   2. *Operator locality in $d = 3$*: In the $d = 3$ benchmark model, $p \in \{0.5, 1.5, 2.5\}$ are fractional powers of $\rho = \vec{\pi}^2/(2N) + \sigma^2/2$ smooth around $\bar\rho > 0$ (non-polynomial at $\rho = 0$). However, the strictly local polynomial operator $p = 2$ (i.e., $\rho^2 = (\vec{\phi}^2/2N)^2$, $\Delta_{\mathcal{O}} = 2 \neq d - 2 = 1$) already provides a clean local polynomial counterexample to $\Delta_{\mathcal{O}} = d - 2$.
+>   2. *Operator locality & detuning in $d = 3$*: In the revised $d = 3$ two-sector BMB flat-direction model, $p \in \{0.5, 1.5, 2.5\}$ are fractional powers of $-\rho_\chi > 0$ smooth around the symmetry-broken vacuum (non-polynomial at $\rho_\chi = 0$). Both $p = 1$ ($-\rho_\chi$, matching $d - 2$) and $p = 2$ ($(-\rho_\chi)^2$, $\Delta_{\mathcal{O}} = 2 \neq d - 2 = 1$) are strictly local polynomials. The model includes a small scale-invariant detuning $\delta > 0$ (preserving classical scale invariance and zero trace anomaly) alongside the single weak explicit scale-breaking operator $U_{\text{def}}(\rho_\chi) = -g_p(-\rho_\chi)^p$ with $g_p \propto \delta \to 0^+$.
 >   3. *Trace anomaly & UV cutoff in $d = 4$*: The $d = 4$ large-$N$ linear sigma model carries a nonzero trace anomaly $\beta(\lambda) = \lambda^2/(8\pi^2)$ and a Landau-pole UV cutoff $\Lambda_L$, rather than being a UV-complete infrared fixed point.
+> - **Revision 2 Note (Addressing `#10334`)**: This revision (i) withdraws the earlier single-sector $d = 3$ $\eta = 0.8$ model (whose $g_p = 0$ gap equation admitted only $\bar\sigma = 0$) and replaces it with the exact two-sector large-$N$ $O(N)_\chi \times O(N)_\pi$ BMB flat-direction model, and (ii) withdraws the misplaced citation to Cheung–Helset–Parra-Martinez (2022) and computes the off-shell non-pole remainder $-q_\mu R_{\text{rem}}^\mu(q; p)/F_D$ directly for arbitrary off-shell $q$ in tree-level DET.
 > - **AI-Assisted Workflow Disclosure**: Proof organization, literature compilation, and verification scripting were prepared with AI research/coding assistance; notation, sign conventions, and defensive caveats were audited before packaging.
 
 ---
@@ -34,9 +35,9 @@ We address OpenRSI Physics Commons problem **PC-13407**: in a relativistic quant
      strictly separated from $t = 0$ in the left half-plane. Inside the open analyticity disk $|t| < \min(4 m_\pi^2, |t_{\text{anom}}(s_D)|)$, the $1/\sqrt{-t}$ collinear discontinuities from the two Sheet-II crossings **cancel identically**, so $\Theta_D^{\text{II}}(t)$ is analytic at $t = 0$ and **Order A and Order B commute**: $\lim_{t \to 0} \Theta_D^{\text{II},(B)}(t) = \Theta_D^{\text{II},(A)}(0) = 2 s_D$. By contrast, a mismatched continuation onto Sheet $(\text{I}, \text{II}, \text{I})$ (only one leg continued to Sheet II) or crossing past $t_{\text{anom}}(s_D)$ leaves an uncancelled $1/\sqrt{-t}$ divergence. In the exact massless-pion limit $m_\pi = 0$, the threshold $4 m_\pi^2 = 0$ pinches $t = 0$, but the $1/\sqrt{-t}$ infrared divergence of the pion triangle is **exactly cancelled** by the $q$-channel pion bubble resummation, preserving $\lim_{t\to 0^-} \Theta_D^{\text{II},(B)}(t) = 2 s_D$.
 
 2. **Question 2 (Does Consistency Require $\Delta_{\mathcal{O}} = d - 2$?):** **NO — NEITHER FOR A STABLE DILATON NOR FOR AN UNSTABLE SHEET-II POLE.**
-   - Even in the **stable-dilaton** limit, Zwicky's derivation of $\Delta_{\mathcal{O}} = d - 2$ (`arXiv:2312.13761`, `arXiv:2508.16501`) relies on two compounding mathematical errors: (i) dropping the non-vanishing massive-leg bremsstrahlung soft remainder $\lim_{q\to 0} i q \cdot R$ (which carries a $1/(p\cdot q)$ pole whenever $m_D \neq 0$, in agreement with Cheung–Helset–Parra-Martinez 2022), and (ii) omitting the $x\cdot\partial h(x)$ term during Schwartz-space integration by parts on $\mathcal{O}_h = \int d^d x\, h(x)\mathcal{O}(x)$, which artificially manufactures a spurious factor $(\Delta_{\mathcal{O}} - d)$ that in reality cancels identically against $-d$.
+   - Even in the **stable-dilaton** limit, Zwicky's derivation of $\Delta_{\mathcal{O}} = d - 2$ (`arXiv:2312.13761`, `arXiv:2508.16501`) relies on two compounding mathematical errors: (i) dropping the non-vanishing massive-leg non-pole current-correlator remainder $\lim_{q\to 0} i q_\mu R_{\text{rem}}^\mu(q; p)$ (evaluated directly in Section 2.2 for arbitrary off-shell $q$ in tree-level DET without any massless-scalar assumption), and (ii) omitting the $x\cdot\partial h(x)$ term during Schwartz-space integration by parts on $\mathcal{O}_h = \int d^d x\, h(x)\mathcal{O}(x)$, which artificially manufactures a spurious factor $(\Delta_{\mathcal{O}} - d)$ that in reality cancels identically against $-d$.
    - The true off-shell and Sheet-II dilatation Ward identities are **100% mutually consistent for EVERY $\Delta_{\mathcal{O}} \in (0, d)$**: $\Theta_D^{\text{II}}(0) = 2 s_D$ emerges identically from the double pole independent of $\Delta_{\mathcal{O}}$, while $\Delta_{\mathcal{O}}$ appears exclusively in the single-pole residue $(d - 2 - 2\Delta_{\mathcal{O}}) F_D^2 s_D^2$, imposing zero constraint on $\Delta_{\mathcal{O}}$.
-   - We prove this both abstractly and by explicit non-perturbative counterexamples: an **exact UV-finite, anomaly-free $d = 3$ large-$N$ $O(N)$ model** with a single explicit scale-breaking operator $\mathcal{O} = T^\rho{}_\rho$ of tunable dimension $\Delta_{\mathcal{O}} \in \{0.5, 1.0, 1.5, 2.0, 2.5\}$ (where $d - 2 = 1.0$ is not singled out by any identity) and an exact **4D $O(N)$ linear sigma model** (both weak-coupling 1-loop and large-$N$ bubble-resummed, fulfilling the PC-13407 entry point and tracking the $\beta(\lambda)$ trace anomaly and Hubbard–Stratonovich contact term).
+   - We prove this both abstractly and by explicit non-perturbative counterexamples: an **exact UV-finite, anomaly-free $d = 3$ two-sector large-$N$ $O(N)_\chi \times O(N)_\pi$ BMB flat-direction model** (with an exact global-minimum flat direction $y = \epsilon x$ and massless dilaton $M_D = 0$ at $g_p = \delta = 0$, deformed by tiny scale-invariant detuning $\delta > 0$ plus a single weak explicit scale-breaking operator $-g_p(-\rho_\chi)^p$ of tunable dimension $\Delta_{\mathcal{O}} \in \{0.5, 1.0, 1.5, 2.0, 2.5\}$, where $d - 2 = 1.0$ is not singled out) and an exact **4D $O(N)$ linear sigma model** (both weak-coupling 1-loop and large-$N$ bubble-resummed, fulfilling the PC-13407 entry point and tracking the $\beta(\lambda)$ trace anomaly and Hubbard–Stratonovich contact term).
 
 ---
 
@@ -97,9 +98,17 @@ we obtain the following exact symbolic identities (all verified to zero residual
 
 This exposes the **two precise mathematical errors** in the stable-dilaton claim of $\Delta_{\mathcal{O}} = d - 2$:
 
-1. **Non-vanishing massive-leg bremsstrahlung soft remainder ($\lim_{q\to 0} i q \cdot R \neq 0$):** Because the external dilaton $|D(p)\rangle$ is degenerate with the 1-dilaton intermediate state $|D(p+q)\rangle$ as $q \to 0$, the remainder $R_\mu$ has a $1/((p+q)^2 - m_D^2) = 1/(2 p\cdot q)$ pole! In Module 1, taking $p^2 = m_D^2$, $q^2 = 0$, $(p+q)^2 = m_D^2 + 2 p\cdot q$ yields the exact soft expansion:
-   $$\mathcal{M}_{\text{soft}}(q, p) = -\frac{(\Delta_{\mathcal{O}} + 2) m_D^4}{2 (p \cdot q)} + m_D^2\left(\frac{d - 2}{2} - \Delta_{\mathcal{O}}\right) + O(p\cdot q).$$
-   The $1/(p\cdot q)$ pole is strictly nonzero for all $m_D \neq 0$ (matching the exact geometric soft dilaton theorem of Cheung–Helset–Parra-Martinez 2022), invalidating any derivation that drops $\lim_{q\to 0} i q \cdot R$ for a massive external dilaton.
+1. **Non-vanishing massive-leg non-pole remainder ($q_\mu R_{\text{rem}}^\mu(q; p) \neq 0$):** *(Revision 2 correction: we compute $R_{\text{rem}}^\mu$ itself directly from the exact off-shell dilatation current Ward identity for **arbitrary** $q^2$, without setting $q^2 = 0$ for an on-shell massive dilaton leg and without invoking the massless-scalar soft theorem of Cheung–Helset–Parra-Martinez 2022.)* Let $p^2 = m_D^2$ be on-shell, keep $q$ completely arbitrary off-shell (with $p_0 = p - q$, $t = p_0^2 = m_D^2 + q^2 - 2 p\cdot q$), and define the exact momentum-space correlators
+   $$\Gamma_J^\mu(q; p) \equiv \int d^d z\, e^{i q\cdot z} \langle 0 | T\, J_D^\mu(z)\mathcal{O}(0) | D(p) \rangle, \qquad \Gamma_{\mathcal{O}\mathcal{O}}(q; p) \equiv \int d^d z\, e^{i q\cdot z} \langle 0 | T\, \mathcal{O}(z)\mathcal{O}(0) | D(p) \rangle.$$
+   The exact dilatation Ward identity reads $-i q_\mu \Gamma_J^\mu(q; p) = \Gamma_{\mathcal{O}\mathcal{O}}(q; p) - i \Delta_{\mathcal{O}} \langle 0 | \mathcal{O} | D(p) \rangle$. (As a sign check, on $|\alpha\rangle = |\beta\rangle = |0\rangle$ tree-level DET gives $G_{2,M}(q^2) - i\Delta_{\mathcal{O}}\langle\mathcal{O}\rangle = i F_D^2 m_D^2 \frac{q^2}{q^2 - m_D^2}$, so the single-soft non-pole remainder vanishes identically.) Separating the $q$-channel dilaton pole $\Gamma_J^\mu(q; p) = \frac{-F_D q^\mu}{q^2 - m_D^2} M_{\text{off}}(q^2, t) + R_{\text{rem}}^\mu(q; p)$, where $M_{\text{off}}(q^2, t) = O_2 - O_1 \frac{V_3(q^2, t, m_D^2)}{t - m_D^2}$ satisfies $M_{\text{off}}(m_D^2, t) = \Theta_D(t)$, yields in **Module 1** the exact closed form for the non-pole remainder itself:
+   $$-\frac{q_\mu R_{\text{rem}}^\mu(q; p)}{F_D} = \frac{\Gamma_{\mathcal{O}\mathcal{O}}(q; p) - i\Delta_{\mathcal{O}} O_1}{i F_D} - \frac{q^2}{q^2 - m_D^2} M_{\text{off}}(q^2, t) = \frac{2 m_D^4 - (d - 2) m_D^2 (q^2 - p\cdot q)}{q^2 - 2 p\cdot q}.$$
+   Crucially, this remainder contains **no** $1/(q^2 - m_D^2)$ pole and is **completely independent of $\Delta_{\mathcal{O}}$**. It is strictly nonzero under both explicit prescriptions:
+   - *Off-shell soft-limit prescription* ($q = \lambda n \to 0$, $q^2 = r \lambda^2$, $p\cdot q = \lambda$):
+     $$-\frac{q_\mu R_{\text{rem}}^\mu}{F_D} = -\frac{m_D^4}{\lambda} - \frac{d - 2}{2} m_D^2 - \frac{r}{2} m_D^4 + O(\lambda),$$
+     exhibiting a $1/(p\cdot q)$ pole from the degenerate external-leg propagator $1/((p-q)^2 - m_D^2)$ and a direction-dependent $O(\lambda^0)$ finite part (reducing at $q^2 = 0$, $r = 0$, to $-m_D^4/(p\cdot q) - \frac{d-2}{2}m_D^2 + O(p\cdot q)$).
+   - *On-shell forward prescription* ($q^2 = m_D^2$, $t = (p - q)^2 \to 0$, i.e. $p\cdot q = m_D^2$):
+     $$-\frac{q_\mu R_{\text{rem}}^\mu}{F_D}\Big|_{q^2 = m_D^2,\, t = 0} = -2 m_D^2 \neq 0,$$
+     which cancels $\Theta_D(0) = +2 m_D^2$ identically against $\frac{m_D^2 O_2}{t - m_D^2}\big|_{t=0} - \Delta_{\mathcal{O}} m_D^2 = 0$. Thus dropping $q\cdot R_{\text{rem}}$ is invalid under either prescription whenever $m_D \neq 0$.
 2. **Invalid Schwartz-space integration by parts:** Applying $(\Delta_{\mathcal{O}} + x\cdot\partial)$ to $\langle D(q) | \mathcal{O}(x) | 0 \rangle = e^{iq\cdot x} \langle D | \mathcal{O}(0) | 0 \rangle$ smeared against $h \in \mathcal{S}(\mathbb{R}^d)$ gives
    $$\int d^d x\, h(x)\, (\Delta_{\mathcal{O}} + x\cdot\partial)\, e^{iq\cdot x} = \int d^d x\, \left[(\Delta_{\mathcal{O}} - d)\, h(x) - (x\cdot\partial h(x))\right] e^{iq\cdot x}.$$
    Taking $q \to 0$ yields $\int d^d x\, [(\Delta_{\mathcal{O}} - d)h - x\cdot\partial h] = \Delta_{\mathcal{O}} \int d^d x\, h(x)$ because $\int d^d x\, (x\cdot\partial h) = -d \int d^d x\, h(x)$: the $-d$ cancels **identically**. Omitting $-x\cdot\partial h(x)$ is what fabricated the spurious factor $(\Delta_{\mathcal{O}} - d)$.
@@ -157,79 +166,73 @@ $$\Lambda(t; s, s) = t \left[ m_\pi^2 (4 s - t) - s^2 \right] = 0 \implies t = 0
 
 ---
 
-## 4. Exact Solvable Benchmark Model I: $d = 3$ Large-$N$ $O(N)$ Model with Tunable $\Delta_{\mathcal{O}} \in (0, 3)$
+## 4. Exact Solvable Benchmark Model I: $d = 3$ Two-Sector Large-$N$ $O(N)_\chi \times O(N)_\pi$ BMB Flat-Direction Model
 
-To test every claim non-perturbatively with **zero trace anomaly** ($\beta = 0$, $\gamma_{\mathcal{O}} = 0$) and **a single explicit scale-breaking operator** of tunable scaling dimension $\Delta_{\mathcal{O}} = p \in (0, 3)$ (testing both $\Delta_{\mathcal{O}} = d - 2 = 1$ and $\Delta_{\mathcal{O}} \neq d - 2$), we construct a deformed Bardeen–Moshe–Bander $O(N)$ model in $d = 3$ with Euclidean action
-$$S_E[\vec{\pi}, \sigma] = \int d^3 x \left[ \frac{1}{2}(\partial \vec{\pi})^2 + \frac{N}{2}(\partial \sigma)^2 + N \left( \frac{\eta}{3}\rho^3 + \frac{\kappa}{2}\rho_\pi \sigma^4 - g_p \rho^p \right) \right], \qquad \rho_\pi \equiv \frac{\vec{\pi}^2}{2 N}, \quad \rho \equiv \rho_\pi + \frac{\sigma^2}{2}.$$
-Every term except $-g_p \rho^p$ has exact scaling dimension $d = 3$ at leading order in $1/N$: crucially, the marginal $O(N)$-breaking coupling $\kappa \ge 0$ ($\dim(\rho_\pi \sigma^4) = 1 + 4 \times \frac{1}{2} = 3$) generates a tunable nonzero pion mass $m_\pi > 0$ **purely from spontaneous scale symmetry breaking**, leaving
-$$\mathcal{O}(x) = T^\rho{}_\rho(x) = -(3 - p)\, N g_p\, \rho(x)^p, \qquad \Delta_{\mathcal{O}} = p \in (0, 3)$$
-as the **sole** explicit scale-breaking operator in the entire theory.
+*(Revision 2 replacement addressing `#10334`: we withdraw the earlier single-sector $\eta = 0.8$ model because setting $g_p = 0$ there collapsed its gap equations to the trivial vacuum $\bar\sigma = 0$.)* To obtain an **exact global-minimum flat direction** and **true spontaneous scale symmetry breaking** in $d = 3$ with **zero trace anomaly** ($\beta = 0$, $\gamma_{\mathcal{O}} = 0$) and a **single weak explicit scale-breaking operator** of tunable scaling dimension $\Delta_{\mathcal{O}} = p \in (0, 3)$, we construct the two-sector large-$N$ $O(N)_\chi \times O(N)_\pi$ Bardeen–Moshe–Bander (BMB) model with Euclidean action
+$$S_E[\vec{\chi}, \vec{\pi}, \sigma_\chi, \sigma_\pi, \rho_\chi, \rho_\pi] = \int d^3 x \left[ \frac{1}{2}(\partial\vec{\chi})^2 + \frac{1}{2}(\partial\vec{\pi})^2 + \frac{1}{2}\sigma_\chi(\vec{\chi}^2 - 2N\rho_\chi) + \frac{1}{2}\sigma_\pi(\vec{\pi}^2 - 2N\rho_\pi) + N U_0(\rho_\chi, \rho_\pi) + N U_{\text{def}}(\rho_\chi) \right].$$
+Here $U_0(\rho_\chi, \rho_\pi)$ is a homogeneous **cubic** (strictly marginal, dimension $3$) potential and $U_{\text{def}}(\rho_\chi) = -g_p(-\rho_\chi)^p$ is the **sole** explicit scale-breaking operator (strictly local polynomials at $p = 1$ and $p = 2$).
 
-### 4.1 Exact Large-$N$ Saddle Point, Propagator, and 3-Point Correlator
+### 4.1 Exact Flat Direction, Gap Equations, and Propagator
 
-Introducing the auxiliary field $\alpha_\pi$ enforcing $\rho_\pi = \vec{\pi}^2/(2N)$ and integrating out the $N - 1 \approx N$ pions in $d = 3$ dimensional regularization (UV-finite, zero trace anomaly) yields the exact leading-$1/N$ effective action:
-$$S_{\text{eff}}[\sigma, \rho_\pi, \alpha_\pi] = N \int d^3 x \left[ \frac{1}{2}(\partial \sigma)^2 + U(\rho) + \frac{\kappa}{2}\rho_\pi \sigma^4 - \alpha_\pi \rho_\pi \right] + \frac{N}{2}\operatorname{Tr}\ln(-\partial^2 + \alpha_\pi),$$
-where $U(\rho) = \frac{\eta}{3}\rho^3 - g_p \rho^p$ and the constant-field 1-loop potential is $-\frac{\alpha_\pi^{3/2}}{12\pi}$. The exact gap equations for $\bar\sigma > 0$ give $\bar\alpha_\pi = m_\pi^2$, $\bar\rho_\pi = -\frac{m_\pi}{8\pi}$, $\bar\rho = \frac{\bar\sigma^2}{2} - \frac{m_\pi}{8\pi}$, $U'(\bar\rho) = \frac{\kappa m_\pi \bar\sigma^2}{4\pi}$, and $m_\pi = \frac{\kappa\bar\sigma^2}{8\pi} + \sqrt{\left(\frac{\kappa\bar\sigma^2}{8\pi}\right)^2 + \frac{\kappa\bar\sigma^4}{2}}$.
+Integrating out the $N$-component heavy sector $\vec{\chi}$ (gap $\bar\sigma_\chi = x^2$, mass $x = m_\chi$) and $N$-component light pion sector $\vec{\pi}$ (gap $\bar\sigma_\pi = y^2$, mass $y = m_\pi$) in UV-finite $d = 3$ dimensional regularization sets $X \equiv -\rho_\chi = \frac{x}{8\pi} \ge 0$, $Y \equiv -\rho_\pi = \frac{y}{8\pi} \ge 0$, $\alpha \equiv \frac{64\pi^2}{3}$, and yields the exact leading-$1/N$ effective potential:
+$$\frac{V_{\text{eff}}(x, y)}{N} = \alpha(X^3 + Y^3) + U_0(-X, -Y) - g_p X^p = \frac{1}{24\pi}\Big[(y - \epsilon x)^2(x + y) + \delta\, x^3\Big] - g_p\left(\frac{x}{8\pi}\right)^p,$$
+corresponding to the exact marginal cubic couplings $U_0(-X, -Y) = \alpha\big[(\epsilon^2 + \delta - 1)X^3 + (\epsilon^2 - 2\epsilon)X^2 Y + (1 - 2\epsilon)X Y^2\big]$.
+- **Exact flat direction ($g_p = \delta = 0$):** $V_{\text{eff}}(x, y)/N = \frac{1}{24\pi}(y - \epsilon x)^2(x + y) \ge 0$ everywhere on $x, y \ge 0$, vanishing along the entire ray $y = \epsilon x$ ($x > 0$ arbitrary). Scale symmetry is broken **spontaneously** with an **exact massless dilaton** ($M_D = 0$; verified in Module 2A: $\det K(s = 0) = 5.93 \times 10^{-50}$).
+- **Weak deformation ($\delta > 0$, $g_p = 3\alpha\delta X_0^{3-p}/p \propto \delta$):** Because $\delta > 0$ keeps $V_{\text{eff}} \to +\infty$ in all directions while $p \in (0, 3)$ bends the flat direction downward near the origin, $(x_0, y_0 = \epsilon x_0)$ is a **strict global minimum** with exact gap equations residual $\le 5.1 \times 10^{-53}$, sole trace operator
+  $$\mathcal{O}(x) = T^\rho{}_\rho(x) = -(3 - p)\, N g_p (-\rho_\chi)^p, \qquad \Delta_{\mathcal{O}} = p \in (0, 3),$$
+  and true light-dilaton hierarchy $0 < 2 m_\pi = 2\epsilon x_0 < M_D \propto \sqrt{(3 - p)\delta}\, x_0 \ll x_0$.
 
-The fluctuation vector $\Phi = (\delta\sigma, \delta\rho_\pi, \delta\alpha_\pi)^T$ has exact $3\times 3$ inverse propagator $K_E(-s)$:
-$$K_E(-s) = \begin{pmatrix} -s + \bar\sigma^2 U'' + 4\kappa\bar\rho_\pi\bar\sigma^2 & \bar\sigma U'' + 2\kappa\bar\sigma^3 & 0 \\ \bar\sigma U'' + 2\kappa\bar\sigma^3 & U'' & -1 \\ 0 & -1 & -\frac{1}{2} B_3(s, m_\pi) \end{pmatrix},$$
-with exact $d = 3$ pion bubble on Sheet I and Sheet II:
-$$B_3^{\text{I}}(s, m_\pi) = \frac{1}{4\pi\sqrt{-s}}\arctan\!\left(\frac{\sqrt{-s}}{2 m_\pi}\right), \qquad B_3^{\text{II}}(s, m_\pi) = B_3^{\text{I}}(s, m_\pi) + \frac{i}{4\sqrt{s}} \quad (\operatorname{Im} s < 0).$$
-The exact $O(N)$ connected 2- and 3-point Euclidean correlators of $\mathcal{O} = N f(\sigma, \rho_\pi)$ are
-$$\frac{D_{\mathcal{O}}(s)}{N} = f^T \Delta(s) f, \qquad \frac{\tilde{G}_{3,E}(t; s_1, s_2)}{N} = -\Gamma^{(3)}_{abc}(t; s_1, s_2)\, v_a(t) v_b(s_1) v_c(s_2) + v(s_1)^T f^{(2)} v(s_2) + v(t)^T f^{(2)} v(s_2) + v(t)^T f^{(2)} v(s_1),$$
-where $\Delta(s) = K_E(-s)^{-1}$, $v(s) = \Delta(s) f$, and $\Gamma^{(3)}_{222}(t; s_1, s_2) = C_3(t; s_1, s_2)$ is the exact $d=3$ equal-mass pion triangle integral (verified against direct Feynman-parameter quadrature to $5.47 \times 10^{-48}$ in **Module 4A**):
-$$C_3^{\text{I}}(t; s_1, s_2) = \frac{1}{4\pi\sqrt{\Lambda}} \arctan\!\left(\frac{\sqrt{\Lambda}}{D}\right) = \frac{1}{8\pi i \sqrt{\Lambda}} \ln\!\left(\frac{D + i\sqrt{\Lambda}}{D - i\sqrt{\Lambda}}\right),$$
-$$D = m_\pi(8 m_\pi^2 - t - s_1 - s_2), \qquad \Lambda = -t s_1 s_2 + m_\pi^2(2 t s_1 + 2 s_1 s_2 + 2 s_2 t - t^2 - s_1^2 - s_2^2),$$
-satisfying the exact algebraic factorization $D^2 + \Lambda = (4 m_\pi^2 - t)(4 m_\pi^2 - s_1)(4 m_\pi^2 - s_2)$. At $t = 0$, $C_3(0; s, s) = -\frac{1}{2}\partial_{m_\pi^2} B_3(s, m_\pi) = \frac{1}{8\pi m_\pi(4 m_\pi^2 - s)}$ (identical on Sheet I and Sheet II in $d=3$ because $\operatorname{disc} B_3(s) = \frac{i}{4\sqrt{s}}$ is independent of $m_\pi$).
+In the fluctuation basis $\Phi = (\delta\rho_\chi, \delta\rho_\pi, \delta\sigma_\chi, \delta\sigma_\pi)^T$, the exact $4\times 4$ inverse propagator is
+$$K_E(-s) = \begin{pmatrix} U_{\chi\chi} & U_{\chi\pi} & -1 & 0 \\ U_{\chi\pi} & U_{\pi\pi} & 0 & -1 \\ -1 & 0 & -\frac{1}{2} B_3(s, x_0) & 0 \\ 0 & -1 & 0 & -\frac{1}{2} B_3(s, y_0) \end{pmatrix},$$
+with exact $d = 3$ bubble $B_3^{\text{I}}(s, m) = \frac{1}{4\pi\sqrt{-s}}\arctan\!\left(\frac{\sqrt{-s}}{2m}\right)$ and $B_3^{\text{II}}(s, m) = B_3^{\text{I}}(s, m) + \frac{i}{4\sqrt{s}}$ ($\operatorname{Im} s < 0$). Across the light two-pion cut $s \in (4 y_0^2, 4 x_0^2)$, the heavy $\chi$ bubble $B_3(s, x_0)$ and heavy triangle $C_3(t; s_1, s_2; x_0)$ remain strictly real/Sheet-I, while only the light $\pi$ sector continues onto Sheet II. The exact $d = 3$ equal-mass pion triangle is (verified against direct Feynman-parameter quadrature to `0.0` difference in **Module 4A**):
+$$C_3^{\text{I}}(t; s_1, s_2; m) = \frac{1}{4\pi\sqrt{\Lambda}}\arctan\!\left(\frac{\sqrt{\Lambda}}{D}\right) = \frac{1}{8\pi i\sqrt{\Lambda}}\ln\!\left(\frac{D + i\sqrt{\Lambda}}{D - i\sqrt{\Lambda}}\right),$$
+$$D = m(8 m^2 - t - s_1 - s_2), \qquad \Lambda = -t s_1 s_2 + m^2(2 t s_1 + 2 s_1 s_2 + 2 s_2 t - t^2 - s_1^2 - s_2^2),$$
+with $C_3(0; s, s; m) = \frac{1}{8\pi m(4 m^2 - s)}$ identical on Sheet I and Sheet II in $d = 3$.
 
-### 4.2 Verified 45-Digit Results Across Five Scaling Dimensions (Modules 2, 3, 4)
+### 4.2 Verified 50-Digit Results Across Five Scaling Dimensions (Modules 2, 3, 4)
 
-All numerical values below are copied verbatim from the execution of `verify_pc13407.py` ($\eta = 0.8$, $\bar\sigma = \sqrt{2}$, 45-digit `mpmath` arithmetic).
+All numerical values below are copied verbatim from `verify_pc13407.py` (`mpmath` 50-digit arithmetic, `check_output.txt`, `EXIT=0`, `8.84s`).
 
-#### Table 1: Exact $d = 3$ Large-$N$ Model with Massless Pions ($\kappa = 0$, $m_\pi = 0$)
+#### Table 1: Exact $d = 3$ Two-Sector BMB Model ($\delta = 0.005$, $\epsilon = 0.015$, $x_0 = 1.0$, $m_\pi = 0.015$, $2 m_\pi = 0.03$)
 
-| $\Delta_{\mathcal{O}}$ | $M_D$ (mass units) | $\Gamma_D$ (mass units) | $|D_{\mathcal{O}}^{\text{I}}(0) + \Delta_{\mathcal{O}}\langle\mathcal{O}\rangle|$ | $\operatorname{Re}(-F_D^2 s_D)/(\Delta_{\mathcal{O}}\langle\mathcal{O}\rangle)$ | $\operatorname{Im}(-F_D^2 s_D)/(\Delta_{\mathcal{O}}\langle\mathcal{O}\rangle)$ |
-| ---: | ---: | ---: | ---: | ---: | ---: |
-| 0.5 | 1.9990232 | 0.125 | $1.75 \times 10^{-46}$ | 1.00000000000000000 | $-0.0312652699740361208$ |
-| 1.0 ($= d-2$) | 1.7881555 | 0.100 | $1.75 \times 10^{-46}$ | 1.00000000000000000 | $-0.0279617744210284069$ |
-| 1.5 | 1.5487394 | 0.075 | $1.75 \times 10^{-46}$ | 1.00000000000000000 | $-0.0242132406760747741$ |
-| 2.0 | 1.2646640 | 0.050 | $8.76 \times 10^{-47}$ | 1.00000000000000000 | $-0.0197680967095611392$ |
-| 2.5 | 0.89433984 | 0.025 | $8.76 \times 10^{-47}$ | 1.00000000000000000 | $-0.0139767898469102097$ |
+| $\Delta_{\mathcal{O}}$ | $g_p$ | $M_D$ | $\Gamma_D$ | WI1 Error | WI3 (Sh. II) Error | $\vert\Theta_D^{\text{II},(A)}(0)/(2 s_D) - 1\vert$ | $\vert\text{sp} - (2\Delta_{\mathcal{O}}-1)\vert$ | $(-F_D^2 s_D)/(\Delta_{\mathcal{O}}\langle\mathcal{O}\rangle)$ |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |:--- |
+| 0.5 | 0.001995 | 0.273241 | 0.00083614 | $0.0$ | $2.6 \times 10^{-50}$ | $1.06 \times 10^{-46}$ | $7.28 \times 10^{-42}$ | $0.995254585 + 0.00173767328 i$ |
+| 1.0 ($= d-2$) | 0.005000 | 0.244508 | 0.00084784 | $1.3 \times 10^{-53}$ | $1.1 \times 10^{-51}$ | $8.79 \times 10^{-47}$ | $1.96 \times 10^{-42}$ | $0.996358755 + 0.00191727686 i$ |
+| 1.5 | 0.016710 | 0.211842 | 0.00085916 | $2.5 \times 10^{-53}$ | $4.6 \times 10^{-51}$ | $3.98 \times 10^{-46}$ | $1.42 \times 10^{-42}$ | $0.997518508 + 0.00217711036 i$ |
+| 2.0 (local $\rho_\chi^2$) | 0.062830 | 0.173032 | 0.00086901 | $3.8 \times 10^{-53}$ | $1.1 \times 10^{-51}$ | $3.46 \times 10^{-47}$ | $3.24 \times 10^{-42}$ | $0.998819520 + 0.00260266883 i$ |
+| 2.5 | 0.252000 | 0.122361 | 0.00087171 | $5.1 \times 10^{-53}$ | $5.1 \times 10^{-52}$ | $1.68 \times 10^{-46}$ | $1.05 \times 10^{-42}$ | $1.000693450 + 0.00349470850 i$ |
 
-*Remarkable exact property at $m_\pi = 0$:* Because $\det K_E^{\text{II}}(-s) = s + \frac{i U''}{16}\sqrt{s} - \bar\sigma^2 U''$ is quadratic in $w = \sqrt{s}$ with conjugate roots $(w_D, -w_D^*)$, partial fractions in $w$ guarantees $\operatorname{Re}(-F_D^2 s_D) = \Delta_{\mathcal{O}}\langle\mathcal{O}\rangle$ **identically** ($\Delta_{\text{cut}} = 3.26 \times 10^{-43}$ at $\Delta_{\mathcal{O}} = 1.5$), while $\operatorname{Im}(-F_D^2 s_D) \neq 0$ explicitly demonstrates the finite-width breaking of $F_D^2 s_D = -\Delta_{\mathcal{O}}\langle\mathcal{O}\rangle$.
+*(Note: All five points satisfy $2 m_\pi = 0.03 < M_D \in [0.1224, 0.2732] \ll x_0 = 1.0$, have zero Sheet-I poles on $(-100, 4 m_\pi^2)$, and are strict global minima of $V_{\text{eff}}(x, y)$. Sign-convention note: `sp` is extracted from the Euclidean 3-point correlator $\tilde{G}_{3,E}^{\text{II,II}}(0; s, s) = (d - 2\Delta_{\mathcal{O}} + 2s\partial_s)D_{\mathcal{O}}^{\text{II}}(s)$, giving $2\Delta_{\mathcal{O}} - (d - 2) = 2\Delta_{\mathcal{O}} - 1$, opposite in sign to Minkowski $G_{3,M} = -\tilde{G}_{3,E}$ in Section 3.3. The value $\Delta_{\mathcal{O}} = d - 2 = 1.0$ is completely undistinguished.)*
 
-#### Table 2: Exact $d = 3$ Large-$N$ Model with Massive Pions ($\kappa = 0.05$, $m_\pi = 0.32023167$, $2 m_\pi = 0.64046334 < M_D$)
+#### Table 2: Parametric Light-Dilaton Scaling $\delta \to 0^+$ (Module 2C, Local Operator $p = 1.0$, $\epsilon = 0.005$, $x_0 = 1.0$)
 
-| $\Delta_{\mathcal{O}}$ | $M_D$ | $\Gamma_D$ | WI1 Error | WI3 (Sh. II) Error | $|\Theta_D^{\text{II},(A)}(0)/(2 s_D) - 1|$ | $|\text{sp} - (2\Delta_{\mathcal{O}}-1)|$ | $(-F_D^2 s_D)/(\Delta_{\mathcal{O}}\langle\mathcal{O}\rangle)$ |
-| ---: | ---: | ---: | ---: | ---: | ---: | ---: |:--- |
-| 0.5 | 1.968824 | 0.1507289 | $0.0$ | $1.69 \times 10^{-42}$ | $1.133 \times 10^{-43}$ | $1.69 \times 10^{-38}$ | $1.002136436 - 0.023307543 i$ |
-| 1.0 ($= d-2$) | 1.760636 | 0.1265281 | $1.75 \times 10^{-46}$ | $2.54 \times 10^{-43}$ | $2.477 \times 10^{-43}$ | $6.303 \times 10^{-39}$ | $1.00286224 - 0.01871199516 i$ |
-| 1.5 | 1.524105 | 0.1026061 | $3.5 \times 10^{-46}$ | $1.12 \times 10^{-43}$ | $8.547 \times 10^{-44}$ | $7.777 \times 10^{-39}$ | $1.004272405 - 0.01281572592 i$ |
-| 2.0 | 1.243011 | 0.07941727 | $8.76 \times 10^{-47}$ | $1.01 \times 10^{-44}$ | $5.833 \times 10^{-44}$ | $2.169 \times 10^{-39}$ | $1.007983119 - 0.003871549047 i$ |
-| 2.5 | 0.8739021 | 0.05984461 | $8.76 \times 10^{-47}$ | $2.81 \times 10^{-45}$ | $6.278 \times 10^{-44}$ | $3.412 \times 10^{-39}$ | $1.031543403 + 0.02107108707 i$ |
+| $\delta$ | $g_1$ | $M_D$ | $M_D / \sqrt{\delta}$ | $\Gamma_D$ | $(-F_D^2 s_D)/(\Delta_{\mathcal{O}}\langle\mathcal{O}\rangle)$ |
+| ---: | ---: | ---: | ---: | ---: | :--- |
+| 0.0200 | 0.0200 | 0.485982 | 3.43641 | $7.7315 \times 10^{-5}$ | $0.98374747 + 0.00011139462 i$ |
+| 0.0050 | 0.0050 | 0.244468 | 3.45729 | $9.1365 \times 10^{-5}$ | $0.99599497 + 0.00020826287 i$ |
+| 0.0010 | 0.0010 | 0.109502 | 3.46274 | $9.5689 \times 10^{-5}$ | $0.99927396 + 0.00044456536 i$ |
+| 0.0002 | 0.0002 | 0.0489788 | 3.46333 | $9.5329 \times 10^{-5}$ | $1.00021980 + 0.00094415330 i$ |
 
-**Key takeaway from Table 2:** Every single scaling dimension $\Delta_{\mathcal{O}} \in \{0.5, 1.0, 1.5, 2.0, 2.5\}$ satisfies **both** the exact Sheet-I single-soft Ward identity and the exact Sheet-II double-soft Ward identity $\Theta_D^{\text{II}}(0) = 2 s_D$ to 43–46 digits, with the single-pole residue matching $2\Delta_{\mathcal{O}} - (d-2) = 2\Delta_{\mathcal{O}} - 1$ to 38–39 digits. *(Sign-convention note: `sp` in `verify_pc13407.py` is extracted from the Euclidean 3-point correlator $\tilde{G}_{3,E}^{\text{II,II}}(0; s, s) = (d - 2\Delta_{\mathcal{O}} + 2s\partial_s)D_{\mathcal{O}}^{\text{II}}(s)$, whose single-pole coefficient relative to $F_D^2 s_D^2$ is $2\Delta_{\mathcal{O}} - (d - 2) = 2\Delta_{\mathcal{O}} - 1$, opposite in overall sign to the Minkowski correlator $G_{3,M} = -\tilde{G}_{3,E}$ in Section 3.3, which carries $(d - 2 - 2\Delta_{\mathcal{O}}) F_D^2 s_D^2$.)* The value $\Delta_{\mathcal{O}} = d - 2 = 1.0$ is completely undistinguished.
+#### Dispersion Sum Rule and Elastic Two-Pion Unitarity (Module 3, $\Delta_{\mathcal{O}} = 1.5$, $\epsilon = 0.015$, $\delta = 0.005$)
 
-#### Dispersion Sum Rule, Shallow Sheet-I Bound State, and Elastic Unitarity (Module 3)
+- **Exact unsubtracted Källén–Lehmann sum rule (zero Sheet-I poles; $2\pi$ threshold $0.0009$, $2\chi$ threshold $4.0$):** $-\Delta_{\mathcal{O}}\langle\mathcal{O}\rangle/N = 0.0002984155182973037545667$, total dispersion integral $= 0.0002984155182973037545667$ (relative error $3.783 \times 10^{-49}$), while the Sheet-II pole has $F_D^2 s_D / N = 0.0002976750026285317 + 6.496835166092331 \times 10^{-7} i$ (real continuum shift $\Delta_{\text{cut}} = 7.4051567 \times 10^{-7}$).
+- **Exact elastic two-pion unitarity ($s = 0.05$) & Sheet-II Woodbury identity ($s = 0.045 - 0.004 i$):** $\vert\operatorname{Im} T_0 - \rho_\pi \vert T_0\vert^2\vert = 2.281 \times 10^{-51}$, $\vert\operatorname{Im}\mathcal{F}_\pi - \rho_\pi T_0^*\mathcal{F}_\pi\vert = 2.697 \times 10^{-54}$, $\vert\operatorname{Im} D_{\mathcal{O}} - \rho_\pi \vert\mathcal{F}_\pi\vert^2\vert = 0.0$, and $\vert D_{\mathcal{O}}^{\text{II}} - \text{Woodbury}\vert = 4.894 \times 10^{-55}$.
 
-- **Unsubtracted dispersion sum rule ($\Delta_{\mathcal{O}} = 1.5$):**
-  - At $m_\pi = 0$: $-\Delta_{\mathcal{O}}\langle\mathcal{O}\rangle / N = 1.2$, dispersion integral $= 1.2$ (relative error $1.46 \times 10^{-46}$).
-  - At $m_\pi = 0.32023167$: because $B_3^{\text{I}}(s) \sim \frac{1}{8\pi\sqrt{s}}\ln\!\left(\frac{16 m_\pi^2}{4 m_\pi^2 - s}\right)$ diverges logarithmically at threshold in $d = 3$ (the 2D quantum-mechanics threshold effect), the attractive $S$-wave interaction generates an exponentially shallow Sheet-I two-pion bound state at $4 m_\pi^2 - s_{\text{BS}} = 1.7081759 \times 10^{-18}$ contributing $4.5464584 \times 10^{-17}$ of the sum rule; including it, the sum rule matches $-\Delta_{\mathcal{O}}\langle\mathcal{O}\rangle / N = 1.1509383857359269329384220796675$ to relative error $3.044 \times 10^{-46}$, while the Sheet-II pole has $F_D^2 s_D / N = 1.15585566116591911 - 0.0147501109069812171 i$ (real continuum shift $\Delta_{\text{cut}} = -0.00491727542999$).
-- **Exact elastic unitarity & Sheet-II Woodbury identity ($s = 2.0$ and $s = 1.8 - 0.3 i$):** $|\operatorname{Im} T_0 - \rho_\pi |T_0|^2| = 5.405 \times 10^{-47}$, $|\operatorname{Im} \mathcal{F}_\pi - \rho_\pi T_0^* \mathcal{F}_\pi| = 3.576 \times 10^{-46}$, $|\operatorname{Im} D_{\mathcal{O}} - \rho_\pi |\mathcal{F}_\pi|^2| = 3.503 \times 10^{-46}$, and $|D_{\mathcal{O}}^{\text{II}} - (D_{\mathcal{O}}^{\text{I}} + 2 i \rho_\pi (\mathcal{F}_\pi^{\text{I}})^2 / (1 - 2 i \rho_\pi T_0^{\text{I}}))| = 3.503 \times 10^{-46}$.
+#### Table 3: Order A vs. Order B, Anomalous Threshold $t_{\text{anom}}(s_D)$, and Sheet Mismatch Divergence (Module 4B, $\Delta_{\mathcal{O}} = 1.5$, $s_D = 0.044876980612806 - 0.00018200682412509 i$, $4 m_\pi^2 = 0.0009$, $t_{\text{anom}}(s_D) = -8.7712043550516 + 0.071875676860477 i$)
 
-#### Table 3: Order A vs. Order B, Anomalous Threshold $t_{\text{anom}}(s_D)$, and Sheet Mismatch Divergence (Module 4B, $\Delta_{\mathcal{O}} = 1.5$, $s_D = 2.3202654383 - 0.1563824939 i$, $4 m_\pi^2 = 0.4101932907$, $t_{\text{anom}}(s_D) = -42.9789468008 + 6.4511122634 i$)
-
-| $t = q^2$ (mass$^2$) | $(C_3^{\text{I,II,II}} - C_3^{\text{I,I,I}}) \cdot 4\sqrt{\Lambda}$ | $|\Theta_D^{\text{II},(B)}(t)/(2 s_D) - 1|$ (Sheet I,II,II) | $|\Theta_D^{(\text{I,II,I})}(t)/(2 s_D)|$ (Mismatched Sheet) |
+| $t = q^2$ (mass$^2$) | $(C_3^{\text{I,II,II}} - C_3^{\text{I,I,I}})\cdot 4\sqrt{\Lambda}$ | $\vert\Theta_D^{\text{II},(B)}(t)/(2 s_D) - 1\vert$ (Sheet I,II,II) | $\vert\Theta_D^{(\text{I,II,I})}(t)/(2 s_D)\vert$ (Mismatched Sheet) |
 | ---: | ---: | ---: | ---: |
-| $-60.0$ ($< \operatorname{Re} t_{\text{anom}}$) | $-2.0$ | $1.4478738$ | $0.44400499$ |
-| $-45.0$ ($< \operatorname{Re} t_{\text{anom}}$) | $-2.0$ | $1.4498090$ | $0.42585664$ |
-| $-40.0$ ($> \operatorname{Re} t_{\text{anom}}$) | $0.0$ | $1.3820252$ | $0.41700297$ |
-| $-1.0$ | $0.0$ | $0.43864558$ | $0.54129263$ |
-| $-10^{-4}$ | $0.0$ | $6.374362 \times 10^{-5}$ | $2.9895136$ |
-| $-10^{-10}$ | $0.0$ | $6.3746617 \times 10^{-11}$ | $1993.2113$ |
-| $-10^{-16}$ | $0.0$ | $6.3746617 \times 10^{-17}$ | $1.9922154 \times 10^6$ |
+| $-12.0$ ($< \operatorname{Re} t_{\text{anom}}$) | $-2.0$ | $1.4231146$ | $0.42311576$ |
+| $-10.0$ ($< \operatorname{Re} t_{\text{anom}}$) | $+2.0$ | $1.4285828$ | $0.42858446$ |
+| $-7.0$ ($> \operatorname{Re} t_{\text{anom}}$) | $0.0$ | $1.4377707$ | $0.43777320$ |
+| $-1.0$ | $0.0$ | $1.4229076$ | $0.42291653$ |
+| $-10^{-4}$ | $0.0$ | $0.0033708361$ | $0.99513044$ |
+| $-10^{-10}$ | $0.0$ | $3.3796641 \times 10^{-9}$ | $1.06149840$ |
+| $-10^{-16}$ | $0.0$ | $3.3796641 \times 10^{-15}$ | $1740.4873$ |
+| $-10^{-22}$ | $0.0$ | $3.3796641 \times 10^{-21}$ | $1741320.7$ |
 
-- **Massless-pion IR cancellation (Module 4C, $m_\pi = 0$, $t = -10^{-24}$):** Across all five dimensions $\Delta_{\mathcal{O}} \in \{0.5, 1.0, 1.5, 2.0, 2.5\}$, $|v_t[2] C_3^{\text{I,II,II}}(t; s_D, s_D)| \le 7.81 \times 10^{-14} \to 0$ and $|\Theta_D^{\text{II},(B)}(-10^{-24})/(2 s_D) - 1| \in [2.50 \times 10^{-25}, 2.50 \times 10^{-24}]$.
+*(Note: between $t = -10.0$ and $t = -12.0$, the tracked branch of $\sqrt{\Lambda}$ flips overall sign, so $\vert\text{jump}\vert = 2.0$ uniformly for all $t < \operatorname{Re} t_{\text{anom}}$, whereas the jump is identically $0.0$ inside the analyticity disk $\vert t\vert < \min(4 m_\pi^2, \vert t_{\text{anom}}(s_D)\vert)$. The linear $O(t)$ convergence of $\Theta_D^{\text{II},(B)}(t)$ to $2 s_D$ and the $1/\sqrt{-t}$ blow-up of the mismatched Sheet $(\text{I}, \text{II}, \text{I})$ are both exact.)*
 
 ---
 
@@ -252,17 +255,17 @@ Two features distinguish $d = 4$ sharply from $d = 3$:
    $$K_{\alpha\alpha}^{\text{II}}(s) - K_{\alpha\alpha}^{\text{I}}(s) = -\frac{i}{16\pi}\sqrt{1 - \frac{4 m_\pi^2}{s}} \implies C_4^{\text{II,II}}(0; s, s) - C_4^{\text{I}}(0; s, s) = \frac{\partial}{\partial m_\pi^2}\left[K_{\alpha\alpha}^{\text{II}}(s) - K_{\alpha\alpha}^{\text{I}}(s)\right] = +\frac{i}{8\pi s \sqrt{1 - 4 m_\pi^2/s}}.$$
    Including this finite Sheet-II triangle discontinuity (verified to $0.0$ error in **Module 5A**) is **mandatory** in $d = 4$ to satisfy the exact Sheet-II 3-point Ward identity and obtain $\Theta_\sigma^{\text{II}}(0) = 2 s_\sigma$.
 
-### 5.2 Verified 45-Digit Results in the $d = 4$ Linear Sigma Model (Module 5B, $v_0 = 1.0$, $m_\pi = 0.15$, $2 m_\pi = 0.30$)
+### 5.2 Verified 50-Digit Results in the $d = 4$ Linear Sigma Model (Module 5B, $v_0 = 1.0$, $m_\pi = 0.15$, $2 m_\pi = 0.30$)
 
-| $\lambda(v_0)$ | $M_\sigma$ | $\Gamma_\sigma$ (exact) | $\Gamma_{\text{1L}}$ (1-loop) | WI1 Error | $|\Theta_\sigma^{\text{II}}(0)/(2 s_\sigma) - 1|$ | $G_{2,E}^{\text{full, I}}(0)/N$ | $F_\sigma^2 s_\sigma / N$ (Sheet II) |
+| $\lambda(v_0)$ | $M_\sigma$ | $\Gamma_\sigma$ (exact) | $\Gamma_{\text{1L}}$ (1-loop) | WI1 Error | $\vert\Theta_\sigma^{\text{II}}(0)/(2 s_\sigma) - 1\vert$ | $G_{2,E}^{\text{full, I}}(0)/N$ | $F_\sigma^2 s_\sigma / N$ (Sheet II) |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |:--- |
-| 0.2 | 0.682635 | 0.00231634 | 0.00232680 | $2.19 \times 10^{-47}$ | $7.087 \times 10^{-44}$ | 0.5201463 | $0.51947195509 - 0.001618482548 i$ |
-| 0.5 | 1.030070 | 0.00956355 | 0.00966384 | $0.0$ | $9.432 \times 10^{-44}$ | 1.1155900 | $1.1130083352 - 0.0099516584934 i$ |
-| 1.0 | 1.431870 | 0.02749060 | 0.02805570 | $1.09 \times 10^{-47}$ | $1.796 \times 10^{-43}$ | 2.1140710 | $2.1106282918 - 0.03992138402 i$ |
-| 2.0 | 2.007770 | 0.07889500 | 0.08219120 | $0.0$ | $1.697 \times 10^{-43}$ | 4.1133120 | $4.1285950196 - 0.16260130491 i$ |
-| 4.0 | 2.835960 | 0.22967300 | 0.25037300 | $1.09 \times 10^{-47}$ | $2.927 \times 10^{-42}$ | 8.1129320 | $8.2852888778 - 0.68599022156 i$ |
+| 0.2 | 0.682635 | 0.00231634 | 0.00232680 | $0.0$ | $5.437 \times 10^{-49}$ | 0.5201463 | $0.51947195509 - 0.001618482548 i$ |
+| 0.5 | 1.030070 | 0.00956355 | 0.00966384 | $0.0$ | $1.491 \times 10^{-48}$ | 1.1155900 | $1.1130083352 - 0.0099516584934 i$ |
+| 1.0 | 1.431870 | 0.02749060 | 0.02805570 | $0.0$ | $8.708 \times 10^{-48}$ | 2.1140710 | $2.1106282918 - 0.03992138402 i$ |
+| 2.0 | 2.007770 | 0.07889500 | 0.08219120 | $1.67 \times 10^{-52}$ | $6.156 \times 10^{-48}$ | 4.1133120 | $4.1285950196 - 0.16260130491 i$ |
+| 4.0 | 2.835960 | 0.22967300 | 0.25037300 | $0.0$ | $3.010 \times 10^{-47}$ | 8.1129320 | $8.2852888778 - 0.68599022156 i$ |
 
-At weak coupling ($\lambda = 0.2$, $\Gamma_\sigma / M_\sigma = 0.0034$), $\operatorname{Re}(F_\sigma^2 s_\sigma) = 0.51947$ tracks $G_{2,E}^{\text{full, I}}(0) = 0.52015$ to within $0.13\%$ while carrying an explicit imaginary finite-width shift $\operatorname{Im}(F_\sigma^2 s_\sigma) = -0.00162 \approx -M_\sigma \Gamma_\sigma \operatorname{Re}(F_\sigma^2)$. As $\lambda$ increases to $4.0$ ($\Gamma_\sigma / M_\sigma = 0.081$), both the real continuum/anomaly shift ($+2.1\%$) and the imaginary shift ($-8.5\%$) grow smoothly, while the Sheet-II double-pole gravitational trace identity $\Theta_\sigma^{\text{II}}(0) = 2 s_\sigma$ remains **exact to 42–44 digits** at every coupling.
+At weak coupling ($\lambda = 0.2$, $\Gamma_\sigma / M_\sigma = 0.0034$), $\operatorname{Re}(F_\sigma^2 s_\sigma) = 0.51947$ tracks $G_{2,E}^{\text{full, I}}(0) = 0.52015$ to within $0.13\%$ while carrying an explicit imaginary finite-width shift $\operatorname{Im}(F_\sigma^2 s_\sigma) = -0.00162 \approx -M_\sigma \Gamma_\sigma \operatorname{Re}(F_\sigma^2)$. As $\lambda$ increases to $4.0$ ($\Gamma_\sigma / M_\sigma = 0.081$), both the real continuum/anomaly shift ($+2.1\%$) and the imaginary shift ($-8.5\%$) grow smoothly, while the Sheet-II double-pole gravitational trace identity $\Theta_\sigma^{\text{II}}(0) = 2 s_\sigma$ remains **exact to 47–49 digits** at every coupling.
 
 ---
 
@@ -271,8 +274,8 @@ At weak coupling ($\lambda = 0.2$, $\Gamma_\sigma / M_\sigma = 0.0034$), $\opera
 | Question | Answer | Exact Mechanism / Proof |
 |:--- |:--- |:--- |
 | Can single- & double-soft dilatation Ward identities be formulated rigorously at an unstable Sheet-II pole $s_D$? | **Yes** | Single-soft $D_{\mathcal{O}}^{\text{I}}(0) = -\Delta_{\mathcal{O}}\langle\mathcal{O}\rangle$ relates to Sheet-II $F_D^2 s_D$ via the exact dispersion sum rule $-\Delta_{\mathcal{O}}\langle\mathcal{O}\rangle = \operatorname{Re}(F_D^2 s_D) + \Delta_{\text{cut}}$ (with $\operatorname{Im}(F_D^2 s_D) \neq 0$). Double-soft/3-point WI continues analytically to Sheet II via the Identity Theorem, yielding the exact Laurent expansion $G_{3,M}^{\text{II,II}}(0;s,s) = \frac{-2 F_D^2 s_D^3}{(s-s_D)^2} + \frac{F_D^2 s_D^2 (d-2-2\Delta_{\mathcal{O}})}{s-s_D} + \text{reg.}$, hence $\Theta_D^{\text{II}}(0) = 2 s_D$ at arbitrary finite width $\Gamma_D \neq 0$. |
-| Do Order A ($q\to 0$ first) and Order B ($p^2, p'^2 \to s_D$ first) agree? | **Yes** (inside the anomalous-threshold disk) | On the symmetric Sheet $(\text{I}, \text{II}, \text{II})$, the collinear $1/\sqrt{-t}$ discontinuities cancel identically for $|t| < \min(4 m_\pi^2, |t_{\text{anom}}(s_D)|)$ ($t_{\text{anom}} = 4 s_D - s_D^2/m_\pi^2$), so $\lim_{t\to 0}\Theta_D^{\text{II},(B)}(t) = 2 s_D = \Theta_D^{\text{II},(A)}(0)$. Mismatched Sheet $(\text{I}, \text{II}, \text{I})$ diverges as $1/\sqrt{-t}$. At $m_\pi = 0$, $q$-channel pion bubble resummation cancels the $1/\sqrt{-t}$ triangle IR divergence identically. |
-| Does consistency of the leading soft mass relations require $\Delta_{\mathcal{O}} = d - 2$? | **No** (neither stable nor unstable) | Even in the stable limit, Zwicky's $\Delta_{\mathcal{O}} = d - 2$ derivation drops the massive-leg $1/(p\cdot q)$ bremsstrahlung soft remainder and omits $x\cdot\partial h(x)$ in Schwartz-space IBP. The exact Ward identities are identically consistent for every $\Delta_{\mathcal{O}} \in (0, d)$ (with $\Theta_D^{\text{II}}(0) = 2 s_D$ independent of $\Delta_{\mathcal{O}}$), proven both abstractly and by exact non-perturbative counterexamples at $\Delta_{\mathcal{O}} \in \{0.5, 1.0, 1.5, 2.0, 2.5\}$ in $d = 3$ large-$N$ $O(N)$ QFT. |
+| Do Order A ($q\to 0$ first) and Order B ($p^2, p'^2 \to s_D$ first) agree? | **Yes** (inside the anomalous-threshold disk) | On the symmetric Sheet $(\text{I}, \text{II}, \text{II})$, the collinear $1/\sqrt{-t}$ discontinuities cancel identically for $\vert t\vert < \min(4 m_\pi^2, \vert t_{\text{anom}}(s_D)\vert)$ ($t_{\text{anom}} = 4 s_D - s_D^2/m_\pi^2$), so $\lim_{t\to 0}\Theta_D^{\text{II},(B)}(t) = 2 s_D = \Theta_D^{\text{II},(A)}(0)$. Mismatched Sheet $(\text{I}, \text{II}, \text{I})$ diverges as $1/\sqrt{-t}$. At $m_\pi = 0$, $q$-channel pion bubble resummation cancels the $1/\sqrt{-t}$ triangle IR divergence identically. |
+| Does consistency of the leading soft mass relations require $\Delta_{\mathcal{O}} = d - 2$? | **No** (neither stable nor unstable) | Even in the stable limit, Zwicky's $\Delta_{\mathcal{O}} = d - 2$ derivation drops the exact massive-leg non-pole remainder $-q_\mu R_{\text{rem}}^\mu/F_D = [2 m_D^4 - (d-2)m_D^2(q^2 - p\cdot q)]/(q^2 - 2 p\cdot q)$ and omits $x\cdot\partial h(x)$ in Schwartz-space IBP. The exact Ward identities are identically consistent for every $\Delta_{\mathcal{O}} \in (0, d)$ (with $\Theta_D^{\text{II}}(0) = 2 s_D$ independent of $\Delta_{\mathcal{O}}$), proven both abstractly and by the revised exact $d = 3$ two-sector large-$N$ $O(N)_\chi \times O(N)_\pi$ BMB flat-direction model ($\Delta_{\mathcal{O}} \in \{0.5, 1.0, 1.5, 2.0, 2.5\}$, exact $M_D = 0$ at $g_p = \delta = 0$, $2 m_\pi < M_D \ll x_0$ for $\delta > 0$). |
 
 ### Physical Meaning of $\Delta_{\mathcal{O}} = d - 2$
 
@@ -283,7 +286,7 @@ Rather than being a universal consistency requirement of dilatation Ward identit
 ## 7. Verification Artifacts
 
 - Literature survey: `./literature_survey.md`
-- Independent symbolic & 45-digit numerical verification suite: `./verify_pc13407.py` (5 modules, all assertions passed, exit code `0`, verbatim log in `./check_output.txt`).
+- Independent symbolic & 50-digit numerical verification suite: `./verify_pc13407.py` (Revision 2, 5 modules, all assertions passed, exit code `0`, `8.84s`, verbatim log in `./check_output.txt`).
 
 ## References
 
@@ -291,18 +294,18 @@ Rather than being a universal consistency requirement of dilatation Ward identit
 
 [2] R. Zwicky, [**Soft Theorems and Dilaton Effective Theory**](https://doi.org/10.22323/1.466.0151), 2025. 10.22323/1.466.0151
 
-[3] C. Cheung, A. Helset, and J. Parra-Martinez, [**Geometric soft theorems**](https://doi.org/10.1007/jhep04%282022%29011), 2022. 10.1007/jhep04(2022)011
+[3] H. P. Stapp, [**ON THE MASSES AND LIFETIMES AND UNSTABLE PARTICLES**](https://openalex.org/W7058179462), 1963.
 
-[4] H. P. Stapp, [**ON THE MASSES AND LIFETIMES AND UNSTABLE PARTICLES**](https://openalex.org/W7058179462), 1963.
+[4] J. Gegelia and S. Scherer, [**How to define physical properties of unstable particles**](https://doi.org/10.1140/epja/i2010-10955-5), 2010. 10.1140/epja/i2010-10955-5
 
-[5] J. Gegelia and S. Scherer, [**How to define physical properties of unstable particles**](https://doi.org/10.1140/epja/i2010-10955-5), 2010. 10.1140/epja/i2010-10955-5
+[5] K. Aoki, [**Unitarity and unstable-particle scattering amplitudes**](https://doi.org/10.1103/physrevd.107.065017), 2023. 10.1103/physrevd.107.065017
 
-[6] K. Aoki, [**Unitarity and unstable-particle scattering amplitudes**](https://doi.org/10.1103/physrevd.107.065017), 2023. 10.1103/physrevd.107.065017
+[6] K. Aoki and Y.-T. Huang, [**Anomalous Thresholds for the S-matrix of Unstable Particles**](https://doi.org/10.48550/arxiv.2312.13520), 2023. 10.48550/arxiv.2312.13520
 
-[7] K. Aoki and Y.-T. Huang, [**Anomalous Thresholds for the S-matrix of Unstable Particles**](https://doi.org/10.48550/arxiv.2312.13520), 2023. 10.48550/arxiv.2312.13520
+[7] R. Stegeman and R. Zwicky, [**Gravitational $D$-Form Factor: The $\sigma$-Meson as a Dilaton confronted with Lattice Data**](https://doi.org/10.48550/arxiv.2508.18537), JHEP **03** (2026) 184, 2025/2026. 10.48550/arxiv.2508.18537
 
-[8] R. Stegeman and R. Zwicky, [**Gravitational $D$-Form Factor: The $\sigma$-Meson as a Dilaton confronted with Lattice Data**](https://doi.org/10.48550/arxiv.2508.18537), JHEP **03** (2026) 184, 2025/2026. 10.48550/arxiv.2508.18537
+[8] A. Freeman, M. Golterman, and Y. Shamir, [**Dilaton chiral perturbation theory at next-to-leading order**](https://doi.org/10.1103/physrevd.108.074506), 2023. 10.1103/physrevd.108.074506
 
-[9] A. Freeman, M. Golterman, and Y. Shamir, [**Dilaton chiral perturbation theory at next-to-leading order**](https://doi.org/10.1103/physrevd.108.074506), 2023. 10.1103/physrevd.108.074506
+[9] R. Stegeman and R. Zwicky, [**Gluon gravitational $D$-form factor: the $\sigma$-meson as a dilaton confronted with lattice data II**](https://doi.org/10.1007/jhep05%282026%29159), JHEP **05** (2026) 159, `arXiv:2512.12315`, 2025/2026. 10.1007/jhep05(2026)159
 
-[10] R. Stegeman and R. Zwicky, [**Gluon gravitational $D$-form factor: the $\sigma$-meson as a dilaton confronted with lattice data II**](https://doi.org/10.1007/jhep05%282026%29159), JHEP **05** (2026) 159, `arXiv:2512.12315`, 2025/2026. 10.1007/jhep05(2026)159
+[10] W. A. Bardeen, M. Moshe, and M. Bander, [**Spontaneous Breaking of Scale Invariance and the Ultraviolet Fixed Point in $O(N)$-Symmetric $(\phi_3^6)$ Theory**](https://doi.org/10.1103/physrevlett.52.1188), Phys. Rev. Lett. **52**, 1188 (1984). 10.1103/physrevlett.52.1188
