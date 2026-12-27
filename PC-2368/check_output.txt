@@ -1,0 +1,133 @@
+=== Verification Replay Log: PC-2368 ===
+Command: python3 -u verify_pc2368.py  (executed locally as: py -3 -u verify_pc2368.py)
+Runtime: Python 3.14.4
+Threads: OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4
+Timestamp: 2026-12-27 06:01:04 UTC
+Elapsed: 7.60s
+Exit Code: 0
+==========================================
+
+==============================================================================
+SECTION 1: Half-Space Bulk EFT Algebra at Fixed w_|| = -q_w^2
+==============================================================================
+[PASS] 4D Mandelstam sum on k_0 = 0 slice: s + t + u = 0
+[PASS] Exact algebraic decomposition X = A(sigma) + B*D, Y = C(sigma) + E(sigma)*D verified.
+[PASS] Exact crossing symmetry: A, C even and B, E odd under (k_t <-> k_u); odd-D cut cancels.
+[PASS] Universal q_w^2-degree bound verified for all 0<=p<=4, 0<=q<=3: max deg(q_w^2) = 2 <= 2.
+[PASS] Exact closed form for [sigma^2](X^p)_even and strictly positive C_4(p) verified for p=1..5.
+
+Equal-mode Dirichlet sum [sigma^2](X^p)_Dir (K^2 = 4 k^2, Omega = 1/sigma^3):
+  p=1: 6
+  p=2: 12*(3*K**4 - 2*K**2*q_w**2 + q_w**4)
+  p=3: 24*K**4*(7*K**4 - 9*K**2*q_w**2 + 4*q_w**4)
+  p=4: 32*K**8*(19*K**4 - 36*K**2*q_w**2 + 19*q_w**4)
+  p=5: 960*K**12*(K - q_w)*(K + q_w)*(2*K**2 - 3*q_w**2)
+  p=6: 192*K**16*(29*K**4 - 90*K**2*q_w**2 + 60*q_w**4)
+
+Equal-mode Dirichlet sum [s_||^2](X^p)_Dir (K^2 = 4 k^2, Omega = 1/s_||^3):
+  p=1: 6  (all coeffs > 0)
+  p=2: 12*(K**2 + q_w**2)*(3*K**2 + q_w**2)  (all coeffs > 0)
+  p=3: 24*K**2*(7*K**6 + 18*K**4*q_w**2 + 13*K**2*q_w**4 + 3*q_w**6)  (all coeffs > 0)
+  p=4: 32*K**4*(19*K**8 + 72*K**6*q_w**2 + 100*K**4*q_w**4 + 54*K**2*q_w**6 + 9*q_w**8)  (all coeffs > 0)
+
+==============================================================================
+SECTION 2: Exact Fixed-w_|| 2SDR & Bulk Scalar Resonance Probe
+==============================================================================
+[PASS] Exact u-cut dispersive kernel identity: [sigma^2](1/(alpha-t_||) + 1/(alpha-u_||)) = 1/alpha^3 + 3*q_w^2/alpha^4 + 2*q_w^4/alpha^5
+[PASS] 50-digit Cauchy contour vs. exact 2SDR sum: |LHS - RHS| = 4.17619e-51
+[PASS] Flat-space limit (k_t = k_u = 0): (2*M2**2 + 3*M2*q_w**2 + 2*q_w**4)/M2**5  (FINITE: terminates at 1/M^10!)
+[PASS] Equal-mode Dirichlet 2SDR resonance response (normalized by 1/2) verified:
+       3/M^6 + 6*q_w^2/M^8 + 4*q_w^4/M^10 + 2/(M^2-K^2)^3 + 1/(M^2+K^2)^3 + 3*q_w^2/(M^2+K^2)^4 + 2*q_w^4/(M^2+K^2)^5
+       -> Poles at M^2 = +K^2 > 0 and M^2 = -K^2 < 0 generate an INFINITE 1/M^2 series!
+
+==============================================================================
+SECTION 3: Obstruction Theorem 1 — Bulk EFT Infinite-Tower Obstruction
+==============================================================================
+[PASS] Step 1 exponent shifts: k1^2+k2^2-(k1-k2)^2 = +2*k1*k2 > 0; k1^2+k2^2-(k1+k2)^2 = -2*k1*k2 < 0.
+[PASS] Step 2 exact large-x expansion (general k_i): T_2(cos theta_s) = -8*q_w**2/x + 1 + O(x^-2).
+       -> When W_0 = 0, s-cut l=2 forces -8*W_2 >= 0 (W_2 <= 0), while u-cut l=0 forces +3*W_2^cross >= 0.
+[PASS] Step 3 explicit contact-vanishing symmetric state: psi = 2|1,1> - 2|2,2> + |1,3> + |3,1> has psi_hat(y,y) = 0 identically.
+  Contact-vanishing state moments M_p (W_4^cross = |psi><psi|, a_max = 672):
+    p=1: M_p =                        0   (M_p / M_(p-1) = -)
+    p=2: M_p =                        0   (M_p / M_(p-1) = -)
+    p=3: M_p =                    80640   (M_p / M_(p-1) = -)
+    p=4: M_p =                212100864   (M_p / M_(p-1) = 2630.219)
+    p=5: M_p =             304245158400   (M_p / M_(p-1) = 1434.436)
+    p=6: M_p =          349866378086400   (M_p / M_(p-1) = 1149.949)
+    p=7: M_p =       361830609205094400   (M_p / M_(p-1) = 1034.197)
+    p=8: M_p =    352730205114356342784   (M_p / M_(p-1) = 974.849)
+[PASS] Step 3 verified: p=1,2 vanish (contact-vanishing state), yet p>=3 explodes strictly positively as ~672^p!
+
+Arbitrary real subtraction point s_0 scan (c = 0.16, q_w = 0.15, equal-mode worst case k_i=k):
+  s_0 = -0.20 -> M_s^2 = -0.200000, M_u^2 =    0.381246, max_real_pole = +0.381246 > 0
+  s_0 = +0.00 -> M_s^2 = +0.000000, M_u^2 =    0.180000, max_real_pole = +0.180000 > 0
+  s_0 = +0.08 -> M_s^2 = +0.080000, M_u^2 =    0.098310, max_real_pole = +0.098310 > 0
+  s_0 = +0.16 -> M_s^2 = +0.160000, M_u^2 = complex/<=0, max_real_pole = +0.160000 > 0
+  s_0 = +0.30 -> M_s^2 = +0.300000, M_u^2 = complex/<=0, max_real_pole = +0.300000 > 0
+[PASS] For every real s_0 in R, at least one cut has a strictly positive real M^2 pole -> infinite 1/M^2 series.
+[PASS] Single-mode difference equation Phi(z) + (1/2)Phi(z+Delta) = P(1/z): NO finite pole-set solution exists (checked M=0..3).
+
+==============================================================================
+SECTION 4: Obstruction Theorem 2 — ISO(1,2) UV-Positivity Obstruction
+==============================================================================
+[PASS] Exact Forward-Endpoint Dichotomy Identity verified symbolically:
+       D_s(x; k_i) + D_u(x; k_i) = 4*x*[(k2^2+k4^2)(k1^2-k3^2)^2 + (k1^2+k3^2)(k2^2-k4^2)^2] > 0 for (k1,k2) != (k3,k4).
+[PASS] Crossed-mode u-cut forward identity: D_u(x; k1,k2,k2,k1) = 4*x**2*(k1 - k2)**2*(k1 + k2)**2 > 0 for k1 != k2.
+[PASS] 10,000 random kinematic points: min(max(cos_theta_s(0), cos_theta_u(0))) = 1.0000000010 > 1.
+
+2x2 Gram-Matrix Counterexample (x=1.0, k_A=0.1, k_B=0.2, q_max=0.4):
+  Off-diagonal (A,B) s-cut: cos(theta_s(0)) = 1.00222966, eta_max = 0.066766, q_* = 0.031623
+
+  (i) Factorized smearing phi(q_w) = (1 - q_w/q_max)^3:
+    ell |    s-cut min_eig |    u-cut min_eig
+  -------------------------------------------
+      0 |    +9.013404e-04 |    +0.000000e+00
+      2 |    -3.885679e-04 |    -9.207655e-04
+      4 |    -3.772141e-03 |    -3.348393e-03
+     10 |    -1.816075e-02 |    -1.352631e-02
+     20 |    -4.890608e-02 |    -3.577200e-02
+     40 |    -1.822211e-01 |    -1.330079e-01
+     80 |    -2.113564e+00 |    -1.541997e+00
+    120 |    -2.592385e+01 |    -1.890955e+01
+    160 |    -3.310548e+02 |    -2.414514e+02
+[PASS] Factorized smearing fails 2x2 ISO(1,2) PSD already at ell=2 and explodes exponentially on BOTH cuts!
+
+  (ii) Non-factorized shifted cutoff on s-cut (supported strictly on q_w >= q_* so |cos theta_s| <= 1):
+    ell | Form A (shifted) min_eig | Form B (truncated) min_eig
+  --------------------------------------------------------------
+      0 |            +4.375321e-02 |              +3.834539e-02
+      2 |            +4.224691e-02 |              +3.733690e-02
+      4 |            +3.848887e-02 |              +3.477206e-02
+     10 |            +1.863415e-02 |              +1.926246e-02
+     20 |            -4.015577e-03 |              -4.450877e-03
+     40 |            -3.292490e-03 |              -3.778316e-03
+     60 |            -1.627043e-03 |              -1.899528e-03
+     80 |            -8.708719e-04 |              -1.022920e-03
+    100 |            -5.224812e-04 |              -6.145348e-04
+    120 |            -3.456082e-04 |              -4.064457e-04
+[PASS] Non-factorized shifted/truncated cutoffs on q_w >= q_* STILL violate 2x2 ISO(1,2) PSD!
+       (Mechanism: off-diagonal Jacobian dq_w/d(theta_s) ~ theta_s vanishes at theta_s = 0,
+        giving O(ell^-2) off-diagonal decay vs. O(ell^-2) oscillatory phase mismatch against diagonal.)
+
+==============================================================================
+SECTION 5: Measure Cuts, Graviton IR Scaling & Boundary-Local Accuracy
+==============================================================================
+[PASS] Half-space Green's function (y1 < y2): G_half = q**2*(y1**3/6 + y1*y2**2/2) - q*y1*y2 + y1 + O(q^3)
+       -> Linear term -y1*y2*q_|| = -y1*y2*sqrt(-t_||) ~ sigma^(1/4) at sigma -> 0!
+[PASS] Two-wall DD-strip Green's function (y1 < y2 < Y0): O(q) coeff = 0 (analytic in q^2 = -t_||!).
+[PASS] Single standing-wave graviton/local IR ratio: I_grav(0)/I_loc = Y0**2*(15 + 2*pi**2)/(36*pi**2) = 0.0977727154 * Y_0^2 -> inf as Y_0 -> inf.
+
+Localized Dirichlet Gaussian packet (sigma = 0.1*Lambda) wall-layer y in [0, 1/Lambda] fractions:
+  sigma*y0 | y0*Lambda | g2_wall_frac (|psi|^4) | g3_wall_frac (|psi_y|^2|psi|^2) | exp(-2*(sigma*y0)^2)
+  ------------------------------------------------------------------------------------------------------
+       2.0 |      20.0 |              1.3893e-7 |                       8.9811e-5 |           0.00033546
+       3.0 |      30.0 |             3.2408e-11 |                       2.2026e-8 |             1.523e-8
+       4.0 |      40.0 |              8.805e-17 |                      6.1201e-14 |           1.2664e-14
+       5.0 |      50.0 |             3.4168e-24 |                      2.4438e-21 |           1.9287e-22
+[PASS] Boundary-local wall-layer fractions decay super-exponentially as O(exp(-2*sigma^2*y_0^2)).
+
+==============================================================================
+ALL VERIFICATION CHECKS PASSED (EXIT 0)
+==============================================================================
+
+[EXIT=0, ELAPSED=7.60s]

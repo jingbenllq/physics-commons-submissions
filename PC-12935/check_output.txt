@@ -1,0 +1,131 @@
+=== Verification Replay Log: PC-12935 ===
+Command: python3 -u verify_pc12935.py  (executed locally as: py -3 -u verify_pc12935.py)
+Runtime: Python 3.14.4
+Threads: OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4
+Timestamp: 2026-12-27 06:01:04 UTC
+Elapsed: 1.39s
+Exit Code: 0
+==========================================
+==============================================================================
+PART 1 & 2: EXHAUSTIVE CENSUS OF BHARDWAJ-TACHIKAWA HYPERMULTIPLET BLOCKS
+==============================================================================
+Total conformal-eligible 1/2/3-gon blocks scanned: 795
+Total conformal-eligible 4-gon blocks found:       0
+
+--- ALL conformal-eligible blocks with Delta < 0 ---
+  1/2(SU(2):fund(2) x SU(2):adj(3))                | sum C2/h=11/8  | rho=2/33   | Delta=-1/18   | k=[Fraction(3, 1), Fraction(8, 1)]/[8, 8] | witten=[1, 0]
+  1/2(SU(2):fund(2) x SU(3):adj(8))                | sum C2/h=11/8  | rho=2/33   | Delta=-4/27   | k=[Fraction(8, 1), Fraction(12, 1)]/[8, 12] | witten=[0, 0]
+  1/2(USp(4):spin3/2(16))                          | sum C2/h=5/4   | rho=1/15   | Delta=-2/27   | k=[Fraction(12, 1)]/[12] | witten=[0]
+  1/2(SU(2):fund(2) x SU(2):fund(2) x USp(4):fund(4)) | sum C2/h=7/6   | rho=1/14   | Delta=-2/81   | k=[Fraction(8, 1), Fraction(8, 1), Fraction(4, 1)]/[8, 8, 12] | witten=[0, 0, 0]
+
+--- ALL conformal-eligible blocks with Delta == 0 ---
+  1/2(SU(2):fund(2) x SU(2):fund(2) x SU(2):fund(2)) | sum C2/h=9/8   | rho=2/27   | Delta=0       | k=[Fraction(4, 1), Fraction(4, 1), Fraction(4, 1)]/[8, 8, 8] | witten=[0, 0, 0]
+  full(SU(2):fund(2) x SU(2):fund(2) x SU(2):fund(2)) | sum C2/h=9/8   | rho=2/27   | Delta=0       | k=[Fraction(8, 1), Fraction(8, 1), Fraction(8, 1)]/[8, 8, 8] | witten=[0, 0, 0]
+  full(SU(4):Sym2(10))                             | sum C2/h=9/8   | rho=2/27   | Delta=0       | k=[Fraction(12, 1)]/[16] | witten=[0]
+
+--- Asymptotic large-N bounds on C2(R)/h^v (verifying no N > 20 exceptions) ---
+  All asymptotic N -> inf bounds verified algebraically!
+
+==============================================================================
+PART 3: EXHAUSTIVE COMPLETION AUDIT & DUAL CERTIFICATE (THEOREM 1)
+==============================================================================
+
+--- All blocks attachable to SU(2)_Y with k_Y <= 5 (completing H2) ---
+  1/2(SU(2):fund(2))                                 | k_Y=1  | witten=1 | Delta=1/18    
+  full(SU(2):fund(2))                                | k_Y=2  | witten=0 | Delta=1/9     
+  1/2(SU(2):fund(2) x SU(2):adj(3))                  | k_Y=3  | witten=1 | Delta=-1/18   
+  1/2(SU(2):fund(2) x SU(2):fund(2) x SU(2):fund(2)) | k_Y=4  | witten=0 | Delta=0       
+  full(SU(2):fund(2) x SU(2):fund(2))                | k_Y=4  | witten=0 | Delta=1/9     
+  1/2(SU(2):fund(2) x USp(4):Antisym2_0(5))          | k_Y=5  | witten=1 | Delta=5/162   
+
+Total Witten-anomaly-free conformal completions of H2 on SU(2)_Y: 8
+  net Delta = -2/81    [NEGATIVE (CAP C_2d)] : H2 + 1/2(SU(2):fund(2) x USp(4):Antisym2_0(5))
+  net Delta = 0        [ZERO (A_1 HANDLE)  ] : H2 + 1/2(SU(2):fund(2)) + 1/2(SU(2):fund(2) x SU(2):fund(2) x SU(2):fund(2))
+  net Delta = 0        [ZERO (A_1 HANDLE)  ] : H2 + 1/2(SU(2):fund(2)) + 1/2(SU(2):fund(2)) + 1/2(SU(2):fund(2) x SU(2):adj(3))
+  net Delta = 0        [ZERO (A_1 HANDLE)  ] : H2 + full(SU(2):fund(2)) + 1/2(SU(2):fund(2) x SU(2):adj(3))
+  net Delta = 1/9      [POSITIVE           ] : H2 + 1/2(SU(2):fund(2)) + full(SU(2):fund(2) x SU(2):fund(2))
+  net Delta = 2/9      [POSITIVE           ] : H2 + 1/2(SU(2):fund(2)) + 1/2(SU(2):fund(2)) + 1/2(SU(2):fund(2)) + 1/2(SU(2):fund(2)) + 1/2(SU(2):fund(2))
+  net Delta = 2/9      [POSITIVE           ] : H2 + 1/2(SU(2):fund(2)) + 1/2(SU(2):fund(2)) + 1/2(SU(2):fund(2)) + full(SU(2):fund(2))
+  net Delta = 2/9      [POSITIVE           ] : H2 + 1/2(SU(2):fund(2)) + full(SU(2):fund(2)) + full(SU(2):fund(2))
+  Verified: C_2d is the UNIQUE negative-Delta completion of H2 (Delta = -2/81, k_{USp(4)} = 4)!
+
+--- All non-cap blocks attachable to USp(4) with k_{USp(4)} <= 8 ---
+  1/2(USp(4):fund(4))                                  | k_USp4=1  | witten=1 | Delta=17/162  
+  full(USp(4):fund(4))                                 | k_USp4=2  | witten=0 | Delta=17/81   
+  1/2(SU(2):fund(2) x USp(4):Antisym2_0(5))            | k_USp4=4  | witten=0 | Delta=5/162   
+  full(USp(4):Antisym2_0(5))                           | k_USp4=4  | witten=0 | Delta=55/324  
+  full(SU(2):fund(2) x USp(4):fund(4))                 | k_USp4=4  | witten=0 | Delta=16/81   
+  1/2(USp(4):fund(4) x USp(4):Antisym2_0(5))           | k_USp4=5  | witten=1 | Delta=5/162   
+  1/2(SU(4):Antisym2(6) x USp(4):fund(4))              | k_USp4=6  | witten=0 | Delta=2/27    
+  full(SU(3):fund(3) x USp(4):fund(4))                 | k_USp4=6  | witten=0 | Delta=19/81   
+  1/2(USp(4):fund(4) x SO(7):vec(7))                   | k_USp4=7  | witten=1 | Delta=91/810  
+  1/2(USp(4):fund(4) x G2:fund(7))                     | k_USp4=7  | witten=1 | Delta=35/162  
+  1/2(USp(4):fund(4) x USp(4):Antisym2_0(5))           | k_USp4=8  | witten=0 | Delta=5/162   
+  1/2(USp(4):fund(4) x SO(8):vec(8))                   | k_USp4=8  | witten=0 | Delta=4/27    
+  1/2(USp(4):fund(4) x SO(8):S+(8))                    | k_USp4=8  | witten=0 | Delta=4/27    
+  1/2(USp(4):fund(4) x SO(7):S(8))                     | k_USp4=8  | witten=0 | Delta=88/405  
+  full(SU(4):fund(4) x USp(4):fund(4))                 | k_USp4=8  | witten=0 | Delta=23/81   
+  full(USp(4):fund(4) x USp(4):fund(4))                | k_USp4=8  | witten=0 | Delta=28/81   
+
+--- All USp(4)-USp(4) bridges ---
+  full(USp(4):fund(4) x USp(4):fund(4))                | k=[Fraction(8, 1), Fraction(8, 1)] | Delta=28/81
+  1/2(USp(4):fund(4) x USp(4):Antisym2_0(5))           | k=[Fraction(5, 1), Fraction(8, 1)] | Delta=5/162
+
+Exhaustively checked 40 non-star conformal Witten-free USp(4) completions (m=1,2).
+Minimum local Delta among ALL non-star USp(4) completions: +1/162 > 0
+  Achieved by: m=1 cap(s) + ['1/2(USp(4):fund(4) x USp(4):Antisym2_0(5)) [slot k=8]']
+
+Verified 4 USp(4) star quivers: dim G=28, n_h=24, c=20/3, a=41/6, alpha^2=10/21
+Verified SU(4) Sym^2(10) completions (k^rem=4): 4 eligible blocks, ALL have Delta > 0.
+
+--- Infinite discrete Lagrangian family: SO(2N)-USp(2N-2) circular quivers (2s nodes) ---
+  N=2: SO(4)-USp(2) | nv/s=  9, nh/s=8   | a/c=53/52     | alpha^2=13/27     (0.693889)
+  N=3: SO(6)-USp(4) | nv/s= 25, nh/s=24  | a/c=149/148   | alpha^2=37/75     (0.702377)
+  N=4: SO(8)-USp(6) | nv/s= 49, nh/s=48  | a/c=293/292   | alpha^2=73/147    (0.704698)
+  N=5: SO(10)-USp(8) | nv/s= 81, nh/s=80  | a/c=485/484   | alpha^2=121/243   (0.705650)
+  N=6: SO(12)-USp(10) | nv/s=121, nh/s=120 | a/c=725/724   | alpha^2=181/363   (0.706132)
+  N=7: SO(14)-USp(12) | nv/s=169, nh/s=168 | a/c=1013/1012 | alpha^2=253/507   (0.706409)
+  N=8: SO(16)-USp(14) | nv/s=225, nh/s=224 | a/c=1349/1348 | alpha^2=337/675   (0.706583)
+  N=9: SO(18)-USp(16) | nv/s=289, nh/s=288 | a/c=1733/1732 | alpha^2=433/867   (0.706699)
+
+==============================================================================
+PART 4: UNIVERSAL HM BOUND, CLASS S (UNTWISTED/TWISTED), & NON-LAGRANGIAN BLOCKS
+==============================================================================
+
+--- Untwisted unpunctured Class S (g >= 2) & T_g blocks ---
+  A_1  | a/c=53/52         | alpha_HM^2=13/27        | rho(T_g)=2/27      (0.07407)
+  A_2  | a/c=101/100       | alpha_HM^2=25/51        | rho(T_g)=13/72     (0.18056)
+  A_3  | a/c=165/164       | alpha_HM^2=41/83        | rho(T_g)=13/45     (0.28889)
+  D_4  | a/c=341/340       | alpha_HM^2=85/171       | rho(T_g)=32/63     (0.50794)
+  E_6  | a/c=1253/1252     | alpha_HM^2=313/627      | rho(T_g)=137/117   (1.17094)
+  E_7  | a/c=2741/2740     | alpha_HM^2=685/1371     | rho(T_g)=314/171   (1.83626)
+  E_8  | a/c=7445/7444     | alpha_HM^2=1861/3723    | rho(T_g)=884/279   (3.16846)
+
+--- Non-Lagrangian SCFT building blocks: cost ratio rho = c / W vs 2/27 = 0.074074 ---
+  R_{2,2} [USp(4)_{4}]                         | c=19/12   | W=10/3    | rho=19/40    (0.47500) [ratio to 2/27 = 6.41x]
+  R_{2,4} [USp(8)_{6}]                         | c=53/12   | W=54/5    | rho=265/648  (0.40895) [ratio to 2/27 = 5.52x]
+  R_{2,6} [USp(12)_{8}]                        | c=103/12  | W=156/7   | rho=721/1872 (0.38515) [ratio to 2/27 = 5.20x]
+  R_{2,10} [USp(20)_{12}]                      | c=251/12  | W=630/11  | rho=2761/7560 (0.36521) [ratio to 2/27 = 4.93x]
+  R_{2,20} [USp(40)_{22}]                      | c=901/12  | W=4510/21 | rho=6307/18040 (0.34961) [ratio to 2/27 = 4.72x]
+  D_2(SU(3))                                   | c=2/3     | W=2       | rho=1/3      (0.33333) [ratio to 2/27 = 4.50x]
+  D_2(SU(5))                                   | c=2       | W=6       | rho=1/3      (0.33333) [ratio to 2/27 = 4.50x]
+  D_3(SO(8))                                   | c=14/3    | W=28/3    | rho=1/2      (0.50000) [ratio to 2/27 = 6.75x]
+  D_4(SU(3))                                   | c=2       | W=3       | rho=2/3      (0.66667) [ratio to 2/27 = 9.00x]
+  E6 MN [gauging SU(3)^3 c E6, k=6]            | c=13/6    | W=12      | rho=13/72    (0.18056) [ratio to 2/27 = 2.44x]
+  E7 MN [gauging SU(2)^7 c E7, k=8]            | c=19/6    | W=21      | rho=19/126   (0.15079) [ratio to 2/27 = 2.04x]
+  E8 MN [gauging SU(3)^4 c E8, k=12]           | c=31/6    | W=32      | rho=31/192   (0.16146) [ratio to 2/27 = 2.18x]
+  H1=(A1,A3) [SU(2)_{8/3}]                     | c=2/3     | W=1       | rho=2/3      (0.66667) [ratio to 2/27 = 9.00x]
+  H2=(A1,D4) [SU(3)_3]                         | c=7/6     | W=2       | rho=7/12     (0.58333) [ratio to 2/27 = 7.88x]
+  D4 MN [gauging SU(2)^4 c SO(8), k=4]         | c=7/6     | W=6       | rho=7/36     (0.19444) [ratio to 2/27 = 2.62x]
+  Kaidi-Martone rank-2 AD [USp(4)_{13/3}]      | c=13/6    | W=65/18   | rho=3/5      (0.60000) [ratio to 2/27 = 8.10x]
+  Rank-2 (E8)_{20} [gauging SU(5)^2 c E8]      | c=31/3    | W=48      | rho=31/144   (0.21528) [ratio to 2/27 = 2.91x]
+
+Minimum rho among all checked non-Lagrangian blocks: 19/126 (0.15079) at E7 MN [gauging SU(2)^7 c E7, k=8]
+  (Exceeds 2/27 = 0.07407 by a factor of 2.036x)
+Z_3-twisted D_4 torus with minimal punctures: alpha_HM^2 = 73/147 (0.704698) > sqrt(13/27)
+
+==============================================================================
+ALL EXACT-ARITHMETIC VERIFICATIONS PASSED (EXIT 0)
+==============================================================================
+
+[EXIT=0, ELAPSED=1.39s]
