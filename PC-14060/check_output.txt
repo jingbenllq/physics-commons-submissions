@@ -1,0 +1,101 @@
+=== Verification Replay Log: PC-14060 ===
+Command: python3 -u verify_pc14060.py  (executed locally as: py -3 -u verify_pc14060.py)
+Runtime: Python 3.14.4
+Threads: OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4
+Timestamp: 2026-12-27 07:06:41 UTC
+Elapsed: 4.29s
+Exit Code: 0
+==========================================
+PC-14060 Independent High-Precision Mathematical Verification (mpmath dps=50)
+
+==============================================================================
+CHECK 1: Free Scalar CFT (d=3, d=4) Coherent-State Norm & Scalar OPE
+==============================================================================
+  d=3, R=0.5: alpha_R^2=10.618583, Z_vac=40887.6429956, rel_err=8.56798e-51
+  d=3, R=2.0: alpha_R^2=42.474333, Z_vac=2.79491306577e+18, rel_err=0.0
+  d=3, R=5.0: alpha_R^2=106.18583, Z_vac=1.30593258962e+46, rel_err=1.16842e-50
+  d=4, R=0.5: alpha_R^2=16.679631, Z_vac=17533632.2582, rel_err=0.0
+  d=4, R=2.0: alpha_R^2=266.8741, Z_vac=7.97903367795e+115, rel_err=2.63973e-51
+  d=4, R=5.0: alpha_R^2=1667.9631, Z_vac=2.43887399763e+724, rel_err=1.66353e-50
+  Verified exact orthonormal scalar OPE for :phi^3: in d=3 (rel_err < 1e-45).
+
+==============================================================================
+CHECK 2: 4d N=4 SYM 1/2-BPS Norm — Finite N (Entire) vs Planar N=infty (Finite Radius)
+==============================================================================
+  SU(2) 1/2-BPS u=0.5: sinh(u)/u=1.04219061099, rel_err=0.0
+  SU(2) 1/2-BPS u=2.0: sinh(u)/u=1.81343020392, rel_err=0.0
+  SU(2) 1/2-BPS u=10.0: sinh(u)/u=1101.32328747, rel_err=0.0
+  SU(2) 1/2-BPS u=25.0: sinh(u)/u=1440097986.75, rel_err=0.0
+
+  U(N) -> U(1) x U(N-1) Haar-projected 1/2-BPS norm Z_BPS^(N)(x) = 1F1(1; N; N*x):
+    x=(R/z_0)^2=0.5 | N=2: 1.7182818 | N=5: 1.8145243 | N=20: 1.9255604 | N=100: 1.9814228 | N=infty: 2.0
+    x=(R/z_0)^2=0.9 | N=2: 2.8053597 | N=5: 3.4651087 | N=20: 4.9368374 | N=100: 7.1060828 | N=infty: 10.0
+    x=(R/z_0)^2=1.0 | N=2: 3.194528 | N=5: 4.1886653 | N=20: 6.9631996 | N=100: 13.877219 | N=infty: DIVERGES (infty)
+    x=(R/z_0)^2=1.5 | N=2: 6.3618456 | N=5: 12.903196 | N=20: 110.40074 | N=100: 479887.71 | N=infty: DIVERGES (infty)
+    x=(R/z_0)^2=2.0 | N=2: 13.399538 | N=5: 52.317118 | N=20: 10415.957 | N=100: 1.0639727e+15 | N=infty: DIVERGES (infty)
+  Asymptotic check at x=2.0, N=100: Z_BPS^(100) / asymp = 1.0 (exact -> 1 as N->infty)
+
+==============================================================================
+CHECK 3: Planar Strong-Coupling Probe D3-Brane Witten Diagram I_2(r) (Finite Radius R_a = 2*z_0)
+==============================================================================
+  Closed-form I_2(r) verified against Feynman-parameter quadrature to < 1e-40 for r in [0.5, 10].
+  r/z_0=0.5 (< 2): I_2=1.49274478589, OPE(120) rel_err=8.95252e-51, abs_sum=1.823699527
+  r/z_0=1.0 (< 2): I_2=1.14971741317, OPE(120) rel_err=4.64943e-51, abs_sum=2.601629115
+  r/z_0=1.8 (< 2): I_2=0.631311910322, OPE(400) rel_err=9.47967e-36, abs_sum=22.20264649
+
+  Divergence of double-trace OPE for r > 2*z_0 (exact radius R_a = 2*z_0):
+  r/z_0=2.1 (> 2): |term_10|=18.6164, |term_50|=2038.58, |term_100|=378615.0, ratio_100=1.1080397 (asymp (r/2)^2=1.1025)
+  r/z_0=2.5 (> 2): |term_10|=608.569, |term_50|=7.61024e+10, |term_100|=5.27644e+20, ratio_100=1.570351 (asymp (r/2)^2=1.5625)
+  r/z_0=3.0 (> 2): |term_10|=23331.1, |term_50|=6.30265e+18, |term_100|=3.61901e+36, ratio_100=2.2613054 (asymp (r/2)^2=2.25)
+
+==============================================================================
+CHECK 4: Exact N=infty 3d O(N) (phi^2)^3 BMB Propagator — Finite p-Radius vs Infinite r-Radius
+==============================================================================
+  BMB KL vs 3D Fourier at m*r=0.5: G_KL=0.166168221429, rel_err=0.0
+  BMB KL vs 3D Fourier at m*r=1.0: G_KL=0.0771167503681, rel_err=0.0
+  BMB KL vs 3D Fourier at m*r=2.0: G_KL=0.038026983909, rel_err=2.12426e-26
+
+  BMB spectral-density UV coefficients a_{2j} (u = 2m/mu) vs position-space log coeffs |a_{2j}|*2^k/(k-1)!:
+    k= 2: |a_k|=0.4674011, |a_k|^(1/k)=0.683667, |a_k|*2^k/(k-1)!=1.8696044
+    k= 4: |a_k|=0.11486954, |a_k|^(1/k)=0.582172, |a_k|*2^k/(k-1)!=0.30631879
+    k=10: |a_k|=0.025077999, |a_k|^(1/k)=0.691718, |a_k|*2^k/(k-1)!=7.0766841e-5
+    k=20: |a_k|=0.0086762804, |a_k|^(1/k)=0.788709, |a_k|*2^k/(k-1)!=7.4789197e-14
+    k=40: |a_k|=0.0031272124, |a_k|^(1/k)=0.865723, |a_k|*2^k/(k-1)!=1.6856683e-37
+    k=60: |a_k|=0.0017449281, |a_k|^(1/k)=0.899559, |a_k|*2^k/(k-1)!=1.45062e-65
+
+==============================================================================
+CHECK 5: 4d 1-Loop Massive W-Boson Bubble G_M(r)^2 = (M^2 / (16 pi^4 r^2)) K_1(Mr)^2
+==============================================================================
+  Mr=0.1: (z K_1(z))^2=0.970982569655, OPE(K=65) rel_err=0.0, abs_sum=1.029352902
+  Mr=1.0: (z K_1(z))^2=0.362292313764, OPE(K=65) rel_err=0.0, abs_sum=1.745952408
+  Mr=5.0: (z K_1(z))^2=0.000408972448078, OPE(K=65) rel_err=3.13382e-44, abs_sum=1491.444418
+  Mr=10.0: (z K_1(z))^2=3.47776751332e-8, OPE(K=65) rel_err=4.37346e-35, abs_sum=34820479.39
+  Mr=20.0 (K=120, dps=80): exact=1.38441484293e-16, rel_err=4.17462e-47, abs_sum=1.754962482e+16 (cancellation ~ e^(40))
+
+==============================================================================
+CHECK 6: Explicit Mass Squeezed-State Divergence vs Spontaneous-Breaking Cavity Suppression
+==============================================================================
+  Explicit mass d=3, mR=0.5 (< 1): sum=1.15470053838, exact=1.15470053838, rel_err=0.0
+  Explicit mass d=3, mR=0.9 (< 1): sum=2.29415733871, exact=2.29415733871, rel_err=1.00729e-47
+  Explicit mass d=3, mR=1.0: S(200)=15.947721, S(1000)=35.678022 (~ 2*sqrt(N/pi), DIVERGES)
+  Cavity/Dilaton-EFT Legendre check d=3, Delta=50: exact_log_rho=-363.73938, lead=-360.51702, rel_diff=0.008859
+  Cavity/Dilaton-EFT Legendre check d=4, Delta=50: exact_log_rho=-148.47777, lead=-145.60115, rel_diff=0.01937
+
+==============================================================================
+CHECK 7: No-Go Lemma Reflection-Positive Counterexamples
+==============================================================================
+  7(a) G_test(r) with g=0.5, M=1: exact convergence radius R_a = 2*log(2) = 1.386294361
+       At r=1.0 (< R_a): exact=0.00931517009448, series(220) rel_err=2.78538e-30
+       At r=1.5 (> R_a): |term_20|=3.49028, |term_80|=395.375 (DIVERGES), |b_80|^(-1/80)=1.3919661 vs R_exact=1.3862944
+
+  7(b) Breit-Wigner comb (eps=0.2, M=1): exact R_a = 6.161170094, k=60 envelope root = 7.023936189
+       Jacobi-theta Gaussian comb (N=1) at r=7.0 (> 2*pi): exact=0.000335477857976, Taylor(250) rel_err=1.12308e-70 (ENTIRE, R_a = infty!)
+  7(c) Laplace[J_0(2 sqrt(mu))](r=0.2) = 0.0336897349954, exp(-1/r)/r = 0.0336897349954, rel_err=2.47921e-51
+  7(c) Laplace[J_0(2 sqrt(mu))](r=0.5) = 0.270670566473, exp(-1/r)/r = 0.270670566473, rel_err=0.0
+  7(c) Laplace[J_0(2 sqrt(mu))](r=1.5) = 0.342278079355, exp(-1/r)/r = 0.342278079355, rel_err=0.0
+
+==============================================================================
+ALL 7 VERIFICATION SUITES PASSED SUCCESSFULLY (EXIT 0).
+==============================================================================
+
+[EXIT=0, ELAPSED=4.29s]

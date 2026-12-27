@@ -1,0 +1,173 @@
+=== Verification Replay Log: PC-13567 ===
+Command: python3 -u verify_pc13567.py  (executed locally as: py -3 -u verify_pc13567.py)
+Runtime: Python 3.14.4
+Threads: OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4
+Timestamp: 2026-12-27 07:06:41 UTC
+Elapsed: 1.38s
+Exit Code: 0
+==========================================
+==============================================================================
+SECTION 1: EXACT VOA VACUUM CHARACTERS & PLETHYSTIC LOGARITHMS (TO q^35)
+==============================================================================
+chi_{W(4)}(q)   = 1 + q^{2} + q^{3} + 2q^{4} + 2q^{5} + 4q^{6} + 7q^{7} + 10q^{8} + 14q^{9} + 18q^{10} + 26q^{11} + 36q^{12}
+chi^{Pi}_{1,4}  = 2q^{5/2} + 2q^{7/2} + 2q^{9/2} + 4q^{11/2} + 6q^{13/2} + 8q^{15/2} + 12q^{17/2} + 16q^{19/2} + 22q^{21/2} + 30q^{23/2}
+chi_{A(4)}(q)   = 1 + q^{2} + 2q^{5/2} + q^{3} + 2q^{7/2} + 2q^{4} + 2q^{9/2} + 2q^{5} + 4q^{11/2} + 4q^{6} + 6q^{13/2} + 7q^{7} + 8q^{15/2} + 10q^{8} + 12q^{17/2} + 14q^{9} + 16q^{19/2} + 18q^{10} + 22q^{21/2} + 26q^{11} + 30q^{23/2} + 36q^{12}
+chi_{A(4)}^alt  = 1 + q^{2} - 2q^{5/2} + q^{3} - 2q^{7/2} + 2q^{4} - 2q^{9/2} + 2q^{5} - 4q^{11/2} + 4q^{6} - 6q^{13/2} + 7q^{7} - 8q^{15/2} + 10q^{8} - 12q^{17/2} + 14q^{9} - 16q^{19/2} + 18q^{10} - 22q^{21/2} + 26q^{11} - 30q^{23/2} + 36q^{12}
+chi_{Vir,univ}  = 1 + q^{2} + q^{3} + 2q^{4} + 2q^{5} + 4q^{6} + 4q^{7} + 7q^{8} + 8q^{9} + 12q^{10} + 14q^{11} + 21q^{12}
+chi_{W(2,7)}^u  = 1 + q^{2} + q^{3} + 2q^{4} + 2q^{5} + 4q^{6} + 5q^{7} + 8q^{8} + 10q^{9} + 15q^{10} + 19q^{11} + 28q^{12}
+chi_{W(4)} - chi_{Vir,univ} = 3q^{7} + 3q^{8} + 6q^{9} + 6q^{10} + 12q^{11} + 15q^{12}
+(1-q)*PLog(chi_{A(4)}) = q^{2} + 2q^{5/2} - 2q^{9/2} - 3q^{5} - q^{6} + 4q^{7} + 2q^{15/2} + 3q^{8} + 6q^{17/2} - 6q^{19/2} - 6q^{10}
+(1-q)*PLog(chi_{W(4)}) = q^{2} + 3q^{7} - 3q^{10}
+
+==============================================================================
+SECTION 2: FREE-BOSON REALIZATION OF A(4), OPE & PROOF OF n(A(4)) = 3
+==============================================================================
+Free-boson central charge c_2d = -25/2 (expected -25/2)
+Verified: L = :e^{-X}: and Ltilde = Res(S_+ L) are Virasoro primaries of h = 5/2.
+Verified exact L(z)Ltilde(0) OPE through z^0:
+  L(z)Ltilde(0) = 1/z^5 - (2/5)T/z^3 - (1/5)T'/z^2 + ((2/15):TT: - (1/10)T'')/z + ((2/15):TT': - (2/45)T''') + O(z)
+Verified exact level-6 null (left-nested :TT'':): :T^3: + (15/2):L'Lt: - (15/4):LLt': - (3/4):TT'': + (1/16)T^(4) = 0
+Verified exact level-6 null (right-nested :T''T:, matching DMR Eq.): :T^3: + (15/2):L'Lt: - (15/4):LLt': - (3/4):T''T: - (1/16)T^(4) = 0
+Verified level-4 rank([:T^2:, T'']) = 2 -> [T]^2 != 0 in R_{A(4)}, [T]^3 = 0 -> n(A(4)) = 3 (EXACT PROOF).
+
+==============================================================================
+SECTION 3: EXACT MODULAR S-TRANSFORMATIONS & CARDY ASYMPTOTICS (50 DIGITS)
+==============================================================================
+S-transform error for chi_{W(4)}(-1/tau):          3.36696e-52
+S-transform error for chi_{A(4)}(-1/tau) (L+Pi):   3.44378e-52
+S-transform error for chi^alt(-1/tau) (L-Pi):       0.0
+Key Cardy check: h = -5/16 (r=2, c_eff = 48(c-a) = -5) coefficient in S-transform:
+  A(4) = Lambda+Pi : -2*sqrt(2) * (-i*tau) * theta'_{2,4}/eta   (PRESENT, purely logarithmic)
+  W(4) = Lambda    : -sqrt(2)   * (-i*tau) * theta'_{2,4}/eta   (PRESENT, purely logarithmic)
+  Lambda - Pi      : 0                                          (ABSENT -> excluded by a_4d!)
+
+==============================================================================
+SECTION 4: EXACT MLDEs FOR A(4) (3RD-ORDER TWISTED) & W(4) (9TH-ORDER SL2Z)
+==============================================================================
+4A. Unique monic 3rd-order Gamma^0(2) twisted MLDE for A(4):
+    [D^3 + (-1/16)Th_{1,0} D^2 + ((-101/2304)Th_{2,0} + (91/1152)Th_{1,1}) D + ((-25/110592)Th_{3,0} - (25/36864)Th_{2,1})] f = 0
+    Computed coeffs: ['-1/16', '-101/2304', '91/1152', '-25/110592', '-25/36864'] (verified through q^35.0: 0 mismatches)
+    Gamma^0(2) indicial poly:           (48*a - 25)*(48*a - 1)**2/110592 -> h in {-1/2 (x2), 0 (x1)}
+    S-conjugate Gamma_0(2) indicial:    (24*a - 5)**2*(24*a + 1)/13824 -> h in {-9/16 (x1), -5/16 (x2)}
+    S-conjugate Gamma_0(2) solutions verified through q^35 (0 mismatches): f2 (h=-9/16), f3 (h=-5/16), log(q)*f3 (h=-5/16 log)
+
+4B. Unique monic 9th-order SL(2,Z) MLDE for W(4) (11 modular-form terms; orders 6,7,8 unsolvable):
+    Verified chi_{W(4)} through q^35: 0 mismatches!
+    Factored indicial poly: (24*a - 5)**2*(24*a + 1)*(48*a - 145)*(48*a - 73)*(48*a - 25)**2*(48*a - 1)**2/169075682574336
+    Indicial roots -> chiral weights h = a - 25/48:
+      a =   -1/24 (mult 1) => h =  -9/16  (c_eff = 1)
+      a =    1/48 (mult 2) => h =   -1/2  (c_eff = -1/2)
+      a =    5/24 (mult 2) => h =  -5/16  (c_eff = -5)
+      a =   25/48 (mult 2) => h =      0  (c_eff = -25/2)
+      a =   73/48 (mult 1) => h =      1  (c_eff = -73/2)
+      a =  145/48 (mult 1) => h =    5/2  (c_eff = -145/2)
+
+==============================================================================
+SECTION 5: a-MAXIMIZATION, WITTEN ANOMALY & N=2 ANOMALY POLYNOMIAL MATCHING
+==============================================================================
+T_{Z_3} anomalies: Tr(R0 T_3^2) = -5/6, Tr(V T_3^2) = 5/2
+Effective SU(2)_H flavor central charge k_H = -6 Tr(R0 T_3^2) = 5 (odd -> nontrivial Witten anomaly!)
+ABJ-free chiral doublet R-charge: R_Phi(alpha) = -5*alpha - 4/3
+Gauged Tr(R_trial)   = -10*alpha - 5/3
+Gauged Tr(R_trial^3) = -280*alpha**3 - 380*alpha**2 - 490*alpha/3 - 485/27
+Gauged a_trial(alpha) = -315*alpha**3/4 - 855*alpha**2/8 - 45*alpha - 235/48
+Critical points of a_trial(alpha):
+  alpha = -4/7: a'' = 225/4, a = 1445/2352, c = 425/1176, R_Phi = 32/21
+  alpha = -1/3: a'' = -225/4, a = 55/48, c = 25/24, R_Phi = 1/3
+Unique local maximum at alpha = -1/3: a = 55/48 = 55/48, c = 25/24 = 25/24, R_Phi = 1/3 = 1/3!
+N=2 anomaly polynomial match:
+  Gauged Tr(R_IR + da*F)     = 5/3 - 10*da  vs  N=2 exact = 5/3 - 10*da
+  Gauged Tr((R_IR + da*F)^3) = -280*da**3 - 100*da**2 - 10*da/3 + 125/27  vs  N=2 exact = -280*da**3 - 100*da**2 - 10*da/3 + 125/27
+EXACT FULL N=2 ANOMALY POLYNOMIAL MATCH (ALL 6 COEFFICIENTS IDENTICAL)!
+
+==============================================================================
+SECTION 6: EXACT GAUGED SUPERCONFORMAL INDEX, LIMITS & MULTIPLET DECOMPOSITION
+==============================================================================
+Parser check PASSED: parsed C_0..C_20 match Eq. (525) closed-form N=3 Schur index identically through q^5:
+  I_S^{N=3}(q) = 1 + q + q^{2} + 2q^{3} - 2q^{7/2} + 3q^{4} - 2q^{9/2} + 4q^{5}
+Minimum shifted tau-power (n - max_b) for C_16..C_20: {16: 11, 17: 10, 18: 9, 19: 11, 20: 10}
+
+Checking min projected tau-power across C_4..C_20 (to certify exact completeness cutoff):
+  C_12: min projected tau-power = 10  (witness: b=3, X_2 -> 9 + 1 = 10)
+  C_13: min projected tau-power = 13  (witness: b=2, X_3 -> 11 + 2 = 13)
+  C_14: min projected tau-power = 10  (witness: b=4, X_1 -> 10 + 0 = 10)
+  C_15: min projected tau-power = 13  (witness: b=3, X_2 -> 12 + 1 = 13)
+  C_16: min projected tau-power = 12  (witness: b=5, X_2 -> 11 + 1 = 12)
+  C_17: min projected tau-power = 13  (witness: b=4, X_1 -> 13 + 0 = 13)
+  C_18: min projected tau-power = 14  (witness: b=6, X_3 -> 12 + 2 = 14)
+  C_19: min projected tau-power = 15  (witness: b=5, X_2 -> 14 + 1 = 15)
+  C_20: min projected tau-power = 14  (witness: b=7, X_2 -> 13 + 1 = 14)
+
+EXACT GAUGED SUPERCONFORMAL INDEX I_gauged(tau, rho, stilde) through tau^14:
+  tau^ 0: 1
+  tau^ 6: 1*s^-12 + -1
+  tau^ 7: -R_2*s^-8 + -R_2*s^-2 + R_2*s^4
+  tau^ 8: 2*s^-4 + R_3*s^2
+  tau^ 9: R_2*s^-12 + R_2*s^-6 + -2*R_2
+  tau^10: (-1-R_3)*s^-8 + (-2-2*R_3)*s^-2 + (1+R_3)*s^4 + 1*s^10
+  tau^11: 2*R_2*s^-4 + (2*R_2+R_4)*s^2
+  tau^12: 1*s^-24 + (-1+R_3)*s^-12 + (2+R_3)*s^-6 + (-1-2*R_3) + -2*s^6
+  tau^13: -R_2*s^-20 + (R_2-R_4)*s^-8 + (-4*R_2-2*R_4)*s^-2 + R_4*s^4 + R_2*s^10
+  tau^14: 2*s^-16 + (-3+R_3)*s^-4 + (3+2*R_3+R_5)*s^2 + R_3*s^8
+
+REDUCED INDEX (1-p)(1-q)(I_gauged - 1) through tau^14:
+  tau^ 6: 1*s^-12 + -1
+  tau^ 7: -R_2*s^-8 + -R_2*s^-2 + R_2*s^4
+  tau^ 8: 2*s^-4 + R_3*s^2
+  tau^ 9: R_2*s^-6 + -R_2
+  tau^10: (-1-R_3)*s^-2 + 1*s^10
+  tau^11: R_2*s^2
+  tau^12: 1*s^-24 + -1*s^-12 + 1*s^-6 + -2*s^6
+  tau^13: -R_2*s^-20 + 2*R_2*s^-8 + -R_2*s^-2 + -R_2*s^4
+  tau^14: 2*s^-16 + (-3-R_3)*s^-4 + 1*s^2 + R_3*s^8
+Verified Evtikhiev criterion: +R_2*s^4*tau^7 = +(p+q)t_IR (unique N=2 extra supercurrent; NO N=3 supercurrent!).
+Verified flavor symmetry: tau^6 s^0 coeff = -1 (sole U(1)_t current, ZERO flavor currents!).
+
+Largest stilde power at tau^14: s_max = 8 (tau^14 s^8 -> total Schur deg = 4)
+
+SCHUR LIMIT I_gauged(p, q, t_IR = q) keeping p symbolic (by total degree a+b <= 4):
+  deg   0: +1*p^0*q^0                       | A(4)= 1, W(4)= 1
+  deg 1/2: 0                                | A(4)= 0, W(4)= 0
+  deg   1: 0                                | A(4)= 0, W(4)= 0
+  deg 3/2: 0                                | A(4)= 0, W(4)= 0
+  deg   2: +1*p^0*q^2                       | A(4)= 1, W(4)= 1
+  deg 5/2: +2*p^0*q^5/2                     | A(4)= 2, W(4)= 0
+  deg   3: +1*p^0*q^3                       | A(4)= 1, W(4)= 1
+  deg 7/2: +2*p^0*q^7/2                     | A(4)= 2, W(4)= 0
+  deg   4: +2*p^0*q^4                       | A(4)= 2, W(4)= 2
+
+COULOMB LIMIT I_C(u = pq/t_IR) (exact through u^7 from tau^14):
+  I_C(u) = 1*u^0 + 1*u^3 + 1*u^6
+  EXACT MATCH to 1/(1 - u^3) = 1 + u^3 + u^6 + ... (freely generated rank-1 Coulomb branch, Delta_u = 3)!
+
+HALL-LITTLEWOOD LIMIT I_HL(t_IR) (exact through t_IR^{7/2} from tau^14):
+  I_HL(t) = 1*t^0 + 1*t^5/2
+
+MACDONALD LIMIT I_M(q, t_IR) (terms with p^0, exact through total deg 7/2):
+  q^  0 t^  0 : +1
+  q^  1 t^  1 : +1
+  q^  0 t^5/2 : +1
+  q^  2 t^1/2 : +1
+  q^  2 t^  1 : +1
+  q^  1 t^5/2 : +1
+  q^  3 t^1/2 : +1
+
+RESIDUAL OF REDUCED INDEX after subtracting [E_3 + E_6 + C_hat_{0(0,0)} + D_{1(0,1/2)} + Dbar_{1(1/2,0)}]:
+  tau^ 0: 0  (EXACT CANCELLATION!)
+  tau^ 1: 0  (EXACT CANCELLATION!)
+  tau^ 2: 0  (EXACT CANCELLATION!)
+  tau^ 3: 0  (EXACT CANCELLATION!)
+  tau^ 4: 0  (EXACT CANCELLATION!)
+  tau^ 5: 0  (EXACT CANCELLATION!)
+  tau^ 6: 0  (EXACT CANCELLATION!)
+  tau^ 7: 0  (EXACT CANCELLATION!)
+  tau^ 8: 0  (EXACT CANCELLATION!)
+  tau^ 9: R_2*s^-6
+  tau^10: (-2-R_3)*s^-2
+  tau^11: 2*R_2*s^2
+  tau^12: -1*s^-12 + 1*s^-6 + -1*s^6
+  tau^13: 2*R_2*s^-8 + -R_2*s^-2 + -R_2*s^4
+  tau^14: 1*s^-16 + (-3-R_3)*s^-4 + 1*s^2 + R_3*s^8
+ALL VERIFICATION CHECKS PASSED SUCCESSFULLY!
+
+[EXIT=0, ELAPSED=1.38s]
