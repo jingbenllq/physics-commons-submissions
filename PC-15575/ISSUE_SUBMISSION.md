@@ -35,7 +35,7 @@ no checking program for this problem (Expert review). Local clean-room replay of
 
 ### Materials
 
-`<PINNED_COMMIT_SHA_AFTER_PUSH>` (repository: https://github.com/jingbenllq/physics-commons-submissions/tree/main/PC-15575)
+https://github.com/jingbenllq/physics-commons-submissions/tree/273d107c415241735af671b3e03382cfaa93439c/PC-15575 (pinned commit `273d107c415241735af671b3e03382cfaa93439c`)
 
 ### AI trajectory
 
