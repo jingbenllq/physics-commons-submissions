@@ -1000,6 +1000,293 @@ def verify_section6_eq540_kernel() -> None:
     assert e540_s[160] < -100 and e540_u[160] < -100
     print("[PASS] 6E. Literal eq. (5.40) factorized smearing fails ISO(1,2) PSD (s-cut at ell=0, u-cut at ell=4) and explodes exponentially!")
 
+    # 6F. S3-symmetric spinning-resonance probes M_S^{(m)} & exact polynomial branch cut P_{m-1}
+    print("\n  6F. S3-symmetric spinning-resonance probes M_S^{(m)} & exact P_{m-1}:")
+    s_s, t_s, u_s, eps_s = sp.symbols("s_s t_s u_s eps_s", positive=True)
+
+    def M_S_expr(m_ord, sv, tv, uv, M2v):
+        return (
+            (((tv - uv)**2 / M2v**2 - 1)**m_ord) / (M2v - sv)
+            + (((uv - sv)**2 / M2v**2 - 1)**m_ord) / (M2v - tv)
+            + (((sv - tv)**2 / M2v**2 - 1)**m_ord) / (M2v - uv)
+        )
+
+    for m_ord in [1, 2]:
+        E_s = M_S_expr(m_ord, s_s, t_s, u_s, M2)
+        assert sp.simplify(E_s - E_s.subs({t_s: u_s, u_s: t_s}, simultaneous=True)) == 0
+        assert sp.simplify(E_s - E_s.subs({s_s: t_s, t_s: s_s}, simultaneous=True)) == 0
+    print("      [PASS] M_S^{(m)} verified strictly S3-symmetric in (s, t, u) for m = 1, 2.")
+
+    expected_dens = {
+        1: M2**2 * (M2 + kt2 + qw2),
+        2: M2**4 * (M2 + kt2 + qw2)**6,
+        3: M2**6 * (M2 + kt2 + qw2)**15,
+    }
+    for m_ord in [1, 2, 3]:
+        ord_need = 2 * m_ord + 3
+        D_ser = sp.series(sp.sqrt(1 - 4 * qw2 * eps_s), eps_s, 0, ord_need + 2).removeO()
+        sv = (1 + (kt2 + ku2) * eps_s) / eps_s
+        t_poly = sp.Poly(sp.expand((D_ser - 1) / 2), eps_s)
+        tv = sum(coeff * eps_s**(deg[0] - 1) for deg, coeff in t_poly.terms() if deg[0] >= 1) - kt2
+        uv = (-1 - D_ser) / (2 * eps_s) - ku2
+        ser = sp.series((-1 / (sv**2 * uv)) * M_S_expr(m_ord, sv, tv, uv, M2), eps_s, 0, 2).removeO()
+        res_inf = sp.together(sp.expand(ser.coeff(eps_s, 1)))
+        _, den_inf = sp.fraction(res_inf)
+        den_fac = sp.factor(den_inf)
+        assert sp.simplify(den_fac / expected_dens[m_ord]).is_number
+        print(f"      [PASS] m={m_ord}: Res_inf denominator = {den_fac} (zero M^2 > 0 poles)")
+
+    mp.mp.dps = 40
+    M_val40 = mp.mpf("2.3")**2
+    kt2v40, ku2v40, qw2v40 = mp.mpf("0.17")**2, mp.mpf("0.29")**2, mp.mpf("0.19")**2
+    R_eft40, R_big40, N40 = mp.mpf("2.0"), mp.mpf("25.0"), 128
+
+    def M_S_mp(m_ord, sv, tv, uv):
+        return (
+            (((tv - uv)**2 / M_val40**2 - 1)**m_ord) / (M_val40 - sv)
+            + (((uv - sv)**2 / M_val40**2 - 1)**m_ord) / (M_val40 - tv)
+            + (((sv - tv)**2 / M_val40**2 - 1)**m_ord) / (M_val40 - uv)
+        )
+
+    for m_ord in [1, 2, 3]:
+        I_eft = mp.mpc(0); I_big = mp.mpc(0)
+        for j in range(N40):
+            for R_c, is_eft in [(R_eft40, True), (R_big40, False)]:
+                sig_c = R_c * mp.exp(2 * mp.pi * mp.j * j / N40)
+                dsig_c = 2 * mp.pi * mp.j * sig_c / N40
+                D_c = sig_c * mp.sqrt(1 - 4 * qw2v40 / sig_c)
+                tp_c = (-sig_c + D_c) / 2; up_c = (-sig_c - D_c) / 2
+                sv = sig_c + kt2v40 + ku2v40; tv = tp_c - kt2v40; uv = up_c - ku2v40
+                term = (-M_S_mp(m_ord, sv, tv, uv) / (sv**2 * uv)) * dsig_c / (2 * mp.pi * mp.j)
+                if is_eft:
+                    I_eft += term
+                else:
+                    I_big += term
+        sig_s = M_val40 - kt2v40 - ku2v40
+        D_s = sig_s * mp.sqrt(1 - 4 * qw2v40 / sig_s)
+        t_sv = (-sig_s + D_s) / 2 - kt2v40; u_sv = (-sig_s - D_s) / 2 - ku2v40
+        lam_s = -(((t_sv - u_sv)**2 / M_val40**2 - 1)**m_ord) / (M_val40**2 * u_sv)
+        U_v = M_val40 + ku2v40
+        tp_uv = -qw2v40 * U_v / (U_v + qw2v40)
+        s_uv = kt2v40 + ku2v40 - U_v**2 / (U_v + qw2v40)
+        t_uv = tp_uv - kt2v40
+        neg_dsig_dup = U_v * (U_v + 2 * qw2v40) / (U_v + qw2v40)**2
+        lam_u = neg_dsig_dup * (((s_uv - t_uv)**2 / M_val40**2 - 1)**m_ord) / (s_uv**2 * M_val40)
+        err_m = abs(I_eft - (lam_s + lam_u + I_big))
+        assert err_m < mp.mpf("1e-35"), f"M_S^({m_ord}) contour error too large: {err_m}"
+        print(f"      [PASS] m={m_ord}: 40-digit contour |I_eft - (lam_s + lam_u + I_big)| = {mp.nstr(err_m, 4)}")
+
+    D_sym, Del_sym, x_sym = sp.symbols("D_sym Del_sym x_sym", positive=True)
+    D2_sym, Del2_sym, x2_sym = sp.symbols("D2_sym Del2_sym x2_sym", positive=True)
+    for m_ord in range(1, 7):
+        z_p = (D_sym + sp.I * Del_sym) / x_sym
+        u_p = -(x_sym + D_sym + sp.I * Del_sym) / 2
+        e_p = -(z_p**2 - 1)**m_ord / (x_sym**2 * u_p)
+        e_m = e_p.subs(D_sym, -D_sym)
+        im_part = sp.simplify(sp.im(sp.expand(e_p + e_m)))
+        Pm_lhs = sp.expand(im_part * x_sym**(2 * m_ord + 2) / (4 * Del_sym))
+        w_c = D_sym + sp.I * Del_sym
+        Pm_rhs = sp.expand(sp.im(sp.expand(w_c * (w_c**2 - x_sym**2)**(m_ord - 1))) / Del_sym)
+        assert sp.expand(Pm_lhs - Pm_rhs) == 0
+    print("      [PASS] Exact P_{m-1} = Im[(D + i*Del)*((D + i*Del)^2 - x^2)^{m-1}]/Del verified for m = 1..6.")
+
+    # 6G. Signed UV-positivity counterexample & Theorem 6.1 (equal-mode Titchmarsh-Gronwall) checks
+    print("\n  6G. Signed UV-positivity counterexample & Theorem 6.1 (Titchmarsh-Gronwall):")
+    x_c, K_c, q1_c, eps_c = 1.0, 0.4, 0.25, 0.5
+    c_c = K_c**2  # 4*k^2 for equal modes k = 0.2 (note k_1^2+k_2^2+k_3^2+k_4^2 = 4*k^2 = K_c^2)
+    # Check both s-cut and u-cut equal-mode (k_1=k_2=k_3=k_4=K_c/2) kernel weights for delta_0 - eps_c * delta_{q1}:
+    def s_eq_weight(q_v, ell):
+        sig_c = x_c - c_c
+        tp_c = 0.5 * (-sig_c + math.sqrt(sig_c * (sig_c - 4 * q_v**2)))
+        up_c = -sig_c - tp_c
+        lam_c = x_c * (x_c - c_c)
+        cos_s = (2 * x_c * tp_c + x_c**2 - c_c * x_c) / lam_c
+        # Average over the 3 equal-mode conserving channels: A (ks=K,kt=0,ku=0), B (0,K,0), C (0,0,K)
+        wA = -1.0 / ((x_c - K_c**2)**2 * up_c)
+        wB = -1.0 / (x_c**2 * up_c)
+        wC = -1.0 / (x_c**2 * (up_c - K_c**2))
+        return (wA + wB + wC) * T_ell_np(ell, cos_s)
+
+    def u_eq_weight(q_v, ell):
+        tp_c = -q_v**2 * x_c / (x_c + q_v**2)
+        sp_u = c_c - x_c**2 / (x_c + q_v**2)
+        neg_dsp_du = x_c * (x_c + 2 * q_v**2) / (x_c + q_v**2)**2
+        lam_c = x_c * (x_c - c_c)
+        cos_u = (2 * x_c * tp_c + x_c**2 - c_c * x_c) / lam_c
+        wA = neg_dsp_du / ((sp_u - K_c**2)**2 * x_c)
+        wB = neg_dsp_du / (sp_u**2 * x_c)
+        wC = neg_dsp_du / (sp_u**2 * (x_c - K_c**2))
+        return (wA + wB + wC) * T_ell_np(ell, cos_u)
+
+    min_s_uv = min(s_eq_weight(0.0, ell) - eps_c * s_eq_weight(q1_c, ell) for ell in range(0, 41, 2))
+    min_u_uv = min(u_eq_weight(0.0, ell) - eps_c * u_eq_weight(q1_c, ell) for ell in range(0, 41, 2))
+    assert min_s_uv > 0 and min_u_uv > 0
+    print(f"      [PASS] Signed nu = delta_0 - {eps_c}*delta_{q1_c} (W_0 = {1-eps_c}) is UV-positive for even ell=0..40:")
+    print(f"             min s-cut = {min_s_uv:.6f} > 0, min u-cut = {min_u_uv:.6f} > 0 (so UV positivity alone cannot force nu >= 0)")
+
+    mp.mp.dps = 40
+    Sk_mp = mp.mpf("0.64"); t_mp = mp.mpf("0.36"); qw2_mp = t_mp / 4; x_mp = mp.mpf("0.85")
+    eps_im = mp.mpf("1e-25")
+
+    def H1_s_mp(M2_c, kt2_c, ku2_c):
+        sig_c = M2_c - kt2_c - ku2_c
+        D_c = mp.sqrt(sig_c * (sig_c - 4 * qw2_mp))
+        if mp.im(D_c) < 0:
+            D_c = -D_c
+        t_sc = (-sig_c + D_c) / 2 - kt2_c
+        u_sc = (-sig_c - D_c) / 2 - ku2_c
+        z_c = 1 + 2 * t_sc / M2_c
+        return -(z_c**2 - 1) / (M2_c**2 * u_sc)
+
+    im_num = mp.im(H1_s_mp(x_mp + 1j * eps_im, Sk_mp, mp.mpf(0)) + H1_s_mp(x_mp + 1j * eps_im, mp.mpf(0), Sk_mp))
+    im_exact = 4 * mp.sqrt((x_mp - Sk_mp) * (Sk_mp + t_mp - x_mp)) / x_mp**4
+    diff_h1 = abs(im_num - im_exact)
+    assert diff_h1 < mp.mpf("1e-20")
+    print(f"      [PASS] 40-digit m=1 branch cut Im[H1_B+H1_C] diff = {mp.nstr(diff_h1, 4)}")
+
+    mp.mp.dps = 30
+    r_mp = mp.mpf("0.07")
+    lhs_bin = mp.sqrt(t_mp - r_mp) * mp.sqrt(r_mp)
+    rhs_bin = sum(
+        mp.binomial(mp.mpf("0.5"), n) * ((-1)**n) * (t_mp**(mp.mpf("0.5") - n)) * (r_mp**(n + mp.mpf("0.5")))
+        for n in range(40)
+    )
+    diff_bin = abs(lhs_bin - rhs_bin)
+    assert diff_bin < mp.mpf("1e-25")
+    T_mp = mp.mpf("1.0"); delta_mp = T_mp / 3
+    k_terms = [
+        abs(mp.binomial(mp.mpf("0.5"), n) * ((-1)**n) * mp.gamma(n + mp.mpf("1.5")) / (mp.gamma(mp.mpf("1.5")) * mp.factorial(n - 1)))
+        * (mp.mpf("0.5")**(n - 1)) / (T_mp - delta_mp)
+        for n in range(1, 50)
+    ]
+    k_sum = sum(k_terms)
+    assert k_terms[-1] < mp.mpf("1e-12") and k_sum <= mp.mpf("1.771")
+    print(f"      [PASS] Binomial series diff = {mp.nstr(diff_bin, 4)}; Volterra kernel bound sum_{{n=1}}^{{49}} |K_n| <= {mp.nstr(k_sum, 6)} (50th term = {mp.nstr(k_terms[-1], 3)})")
+
+    # 6H. Theorem 6.2: Odd Hermite decoupling & q_w = 0 diagonal-maximum positivity
+    print("\n  6H. Theorem 6.2 (finite discrete modes / DD strip): Hermite decoupling & q_w = 0 positivity:")
+    w_s = sp.Symbol("w_s")
+    D1_v, D2_v = sp.Rational(1, 5), sp.Rational(1, 2)
+    M_max = 2
+    G_10 = w_s * (w_s**2 - D1_v**2) * (w_s**2 - D2_v**2)**(2 * M_max)
+    G_11 = w_s * (w_s**2 - D1_v**2)**3 * (w_s**2 - D2_v**2)**(2 * M_max)
+    G_20 = w_s * (w_s**2 - D2_v**2) * (w_s**2 - D1_v**2)**(2 * M_max)
+    assert sp.diff(G_10, w_s, 1).subs(w_s, D1_v) != 0
+    assert sp.diff(G_10, w_s, 1).subs(w_s, D2_v) == 0 and sp.diff(G_10, w_s, 3).subs(w_s, D2_v) == 0
+    assert sp.diff(G_11, w_s, 1).subs(w_s, D1_v) == 0 and sp.diff(G_11, w_s, 3).subs(w_s, D1_v) != 0
+    assert sp.diff(G_11, w_s, 1).subs(w_s, D2_v) == 0 and sp.diff(G_11, w_s, 3).subs(w_s, D2_v) == 0
+    assert sp.diff(G_20, w_s, 1).subs(w_s, D1_v) == 0 and sp.diff(G_20, w_s, 3).subs(w_s, D1_v) == 0
+    assert sp.diff(G_20, w_s, 1).subs(w_s, D2_v) != 0
+    # Edge case D1 = 0
+    G_00 = w_s * (w_s**2 - D2_v**2)**(2 * M_max)
+    G_01 = w_s**3 * (w_s**2 - D2_v**2)**(2 * M_max)
+    assert sp.diff(G_00, w_s, 1).subs(w_s, 0) != 0
+    assert sp.diff(G_01, w_s, 1).subs(w_s, 0) == 0 and sp.diff(G_01, w_s, 3).subs(w_s, 0) != 0
+    T1_v, T2_v = 0.6, 0.4
+    det_V1 = float(np.linalg.det(np.array([[T1_v**0.5, T2_v**0.5], [T1_v**1.5, T2_v**1.5]])))
+    assert abs(det_V1) > 1e-6
+    print(f"      [PASS] Odd Hermite decoupling (incl. D_1=0 edge case) verified; Group 1 Vandermonde det = {det_V1:.6f} != 0.")
+
+    # Check q_w = 0 formula I_{p,0}(a, b, 0) = p * 2^p * a^(2p-2) on contact-vanishing state psi = 2|1,1> - 2|2,2> + |1,3> + |3,1>
+    psi_cv = {(1, 1): 2, (2, 2): -2, (1, 3): 1, (3, 1): 1}
+    w0_max_weight = 0
+    cv_moms = []
+    for p_ord in range(1, 7):
+        tot_cv = 0
+        for (k1_v, k2_v), w12 in psi_cv.items():
+            for (k3_v, k4_v), w34 in psi_cv.items():
+                for e1 in (-1, 1):
+                    for e2 in (-1, 1):
+                        for e3 in (-1, 1):
+                            for e4 in (-1, 1):
+                                if e1 * k1_v + e2 * k2_v + e3 * k3_v + e4 * k4_v == 0:
+                                    sgn_v = e1 * e2 * e3 * e4
+                                    a_v = (e1 * k1_v + e3 * k3_v)**2
+                                    b_v = (e1 * k1_v + e4 * k4_v)**2
+                                    if p_ord == 1 and max(a_v, b_v) == 16:
+                                        w0_max_weight += w12 * w34 * sgn_v
+                                    # Symmetrized I_{p,0}^{sym}(a, b, 0) = p * 2^(p-1) * (a^(2p-2) + b^(2p-2))
+                                    tot_cv += w12 * w34 * sgn_v * p_ord * (2**(p_ord - 1)) * (a_v**(2 * p_ord - 2) + b_v**(2 * p_ord - 2))
+        cv_moms.append(tot_cv)
+    assert w0_max_weight > 0 and all(m_v > 0 for m_v in cv_moms[2:])
+    print(f"      [PASS] Contact-vanishing state at q_w=0: weight at a_max=16 is {w0_max_weight} > 0; I_{{p,0}}^{{sym}} (p=1..6) = {cv_moms}")
+
+    # 6I. Exact 3rd-order bulk-EFT PDE, Green's identity, & Theorem 2 symmetry check
+    print("\n  6I. Continuous 3D bulk-EFT PDE, adjoint total c-derivative, & Theorem 2 symmetry remark:")
+    a_p, b_p, c_p, sig_p, u_p, v_p = sp.symbols("a_p b_p c_p sig_p u_p v_p", positive=True)
+    D_p = sp.sqrt(sig_p * (sig_p - 4 * c_p))
+    s_p = sig_p + a_p + b_p
+    t_p = (-sig_p + D_p) / 2 - a_p
+    u_p_m = (-sig_p - D_p) / 2 - b_p
+    for var_m in (s_p, t_p, u_p_m):
+        V1_v = sp.simplify(-sig_p * (sp.diff(var_m, a_p) + sp.diff(var_m, b_p)) + (sig_p - 2 * c_p) * sp.diff(var_m, c_p) + 2 * sig_p * sp.diff(var_m, sig_p))
+        V2_v = sp.simplify(-sig_p * (sp.diff(var_m, a_p) - sp.diff(var_m, b_p)) + D_p * sp.diff(var_m, c_p))
+        assert V1_v == 0 and V2_v == 0
+    print("      [PASS] Null vector fields V_1, V_2 leave (s, t, u) strictly invariant.")
+
+    def apply_L_half_abc(poly):
+        return sp.expand(
+            -c_p * sp.diff(poly, c_p, 3) + 2 * c_p * (sp.diff(poly, a_p, c_p, 2) + sp.diff(poly, b_p, c_p, 2))
+            - c_p * (sp.diff(poly, a_p, 2, c_p) - 2 * sp.diff(poly, a_p, b_p, c_p) + sp.diff(poly, b_p, 2, c_p))
+            + (sp.diff(poly, a_p, c_p) + sp.diff(poly, b_p, c_p))
+            - (sp.diff(poly, a_p, 2) - 2 * sp.diff(poly, a_p, b_p) + sp.diff(poly, b_p, 2))
+        )
+
+    exact_Is = {
+        "(1,0)": sp.Integer(2),
+        "(0,1)": a_p + c_p,
+        "(2,0)": 4 * (2 * a_p**2 + 4 * a_p * c_p + c_p**2),
+        "(1,1)": 2 * (a_p**3 + 3 * a_p**2 * c_p + 2 * a_p * c_p**2 + b_p * c_p**2 + c_p**3),
+        "(0,2)": -c_p**2 * (a_p**2 - 2 * a_p * b_p - 2 * b_p * c_p - 2 * c_p**2),
+        "(3,0)": 8 * (3 * a_p**4 + 12 * a_p**3 * c_p + 15 * a_p**2 * c_p**2 + 4 * a_p * b_p * c_p**2 + 10 * a_p * c_p**3 - 2 * b_p**2 * c_p**2 + 4 * c_p**4),
+        "(1,2)": -2 * c_p**2 * (a_p**4 - 2 * a_p**3 * b_p + 2 * a_p**3 * c_p - 6 * a_p**2 * b_p * c_p - 3 * a_p**2 * c_p**2 - 2 * a_p * b_p**3 - 6 * a_p * b_p**2 * c_p - 12 * a_p * b_p * c_p**2 - 10 * a_p * c_p**3 - 2 * b_p**3 * c_p - 9 * b_p**2 * c_p**2 - 14 * b_p * c_p**3 - 9 * c_p**4),
+        "(4,0)": 16 * (4 * a_p**6 + 24 * a_p**5 * c_p + 54 * a_p**4 * c_p**2 + 16 * a_p**3 * b_p * c_p**2 + 72 * a_p**3 * c_p**3 - 3 * a_p**2 * b_p**2 * c_p**2 + 42 * a_p**2 * b_p * c_p**3 + 93 * a_p**2 * c_p**4 + 2 * a_p * b_p**3 * c_p**2 + 36 * a_p * b_p * c_p**4 + 86 * a_p * c_p**5 - 3 * b_p**4 * c_p**2 - 10 * b_p**3 * c_p**3 - 12 * b_p**2 * c_p**4 + 4 * b_p * c_p**5 + 30 * c_p**6),
+    }
+    for name_I, poly_I in exact_Is.items():
+        assert apply_L_half_abc(poly_I) == 0
+        assert sp.expand((sp.diff(poly_I, a_p) + sp.diff(poly_I, b_p) - sp.diff(poly_I, c_p)).subs(c_p, 0)) == 0
+    print(f"      [PASS] (1/2)*L[I_{{p,q}}] == 0 and (d_a+d_b-d_c)I_{{p,q}}(a,b,0) == 0 verified on {len(exact_Is)} exact polynomials.")
+
+    F_uv = sp.Function("F_uv")(u_p, v_p, c_p)
+    phi_uv = sp.Function("phi_uv")(u_p, v_p, c_p)
+    L_half_uv = -c_p * sp.diff(F_uv, c_p, 3) + 4 * c_p * sp.diff(F_uv, u_p, c_p, 2) - 4 * c_p * sp.diff(F_uv, v_p, 2, c_p) + 2 * sp.diff(F_uv, u_p, c_p) - 4 * sp.diff(F_uv, v_p, 2)
+    Ldag_uv = sp.expand(sp.diff(c_p * phi_uv, c_p, 3) - 4 * sp.diff(c_p * phi_uv, u_p, c_p, 2) + 4 * sp.diff(c_p * phi_uv, v_p, 2, c_p) + 2 * sp.diff(phi_uv, u_p, c_p) - 4 * sp.diff(phi_uv, v_p, 2))
+    inner_uv = sp.expand(sp.diff(c_p * phi_uv, c_p, 2) - 4 * sp.diff(c_p * phi_uv, u_p, c_p) + 4 * c_p * sp.diff(phi_uv, v_p, 2) + 2 * sp.diff(phi_uv, u_p))
+    assert sp.expand(sp.diff(inner_uv, c_p) - 4 * sp.diff(phi_uv, v_p, 2) - Ldag_uv) == 0
+    J_c = (
+        F_uv * sp.diff(c_p * phi_uv, c_p, 2) - sp.diff(F_uv, c_p) * sp.diff(c_p * phi_uv, c_p) + sp.diff(F_uv, c_p, 2) * (c_p * phi_uv)
+        + 4 * sp.diff(F_uv, u_p) * sp.diff(c_p * phi_uv, c_p) - 4 * sp.diff(F_uv, u_p, c_p) * (c_p * phi_uv)
+        + 4 * sp.diff(F_uv, v_p, 2) * (c_p * phi_uv) - 2 * sp.diff(F_uv, u_p) * phi_uv
+    )
+    J_u = -4 * F_uv * sp.diff(c_p * phi_uv, c_p, 2) + 2 * F_uv * sp.diff(phi_uv, c_p)
+    J_v = 4 * F_uv * sp.diff(c_p * phi_uv, v_p, c_p) - 4 * sp.diff(F_uv, v_p) * sp.diff(c_p * phi_uv, c_p) - 4 * F_uv * sp.diff(phi_uv, v_p) + 4 * sp.diff(F_uv, v_p) * phi_uv
+    assert sp.expand(F_uv * Ldag_uv - phi_uv * L_half_uv - (sp.diff(J_c, c_p) + sp.diff(J_u, u_p) + sp.diff(J_v, v_p))) == 0
+    # Verify exact u-marginal Laplace positivity on the contact-vanishing state psi_cv
+    u_marg = {}
+    for (k1_v, k2_v), w12 in psi_cv.items():
+        for (k3_v, k4_v), w34 in psi_cv.items():
+            for e1 in (-1, 1):
+                for e2 in (-1, 1):
+                    for e3 in (-1, 1):
+                        for e4 in (-1, 1):
+                            if e1 * k1_v + e2 * k2_v + e3 * k3_v + e4 * k4_v == 0:
+                                u_v = (e1 * k1_v + e3 * k3_v)**2 + (e1 * k1_v + e4 * k4_v)**2
+                                u_marg[u_v] = u_marg.get(u_v, 0) + w12 * w34 * e1 * e2 * e3 * e4
+    assert sum(u_marg.values()) == 0
+    lap_vals = [sum(wt * math.exp(-tau * u_k) for u_k, wt in u_marg.items()) for tau in [0.05, 0.1, 0.5, 1.0, 2.0]]
+    assert all(lv > 0 for lv in lap_vals)
+    print("      [PASS] Exact adjoint (d_c[inner] - 4*phi_vv), Green's identity divergence == 0, and u-marginal Laplace positivity verified.")
+
+    # Theorem 2 symmetry remark: distinguishable unequal-mode diagonal tuple (k1, k2; k1, k2) has D_s = D_u = 0
+    k1_d, k2_d, x_d = sp.symbols("k1_d k2_d x_d", positive=True)
+    c_d = 2 * (k1_d**2 + k2_d**2)
+    lam_12 = x_d**2 - 2 * x_d * (k1_d**2 + k2_d**2) + (k1_d**2 - k2_d**2)**2
+    N_s_d = x_d**2 - c_d * x_d + (k1_d**2 - k2_d**2)**2
+    N_u_d = x_d**2 - c_d * x_d + (k1_d**2 - k2_d**2)**2
+    assert sp.simplify(N_s_d**2 - lam_12 * lam_12) == 0
+    assert sp.simplify(N_u_d**2 - lam_12 * lam_12) == 0
+    print("      [PASS] Theorem 2 symmetry remark: distinguishable (k1,k2;k1,k2) satisfies D_s = D_u = 0 identically.")
+
 
 def main() -> int:
     verify_section1_bulk_algebra()

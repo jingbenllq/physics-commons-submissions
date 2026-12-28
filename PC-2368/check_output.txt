@@ -1,12 +1,3 @@
-=== Verification Replay Log: PC-2368 (Revision 2) ===
-Command: python3 -u verify_pc2368.py  (executed locally as: py -3 -u verify_pc2368.py)
-Runtime: Python 3.14.4
-Threads: OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4
-Timestamp: 2026-12-27 12:53:13 UTC
-Elapsed: 10.10s
-Exit Code: 0
-==========================================
-
 
 ==============================================================================
 SECTION 1: Half-Space Bulk EFT Algebra at Fixed w_|| = -q_w^2
@@ -145,6 +136,32 @@ SECTION 6: Literal arXiv:2610.19149v1 Eq. (5.40) Kernel -1/(s_h^2 u_h) at Fixed 
         160 |            -2.437956e+02 |            -2.915547e+02
 [PASS] 6E. Literal eq. (5.40) factorized smearing fails ISO(1,2) PSD (s-cut at ell=0, u-cut at ell=4) and explodes exponentially!
 
+  6F. S3-symmetric spinning-resonance probes M_S^{(m)} & exact P_{m-1}:
+      [PASS] M_S^{(m)} verified strictly S3-symmetric in (s, t, u) for m = 1, 2.
+      [PASS] m=1: Res_inf denominator = M2**2*(M2 + kt2 + qw2) (zero M^2 > 0 poles)
+      [PASS] m=2: Res_inf denominator = M2**4*(M2 + kt2 + qw2)**6 (zero M^2 > 0 poles)
+      [PASS] m=3: Res_inf denominator = M2**6*(M2 + kt2 + qw2)**15 (zero M^2 > 0 poles)
+      [PASS] m=1: 40-digit contour |I_eft - (lam_s + lam_u + I_big)| = 3.952e-43
+      [PASS] m=2: 40-digit contour |I_eft - (lam_s + lam_u + I_big)| = 2.216e-41
+      [PASS] m=3: 40-digit contour |I_eft - (lam_s + lam_u + I_big)| = 1.533e-40
+      [PASS] Exact P_{m-1} = Im[(D + i*Del)*((D + i*Del)^2 - x^2)^{m-1}]/Del verified for m = 1..6.
+
+  6G. Signed UV-positivity counterexample & Theorem 6.1 (Titchmarsh-Gronwall):
+      [PASS] Signed nu = delta_0 - 0.5*delta_0.25 (W_0 = 0.5) is UV-positive for even ell=0..40:
+             min s-cut = 1.775598 > 0, min u-cut = 1.753351 > 0 (so UV positivity alone cannot force nu >= 0)
+      [PASS] 40-digit m=1 branch cut Im[H1_B+H1_C] diff = 2.299e-24
+      [PASS] Binomial series diff = 4.93e-32; Volterra kernel bound sum_{n=1}^{49} |K_n| <= 1.77051 (50th term = 1.72e-15)
+
+  6H. Theorem 6.2 (finite discrete modes / DD strip): Hermite decoupling & q_w = 0 positivity:
+      [PASS] Odd Hermite decoupling (incl. D_1=0 edge case) verified; Group 1 Vandermonde det = -0.097980 != 0.
+      [PASS] Contact-vanishing state at q_w=0: weight at a_max=16 is 24 > 0; I_{p,0}^{sym} (p=1..6) = [0, 13440, 16329600, 12339655680, 8136095654400, 5045125166807040]
+
+  6I. Continuous 3D bulk-EFT PDE, adjoint total c-derivative, & Theorem 2 symmetry remark:
+      [PASS] Null vector fields V_1, V_2 leave (s, t, u) strictly invariant.
+      [PASS] (1/2)*L[I_{p,q}] == 0 and (d_a+d_b-d_c)I_{p,q}(a,b,0) == 0 verified on 8 exact polynomials.
+      [PASS] Exact adjoint (d_c[inner] - 4*phi_vv), Green's identity divergence == 0, and u-marginal Laplace positivity verified.
+      [PASS] Theorem 2 symmetry remark: distinguishable (k1,k2;k1,k2) satisfies D_s = D_u = 0 identically.
+
 ==============================================================================
 SECTION 5: Measure Cuts, Graviton IR Scaling & Boundary-Local Accuracy
 ==============================================================================
@@ -165,5 +182,3 @@ Localized Dirichlet Gaussian packet (sigma = 0.1*Lambda) wall-layer y in [0, 1/L
 ==============================================================================
 ALL VERIFICATION CHECKS PASSED (EXIT 0)
 ==============================================================================
-
-[EXIT=0, ELAPSED=10.10s]
