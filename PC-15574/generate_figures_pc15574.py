@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Generate publication-quality figures for OpenRSI Physics Commons PC-15574 (Revision 2):
+Generate publication-quality figures for OpenRSI Physics Commons PC-15574 (Revision 3):
   - assets/fig1_pc15574_desitter_and_box_trispectrum.{png,svg}
   - assets/fig2_pc15574_pbh_and_multiband_sigw.{png,svg}
 
@@ -60,10 +60,19 @@ def F_IR_bare(x):
     si, _ = sici(x[m]); out[m] = (si - np.sin(x[m]))**2/x[m]**3; out[~m] = x[~m]**3/81.0
     return out
 
-def G_resc_unit(x):
-    x = np.asarray(x, dtype=float); out = np.ones_like(x); m = x > 1e-4
-    si, _ = sici(x[m]); out[m] = 9.0*(si - np.sin(x[m]))/x[m]**3; out[~m] = 1.0 - x[~m]**2/20.0
+def G_k_ds(k, t):
+    x = np.asarray(k, dtype=float) * np.exp(-np.asarray(t, dtype=float))
+    out = np.empty_like(x, dtype=float); m = x > 1e-4
+    out[m] = (np.sin(x[m]) - x[m] * np.cos(x[m])) / (x[m]**3)
+    out[~m] = 1.0 / 3.0 - (x[~m]**2) / 30.0
     return out
+
+def precomp_1d(grid, vals):
+    valid = (vals >= grid[0]) & (vals <= grid[-1])
+    vc = np.clip(vals, grid[0], grid[-1])
+    idx = np.clip(np.searchsorted(grid, vc) - 1, 0, len(grid) - 2)
+    frac = (vc - grid[idx]) / (grid[idx + 1] - grid[idx])
+    return idx, frac, valid
 
 def W_th(y):
     y = np.asarray(y, dtype=float); out = np.ones_like(y); m = y > 1e-4
@@ -77,39 +86,61 @@ def lisa_omega_sens(f, include_wd=True):
     S_wd = 9e-45*(f**(-7.0/3.0))*np.exp(-f**0.138 - 221.0*f*np.sin(521.0*f))*(1.0 + np.tanh(1680.0*(0.00113 - f))) if include_wd else 0.0
     return (4.0*np.pi**2/(3.0*3.240779289e-18**2))*(f**3)*(S_inst + S_wd)
 
-# Primary PBH-safe realized benchmark (lam = 5e-7, M_tach = 5.491, N_chi = 1)
-lam_b, Mt_b, DR_b = 5.0e-7, 5.491, 2.0e-5
-tw_b = 2.0*np.pi*DR_b*Mt_b/np.sqrt(lam_b); t0, t1 = -4.5*tw_b, 4.5*tw_b
-p_ds = np.concatenate([np.geomspace(0.02, 0.5, 16), np.linspace(0.55, 18.0, 75)])
+# Primary retuned PBH-safe realized benchmark (lam = 5e-7, M_tach = 5.842, N_chi = 1)
+# Direct mode-function 1-loop calculation (keeping all phases, no Barnaby F_IR shortcut)
+lam_b, Mt_b, DR_b = 5.0e-7, 5.842, 2.0e-5
+tw_b = 2.0*np.pi*DR_b*Mt_b/np.sqrt(lam_b); t0, t1 = -4.0*tw_b, 6.5
+t_eval = np.unique(np.concatenate([
+    np.linspace(t0, -1.2*tw_b, 90), np.linspace(-1.2*tw_b, 1.5*tw_b, 360), np.linspace(1.5*tw_b, t1, 1200)
+]))
+wt = np.zeros_like(t_eval); dt = np.diff(t_eval)
+wt[0] = 0.5*dt[0]; wt[-1] = 0.5*dt[-1]; wt[1:-1] = 0.5*(dt[:-1] + dt[1:])
+p_ds = np.concatenate([[0.0], np.geomspace(0.02, 0.5, 14), np.linspace(0.55, 15.0, 62)])
+chi_ode = np.zeros((len(p_ds), len(t_eval)), dtype=np.complex128)
 beta2_ds = np.zeros_like(p_ds)
+idx_ref = int(np.argmin(np.abs(t_eval - 0.5*tw_b)))
 for i, p in enumerate(p_ds):
     M20 = (Mt_b/tw_b)**2*t0**2 - Mt_b**2; w0 = np.sqrt(p**2*np.exp(-2*t0)+M20-2.25)
     wp0 = (-2*p**2*np.exp(-2*t0)+2*(Mt_b/tw_b)**2*t0)/(2*w0); V0 = 1/np.sqrt(2*w0); Vp0 = (-0.5*wp0/w0 - 1j*w0)*V0
     sol = solve_ivp(lambda t, y: [y[2], y[3], -(p**2*np.exp(-2*t)+(Mt_b/tw_b)**2*t**2-Mt_b**2-2.25)*y[0],
                                   -(p**2*np.exp(-2*t)+(Mt_b/tw_b)**2*t**2-Mt_b**2-2.25)*y[1]],
-                    [t0, t1], [V0.real, V0.imag, Vp0.real, Vp0.imag], method="DOP853", rtol=1e-8, atol=1e-10)
-    Vr, Vi, Vpr, Vpi = sol.y[:, -1]; w1 = np.sqrt(p**2*np.exp(-2*t1)+(Mt_b/tw_b)**2*t1**2-Mt_b**2-2.25)
-    beta2_ds[i] = max(1e-30, 0.5*((Vpr**2+Vpi**2)/w1 + w1*(Vr**2+Vi**2)) - 0.5)
+                    [t0, t1], [V0.real, V0.imag, Vp0.real, Vp0.imag], t_eval=t_eval, method="DOP853", rtol=1e-9, atol=1e-11)
+    V = sol.y[0] + 1j*sol.y[1]; Vp = sol.y[2] + 1j*sol.y[3]
+    ph = np.angle(V[idx_ref]); V *= np.exp(-1j*ph); Vp *= np.exp(-1j*ph)
+    chi_ode[i] = np.exp(-1.5*t_eval)*V
+    w1 = np.sqrt(p**2*np.exp(-2*t1)+(Mt_b/tw_b)**2*t1**2-Mt_b**2-2.25)
+    beta2_ds[i] = max(1e-30, 0.5*((abs(Vp[-1])**2)/w1 + w1*(abs(V[-1])**2)) - 0.5)
 
 m_uv = (p_ds >= 3.5) & (p_ds <= 12.0) & (beta2_ds > 1e-6)
 c_lin, b_lin = np.polyfit(p_ds[m_uv], np.log(beta2_ds[m_uv]), 1)
 c_q, b_q = np.polyfit(p_ds[m_uv]**2, np.log(beta2_ds[m_uv]), 1)
-p_unif = np.linspace(0.0, 35.0, 3501)
-lbc = interp1d(p_ds, np.log(beta2_ds), kind="cubic", bounds_error=False, fill_value=-100.0)
-lbu = np.where(p_unif <= p_ds[0], np.log(beta2_ds[0]),
-    np.where(p_unif <= p_ds[-1], lbc(np.clip(p_unif, p_ds[0], p_ds[-1])),
-             np.maximum(-100.0, np.log(beta2_ds[-1]) + c_lin*(p_unif - p_ds[-1]))))
-Pr = np.exp(lbu); P_unif = Pr/np.sqrt(float(np.trapezoid((p_unif**2/(2*np.pi**2))*Pr**2, p_unif)))
-P_chi_u = lambda p: P_unif[np.clip((np.asarray(p, dtype=float)*100.0).astype(np.int64), 0, 3499)]
+
+mask_t = t_eval >= -2.0*tw_b; ts = t_eval[mask_t]; wts = wt[mask_t]; X_ode = chi_ode[:, mask_t]
+p_tab = np.concatenate([[0.0], np.linspace(0.03, 6.0, 100), np.linspace(6.15, 15.0, 60)])
+chi_ri = interp1d(p_ds, X_ode.real, axis=0, kind="cubic", bounds_error=False, fill_value=0.0)
+chi_ii = interp1d(p_ds, X_ode.imag, axis=0, kind="cubic", bounds_error=False, fill_value=0.0)
+X_tab = chi_ri(p_tab) + 1j*chi_ii(p_tab)
+q_tab = np.concatenate([[0.0], np.geomspace(0.02, 0.5, 14), np.linspace(0.55, 8.0, 38), np.geomspace(8.5, 45.0, 18)])
+I_pp = np.zeros((len(q_tab), len(p_tab), len(p_tab)), dtype=np.complex128)
+for iq, q in enumerate(q_tab):
+    I_pp[iq] = (X_tab * (G_k_ds(q, ts)*ts*wts)[None, :]) @ X_tab.T
 
 mu_gl, wmu_gl = np.polynomial.legendre.leggauss(28)
-p_gl = np.concatenate([np.linspace(0.01, 6.0, 70), np.linspace(6.2, 18.0, 30)]); dp_gl = np.gradient(p_gl)
-x_spec = np.geomspace(0.04, 35.0, 140); c2_spec = np.zeros_like(x_spec)
-pref_p = (p_gl**2*dp_gl/(4*np.pi**2))*P_chi_u(p_gl)
+p_gl = np.concatenate([np.linspace(0.03, 4.5, 48), np.linspace(4.7, 14.5, 24)]); dp_gl = np.gradient(p_gl)
+pref_p = p_gl**2*dp_gl/(4*np.pi**2); ip1, fp1, vp1 = precomp_1d(p_tab, p_gl)
+x_spec = np.geomspace(0.04, 30.0, 140); c2_spec = np.zeros_like(x_spec)
+I_pp_q = np.transpose(I_pp, (1, 2, 0))
 for i, k in enumerate(x_spec):
+    iz = int(np.clip(np.searchsorted(q_tab, k) - 1, 0, len(q_tab) - 2))
+    fz = (k - q_tab[iz]) / (q_tab[iz + 1] - q_tab[iz])
+    I_q = I_pp_q[:, :, iz]*(1.0 - fz) + I_pp_q[:, :, iz + 1]*fz
     kp = np.sqrt(np.maximum(0.0, p_gl[:,None]**2 + k**2 - 2*p_gl[:,None]*k*mu_gl[None,:]))
-    c2_spec[i] = float(np.sum(pref_p*(P_chi_u(kp) @ wmu_gl)))
-raw_PR = (x_spec**3)*(G_resc_unit(x_spec)**2)*c2_spec
+    ip2, fp2, vp2 = precomp_1d(p_tab, kp)
+    v0 = I_q[ip1[:,None], ip2]*(1.0 - fp2) + I_q[ip1[:,None], ip2 + 1]*fp2
+    v1 = I_q[ip1[:,None] + 1, ip2]*(1.0 - fp2) + I_q[ip1[:,None] + 1, ip2 + 1]*fp2
+    Iv = np.where(vp1[:,None] & vp2, v0*(1.0 - fp1[:,None]) + v1*fp1[:,None], 0.0)
+    c2_spec[i] = float(np.sum(pref_p*((np.abs(Iv)**2) @ wmu_gl)))
+raw_PR = (x_spec**3 / (2*np.pi**2)) * (2*lam_b**2 * c2_spec)
 idx_pk_R = int(np.argmax(raw_PR)); x_pk_R = float(x_spec[idx_pk_R]); S_R_spec = raw_PR/raw_PR[idx_pk_R]
 log_SR_i = interp1d(np.log(x_spec), np.log(np.maximum(S_R_spec, 1e-40)), kind="cubic", bounds_error=False, fill_value=-100.0)
 def S_R_fn(x):
@@ -118,50 +149,56 @@ def S_R_fn(x):
     out[ml] = S_R_spec[0]*(x[ml]/x_spec[0])**3; out[mm] = np.exp(log_SR_i(np.log(x[mm])))
     return out
 
-# FIGURE 1: dS UV tail, 3D curvature shape, & resonance-split box ratios (M_tach=5.491)
+# FIGURE 1: dS UV tail, exact mode-fn 1-loop curvature shape, & exact mode-fn box ratios (M_tach=5.842)
 fig, axes = plt.subplots(1, 3, figsize=(13.8, 4.1))
 
 ax = axes[0]
 m_pl = (p_ds >= 0.1) & (p_ds <= 12.5)
-ax.semilogy(p_ds[m_pl], beta2_ds[m_pl], "o", color=BLUE, ms=3.5, label=r"Exact dS ODE ($M_{\rm tach}=5.491$)")
+ax.semilogy(p_ds[m_pl], beta2_ds[m_pl], "o", color=BLUE, ms=3.5, label=r"Exact dS ODE ($M_{\rm tach}=5.842$)")
 pf = np.linspace(3.5, 12.0, 100)
 ax.semilogy(pf, np.exp(c_lin*pf + b_lin), "-", color=RED, lw=1.9, label=rf"Exp. fit $e^{{{c_lin:.2f}p}}$ ($R^2=0.993$)")
-ax.semilogy(pf, np.exp(c_q*pf**2 + b_q), "--", color=GREEN, lw=1.7, label=r"Gauss. fit $e^{-a p^2}$ ($R^2=0.951$)")
+ax.semilogy(pf, np.exp(c_q*pf**2 + b_q), "--", color=GREEN, lw=1.7, label=r"Gauss. fit $e^{-a p^2}$ ($R^2=0.950$)")
 ax.set_xlabel(r"Comoving momentum $p = k/(a_\star H_\star)$"); ax.set_ylabel(r"Spectator occupation $|\beta_p|^2$")
-ax.set_xlim(0.0, 12.5); ax.set_ylim(1e-2, 5e8)
+ax.set_xlim(0.0, 12.5); ax.set_ylim(1e-2, 3e9)
 ax.set_title(r"(a) Exact de Sitter Exponential UV Tail")
 ax.legend(loc="lower left", frameon=True)
 
 ax = axes[1]
 F_norm = F_IR_bare(x_spec)/float(np.max(F_IR_bare(x_spec)))
-ax.loglog(x_spec, S_R_spec, "-", color=BLUE, lw=2.0, label=r"3D-convolved dS ($x_{\rm pk}=1.62$)")
-ax.loglog(x_spec, F_norm, "--", color=GREEN, lw=1.8, label=r"Bare Barnaby $F_{\rm IR}(x)$ ($x_{\rm pk}=3.34$)")
+ax.loglog(x_spec, S_R_spec, "-", color=BLUE, lw=2.0, label=r"Exact mode-fn 1-loop dS ($x_{\rm pk}=1.81$)")
+ax.loglog(x_spec, F_norm, "--", color=GREEN, lw=1.8, label=r"Bare Barnaby $F_{\rm IR}(x)$ ($x_{\rm pk}=3.35$)")
 ax.set_xlabel(r"Dimensionless wavenumber $x = k/k_\star$"); ax.set_ylabel(r"Normalized $\mathcal{P}_{\mathcal{R}}(x)/\mathcal{P}_{\mathcal{R},\mathrm{pk}}$")
 ax.set_xlim(0.05, 18.0); ax.set_ylim(1e-5, 2.0)
-ax.set_title(r"(b) Rescattering Curvature Power Shape")
+ax.set_title(r"(b) Exact 1-Loop Curvature Power Shape")
 ax.legend(loc="lower left", frameon=True)
 
 ax = axes[2]
-x_bx = np.array([0.20, 0.40, 0.70, 1.00, 1.50, 1.75, 2.00, 2.80, 3.60, 4.80, 6.50, 9.00])
-c_pl = np.array([0.6577, 0.7358, 0.7516, 0.4491, 0.0953, 0.0653, 0.0613, 0.0855, 0.1209, 0.1340, 0.0587, 0.0363])
-ax.plot(x_bx, 100.0*c_pl, "-o", color=BLUE, lw=1.9, ms=4.8, label=r"Planar box $c_{\rm box}^{\rm pl}(x)$ (3D/KT $\leq 0.001\%$)")
-ax.errorbar([3.60, 4.80], [5.11, 10.08], yerr=[0.34, 0.87], fmt="s", color=RED, ms=6, capsize=3.5,
-            label=r"dS non-planar MC ($+14.8\sigma,\, +11.7\sigma$)")
-ax.scatter([3.60], [0.0], marker="x", color=GREEN, s=60, linewidths=2.0, zorder=6,
+x_bx = np.array([0.20, 0.40, 0.70, 1.00, 1.50, 1.85, 2.20, 3.00, 4.00, 5.50, 7.50])
+c_pl = np.array([0.9989, 1.1011, 1.1382, 0.7858, 0.1927, 0.1015, 0.0860, 0.0986, 0.1235, 0.1428, 0.1095])
+x_np = np.array([0.40, 0.70, 1.00, 1.50, 1.85, 3.00, 4.00, 5.50])
+c_np = np.array([0.0738, 0.0739, 0.0503, 0.0145, 0.0135, 0.0304, 0.0537, 0.1138])
+c_np_err = np.array([0.0013, 0.0013, 0.0010, 0.0009, 0.0009, 0.0017, 0.0014, 0.0019])
+ax.plot(x_bx, 100.0*c_pl, "-o", color=BLUE, lw=1.9, ms=4.8, label=r"Mode-fn planar box (3D/KT $\leq 0.0001\%$)")
+ax.errorbar(x_np, 100.0*c_np, yerr=100.0*c_np_err, fmt="-s", color=RED, lw=1.4, ms=4.5, capsize=3.0,
+            label=r"Mode-fn non-planar MC ($+14.5$ to $+58.8\sigma$)")
+ax.scatter([4.00], [0.0], marker="x", color=GREEN, s=60, linewidths=2.0, zorder=6,
            label=r"Mink. Gauss. non-planar ($=0$ exact)")
-ax.axvline(1.88, color=GRAY, ls=":", lw=1.1, label=r"GW peak $x_{\rm GW}=1.88$")
+ax.axvline(2.05, color=GRAY, ls=":", lw=1.1, label=r"GW peak $x_{\rm GW}=2.05$")
 ax.set_xscale("log"); ax.set_xlabel(r"Dimensionless frequency $x = f/f_\star$")
 ax.set_ylabel(r"Connected box ratio $c_{\rm box}(x)\,[\% / N_\chi]$")
-ax.set_xlim(0.16, 10.5); ax.set_ylim(-6.0, 90.0)
-ax.set_title(r"(c) Connected 1-Loop Box Trispectrum")
-ax.legend(loc="upper right", fontsize=7.0, frameon=True)
+ax.set_xlim(0.16, 9.0); ax.set_ylim(-8.0, 142.0)
+ax.set_xticks([0.2, 0.5, 1.0, 2.0, 4.0, 8.0])
+ax.set_xticklabels(["0.2", "0.5", "1", "2", "4", "8"])
+ax.xaxis.set_minor_formatter(plt.NullFormatter())
+ax.set_title(r"(c) Exact Mode-Function 1-Loop Box Trispectrum")
+ax.legend(loc="upper right", fontsize=6.6, frameon=True)
 
 fig.tight_layout(w_pad=2.1)
 fig.savefig("assets/fig1_pc15574_desitter_and_box_trispectrum.png")
 fig.savefig("assets/fig1_pc15574_desitter_and_box_trispectrum.svg")
 plt.close(fig)
 
-# FIGURE 2: Realized PBH-safe benchmarks vs upper limits & multi-band SIGW
+# FIGURE 2: Retuned realized PBH-safe benchmarks vs upper limits & multi-band SIGW
 rm_g = np.geomspace(0.1, 4.0, 120); lnk_s = np.log(x_spec)
 alpha_C = float(np.max([np.trapezoid((16.0/81.0)*(x_spec*rm)**4*W_th(x_spec*rm)**2*W_th(x_spec*rm/np.sqrt(3.0))**2*S_R_spec, lnk_s) for rm in rm_g]))
 def pbh_pr_ul(Nc, beta_max, Cc=0.50):
@@ -183,41 +220,42 @@ pr_50 = [pbh_pr_ul(n, beta_LISA, 0.50) for n in Ns]
 pr_59 = [pbh_pr_ul(n, beta_LISA, 0.59) for n in Ns]
 ax.loglog(Ns, pr_50, "-", color=BLUE, lw=1.9, label=r"$f_{\rm PBH}=1$ upper limit ($\mathcal{C}_c=0.50$)")
 ax.fill_between(Ns, pr_40, pr_59, color=BLUE, alpha=0.16, label=r"Upper-limit band $\mathcal{C}_c\in[0.40, 0.59]$")
-# Explicitly REALIZED PBH-safe benchmarks from verify_pc15574.py check_output.txt
-ax.scatter([1, 2, 4, 8], [3.0386e-4, 5.4288e-4, 9.1743e-4, 1.4816e-3], color=RED, s=55, zorder=6,
-           label=r"Realized benchmarks ($f_{\rm PBH}=0.82\text{--}0.96$)")
-ax.axhline(pbh_pr_ul(np.inf, beta_LISA, 0.50), color=RED, ls="--", lw=1.5, label=r"Gaussian limit ($9.17\times 10^{-3}$)")
-ax.axhline(5.65e-5, color=GREEN, ls=":", lw=1.8, label=r"Bare LISA turnaround ($5.65\times 10^{-5}$)")
+# Explicitly REALIZED retuned PBH-safe benchmarks from verify_pc15574.py Revision 3 check_output.txt
+ax.scatter([1, 2, 4, 8], [2.9191e-4, 5.1512e-4, 8.6888e-4, 1.3701e-3], color=RED, s=55, zorder=6,
+           label="Retuned benchmarks ($f_{\\rm PBH}^{\\rm cpl}=0.50$–$0.70$)")
+ax.axhline(pbh_pr_ul(np.inf, beta_LISA, 0.50), color=RED, ls="--", lw=1.5, label=r"Gaussian limit ($9.03\times 10^{-3}$)")
+ax.axhline(5.693e-5, color=GREEN, ls=":", lw=1.8, label=r"Bare LISA turnaround ($\lambda=12.4$, no lin.)")
 ax.set_xlabel(r"Number of real spectator fields $N_\chi$")
 ax.set_ylabel(r"Peak curvature amplitude $\mathcal{P}_{\mathcal{R},\mathrm{pk}}$")
 ax.set_xlim(0.85, 80); ax.set_ylim(3e-5, 3e-2)
-ax.set_title(r"(a) Realized PBH-Safe Benchmarks vs. Upper Limits")
-ax.legend(loc="lower right", fontsize=7.0, frameon=True)
+ax.set_title(r"(a) Retuned PBH-Safe Benchmarks vs. Upper Limits")
+ax.legend(loc="lower right", fontsize=6.9, frameon=True)
 
 ax = axes[1]
 x_gw = np.geomspace(0.1, 10.0, 70)
 Om_hat_dS = compute_omega_gw_kt(x_gw, S_R_fn, N_t=90, N_s=48)
 x_cb = np.concatenate([[0.08], x_bx, [12.0]]); c_cb = np.concatenate([[c_pl[0]], c_pl, [c_pl[-1]]])
-c_box_g = np.interp(x_gw, x_cb, c_cb)
+x_np_ext = np.concatenate([[0.08], x_np, [12.0]]); c_np_ext = np.concatenate([[c_np[0]], c_np, [c_np[-1]]])
+c_box_g = np.interp(x_gw, x_cb, c_cb) + np.interp(x_gw, x_np_ext, c_np_ext)
 
 f_sens = np.geomspace(1e-4, 2e-1, 200)
 ax.loglog(f_sens, lisa_omega_sens(f_sens, True), "-", color="#222222", lw=1.8, label="LISA noise (incl. WD)")
 ax.loglog(f_sens, lisa_omega_sens(f_sens, False), "--", color=GRAY, lw=1.2, label="LISA inst. only")
-for Nc, pr_m, col, ls in [(1, 3.0386e-4, GREEN, ":"), (4, 9.1743e-4, BLUE, "-"), (8, 1.4816e-3, PURPLE, "-.")]:
+for Nc, pr_m, col, ls in [(1, 2.9191e-4, GREEN, ":"), (4, 8.6888e-4, BLUE, "-"), (8, 1.3701e-3, PURPLE, "-.")]:
     ax.loglog(x_gw*f_star_LISA, cg_LISA*Om_r0*Om_hat_dS*(1.0 + c_box_g/Nc)*(pr_m**2),
               ls=ls, color=col, lw=1.9, label=rf"Realized $N_\chi={Nc}$ ($f_{{\rm PBH}}<1$)")
 Om_bare_t = compute_omega_gw_kt(x_gw, lambda x: F_IR_bare(x)/float(np.max(F_IR_bare(x))), N_t=90, N_s=48)
-ax.loglog(x_gw*7.73e-9, cg_PTA*Om_r0*Om_bare_t*(9.721e-5)**2, "-", color=RED, lw=1.8, label=r"Bare PTA Gauss. templ.")
-ax.loglog(x_gw*4.64e-3, cg_LISA*Om_r0*Om_bare_t*(5.651e-5)**2, "--", color=RED, lw=1.8, label=r"Bare LISA Gauss. templ.")
+ax.loglog(x_gw*7.73e-9, cg_PTA*Om_r0*Om_bare_t*(9.832e-5)**2, "-", color=RED, lw=1.8, label=r"Bare PTA ($\lambda=14.9$, no lin.)")
+ax.loglog(x_gw*4.64e-3, cg_LISA*Om_r0*Om_bare_t*(5.693e-5)**2, "--", color=RED, lw=1.8, label=r"Bare LISA ($\lambda=12.4$, no lin.)")
 ax.errorbar([1.0e-8], [1.0e-8], yerr=[[0.5e-8], [1.0e-8]], fmt="D", color="black", ms=5, capsize=3, label=r"NANOGrav 15-yr")
-ax.scatter([8.6e-9], [1.71e-10], marker="v", color=PURPLE, s=52, zorder=6, label=r"PTA PBH UL ($N_\chi\leq 8$)")
+ax.scatter([8.6e-9], [1.717e-10], marker="v", color=PURPLE, s=52, zorder=6, label=r"PTA PBH UL ($N_\chi\leq 8$)")
 ax.set_xlabel(r"Frequency $f$ [Hz]"); ax.set_ylabel(r"$\Omega_{\mathrm{GW},0}\,h^2(f)$")
 ax.set_xlim(1e-9, 1e-1); ax.set_ylim(1e-15, 1e-6)
-ax.set_title(r"(b) Multi-Band SIGW: Bare vs. Realized Tachyonic $O(N_\chi)$")
-ax.legend(loc="upper center", bbox_to_anchor=(0.48, 0.99), ncol=2, fontsize=6.4, frameon=True, framealpha=0.92)
+ax.set_title("(b) Multi-Band SIGW: Bare ($\\lambda\\sim 12$–$15$) vs. Tachyonic $O(N_\\chi)$")
+ax.legend(loc="upper center", bbox_to_anchor=(0.48, 0.99), ncol=2, fontsize=6.3, frameon=True, framealpha=0.92)
 
 fig.tight_layout(w_pad=2.1)
 fig.savefig("assets/fig2_pc15574_pbh_and_multiband_sigw.png")
 fig.savefig("assets/fig2_pc15574_pbh_and_multiband_sigw.svg")
 plt.close(fig)
-print("Generated PC-15574 Revision 2 figures successfully.")
+print("Generated PC-15574 Revision 3 figures successfully.")

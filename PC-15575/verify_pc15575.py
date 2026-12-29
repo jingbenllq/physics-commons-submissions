@@ -1,31 +1,38 @@
 #!/usr/bin/env python3
 """
-Independent First-Principles Verification Suite for OpenRSI Physics Commons PC-15575 (Revision 2):
+Independent First-Principles Verification Suite for OpenRSI Physics Commons PC-15575 (Revision 3):
 "Quantum Control of the Large-Coupling Curvature Enhancement in Bumpy Inflation"
 
-Addresses all 3 review points on #11510 verbatim from scratch:
+Addresses Schuture's Revision-2 review on #11510 verbatim from scratch:
   1. Exact arXiv:2608.26920v2 Eq. (S9) I(g) (via overflow-free loggamma) and exact printed
-     V_int(phi) background ODE (including the g^(3/2) I(g) prefactor and differentiating
-     through <chi^2>(phi)): verifies g_min(612)~0.95, g_min(990)~0.90, and
-     lambda(g=0.005)~3823 (matching closed-form energy barrier 3803 to <0.6%; accounts for
-     #7701's 2508-4366, explicitly NOT the paper's printed 612).
-  2. Multi-spectator N_chi scaling (N_chi = 1..100) showing lambda_crit ~ N_chi^(-4/5)
-     and CMB Coleman-Weinberg crossover lambda_CW << 1 (so CW does not separate large
-     from small lambda; large-lambda inevitability is scoped strictly to N_chi ~ O(1)).
-  3. Exact 1/4!-norm 1-loop RG (O(N_chi+1) symmetry self-check) + coupled real-time
-     Hartree-inflaton 60-mode ODE strictly inside the controlled regime (lambda <= 15.5,
-     Lambda_LP/mu_0 >= 2.9, Gamma_2PI/H_* <= 0.25): computes exact Hartree-shifted
-     g_min, turnaround lambda_turn^H, causal linear peaks, and 1-loop rescattering peak;
-     explicitly leaves strong-coupling lambda >= 30 open.
-  4. Localized tachyonic-window escape at LISA Delta_{R,SR} = 2.0e-5 aligned with
-     PC-15574's PBH-safe realized benchmarks (M_tach = 5.447 - 5.491 at lambda = 5e-7).
+     V_int(phi) background ODE (g_min(612)=0.9479, g_min(990.2)=0.9030, lambda(0.005)=3822.8
+     vs closed-form barrier 3806.1; accounts for #7701's 2508-4366, NOT paper's 612).
+  2. Multi-spectator N_chi scaling (N_chi = 1..100) showing lambda_crit ~ N_chi^(-4/5),
+     CMB CW crossover lambda_CW << 1, AND exact bump-scale CW diagnostic at the velocity
+     minimum x_min showing R_CW(x_min) >> 1 even at N_chi = 100 (R_CW = 603).
+  3. WITHDRAWS describing lambda <= 15.5 as a "controlled regime" and explicitly states
+     Part (b) as OPEN: while the spectator-sector 1-loop RG Landau pole (Lambda_LP/mu_0 >= 2.95)
+     and 2PI sunset rate (Gamma_2PI/H_* <= 0.24) remain perturbative for lambda <= 15.5,
+     with one unit of logarithm the 1-loop inflaton Coleman-Weinberg / induced quartic slope
+     lambda^2 (phi - phi_*)^3 / (16 pi^2) at the velocity minimum x_min is ALREADY 1.07e4
+     times the tree-level slope (2.1e3 - 3.6e4 across lambda in [1, 15.5]), and the log runs
+     by Delta ln(m_chi^2) = 10.14 between x_min and CMB (so no local renormalization condition
+     cancels it simultaneously across the bump and at CMB). Coupled real-time Hartree ODE
+     results are presented strictly as the isolated effect of the spectator self-interaction
+     (1/4!) lambda_chi chi^4 with the tree-level inflaton potential held fixed.
+  4. Localized tachyonic-window escape at LISA Delta_{R,SR} = 2.0e-5 aligned 100% with
+     PC-15574 Revision 3's exact direct mode-function 1-loop benchmarks (retuned M_tach =
+     5.795 - 5.842 at lambda = 5e-7, strictly PBH-safe even under full coupled backreaction),
+     explicitly verifying radiative control of BOTH bump-scale and CMB-scale CW slopes
+     (R_CW_bump ~ 4e-8, R_CW_CMB ~ 6.4e-4) and spectator Hartree gap.
 """
 
 import sys
 import time
 import numpy as np
 from scipy.integrate import solve_ivp, quad
-from scipy.optimize import brentq
+from scipy.interpolate import interp1d
+from scipy.optimize import brentq, minimize_scalar
 from scipy.special import sici, loggamma
 
 t_start = time.time()
@@ -43,7 +50,7 @@ def check(name, cond, detail=""):
         raise AssertionError(f"Verification check failed: {name} ({detail})")
 
 print("=" * 92)
-print("PC-15575 INDEPENDENT VERIFICATION SUITE (REVISION 2 — ADDRESSING #11510)")
+print("PC-15575 INDEPENDENT VERIFICATION SUITE (REVISION 3 -- ADDRESSING #11510 REV-2 REVIEW)")
 print("=" * 92)
 
 # ------------------------------------------------------------------------------
@@ -117,17 +124,24 @@ def rg_lp_exact(lam0, N_chi=1):
     return tu, tp, (float(np.exp(tp)) if np.isfinite(tp) else np.inf)
 
 print("\n--- PART 1b: MULTI-SPECTATOR N_chi SCALING (PTA, Delta_R_SR = 3.127e-5) ---")
-DR_pta, _, _, _, _, _, _, _, _ = alpha_attractor_point(1.0/6.0, 55.0, 36.58)
-DR_lisa, _, _, _, _, _, _, _, _ = alpha_attractor_point(1.0/6.0, 55.0, 23.27)
-print(f"{'N_chi':>6s} | {'lam_crit':>8s} | {'lam/16pi2':>9s} | {'N*lam/16pi2':>11s} | {'LP/mu0':>10s}")
-lc_n100 = None
+DR_pta, _, _, _, _, phi_cmb_p, phi_star_p, H_star_p, _ = alpha_attractor_point(1.0/6.0, 55.0, 36.58)
+DR_lisa, _, _, lam_cw_lisa, _, phi_cmb_l, phi_star_l, H_star_l, _ = alpha_attractor_point(1.0/6.0, 55.0, 23.27)
+x_min_ana = 1.0 - np.e / 3.0
+def R_cw_bump(lam, x_disp, DR=3.0e-5, N_chi=1):
+    # With 1 unit of log (|ln(m_chi^2/mu^2) - 1| = 1): [N_chi lam^2 (dphi)^3 / (16 pi^2)] / |V'(phi_*)|
+    return N_chi * (lam**2) * (x_disp**3) / (192.0 * (np.pi**4) * (DR**2))
+
+print(f"{'N_chi':>6s} | {'lam_crit':>8s} | {'lam/16pi2':>9s} | {'N*lam/16pi2':>11s} | {'LP/mu0':>10s} | {'R_CW(x_min)':>11s}")
+lc_n100 = rcw_n100 = None
 for Nc in [1, 4, 10, 30, 100]:
     lcN = lambda_crit_ana(DR_pta, N_chi=Nc)
     _, _, lpN = rg_lp_exact(lcN, N_chi=Nc)
-    print(f"{Nc:6d} | {lcN:8.4f} | {lcN/(16*np.pi**2):9.4f} | {Nc*lcN/(16*np.pi**2):11.4f} | {lpN:10.3g}")
-    if Nc == 100: lc_n100 = lcN
-check("Part1b: Multi-spectator lambda_crit falls as N_chi^(-4/5) (~0.365 at N_chi=100)",
-      0.35 < lc_n100 < 0.38, f"lam_crit(N_chi=100)={lc_n100:.4f}, lam/(16pi2)={lc_n100/(16*np.pi**2):.4f}")
+    rcwN = R_cw_bump(lcN, x_min_ana, DR_pta, N_chi=Nc)
+    print(f"{Nc:6d} | {lcN:8.4f} | {lcN/(16*np.pi**2):9.4f} | {Nc*lcN/(16*np.pi**2):11.4f} | {lpN:10.3g} | {rcwN:11.2e}")
+    if Nc == 100: lc_n100 = lcN; rcw_n100 = rcwN
+check("Part1b: Multi-spectator lambda_crit falls as N_chi^(-4/5) (~0.365 at N_chi=100), yet R_CW(x_min) >> 1",
+      0.35 < lc_n100 < 0.38 and rcw_n100 > 500.0,
+      f"lam_crit(N_chi=100)={lc_n100:.4f}, lam/(16pi2)={lc_n100/(16*np.pi**2):.4f}, R_CW(x_min,100)={rcw_n100:.1f}")
 
 print("\n--- PART 1c: EXACT arXiv:2608.26920v2 Eq. (S9) & PRINTED V_int(phi) ODE ---")
 def beta2_S9(kp, g):
@@ -181,15 +195,22 @@ check("Part1c: Exact printed V_int ODE yields g(612)~0.95, g(990)~0.90, lam(0.00
 # ------------------------------------------------------------------------------
 # 2. Exact continuous real-time coupled inflaton + quantum mode ODE
 # ------------------------------------------------------------------------------
-def run_coupled_ode(lam, Delta_R_SR=3.0e-5, N_k=70, lc_4f=0.0):
+def run_coupled_ode(lam, Delta_R_SR=3.0e-5, N_k=70, lc_4f=0.0, q_max=4.2, s0=-8.0):
     """Coupled dimensionless crossing ODE (no step approx, no 1/|phi-phi_*| variance).
+    Uses exact de Sitter redshifted initial mode frequencies a0 = exp(s0/kappa_H),
+    exact 2nd-order adiabatic subtraction including 2*q*qpp, and 1st-order adiabatic
+    Bogoliubov projection at s_mid so results are strictly UV-cutoff independent.
     If lc_4f > 0, includes self-consistent causal Hartree gap Sigma = 0.5 * lc_4f * I_part."""
     kappa_H = (np.sqrt(lam) / (2.0 * np.pi * Delta_R_SR))**0.5
-    qk = np.linspace(0.05, 4.2, N_k); dq = qk[1] - qk[0]
+    qk = np.linspace(0.05, q_max, N_k); dq = qk[1] - qk[0]
     w_k = (qk**2) * dq / (2.0 * np.pi**2)
-    s0, s_mid, s_end = -6.0, 14.0, 0.70 * kappa_H
+    s_mid, s_end = 14.0, 0.70 * kappa_H
     q0, qp0 = -s0, -1.0
-    w0 = np.sqrt(qk**2 + q0**2); wp0 = q0 * qp0 / w0; wpp0 = (qp0**2 * qk**2) / (w0**3)
+    a0 = np.exp(s0 / kappa_H); pk0 = qk / a0
+    w2_0 = pk0**2 + q0**2 - 2.25 / (kappa_H**2); w0 = np.sqrt(w2_0)
+    dw2_0 = -2.0 * (pk0**2) / kappa_H + 2.0 * q0 * qp0
+    d2w2_0 = 4.0 * (pk0**2) / (kappa_H**2) + 2.0 * (qp0**2)
+    wp0 = dw2_0 / (2.0 * w0); wpp0 = (d2w2_0 - 2.0 * wp0**2) / (2.0 * w0)
     W0 = w0 * np.sqrt(1.0 - wpp0 / (2.0 * w0**3) + 0.75 * wp0**2 / (w0**4))
     u0 = 1.0 / np.sqrt(2.0 * W0); up0 = (-0.5 * wp0 / w0 - 1j * W0) * u0
     y0 = np.concatenate([[q0, qp0], u0.real, u0.imag, up0.real, up0.imag])
@@ -198,27 +219,34 @@ def run_coupled_ode(lam, Delta_R_SR=3.0e-5, N_k=70, lc_4f=0.0):
         q, qp = y[0], y[1]
         ur, ui = y[2:2+N_k], y[2+N_k:2+2*N_k]
         upr, upi = y[2+2*N_k:2+3*N_k], y[2+3*N_k:]
-        a_rel = np.exp(s / kappa_H)
-        w2_bare = (qk / a_rel)**2 + q**2
+        a_rel = np.exp(s / kappa_H); pk = qk / a_rel
+        w2_bare = pk**2 + q**2
         Sigma = 0.0
         if lc_4f > 0.0:
             w_b = np.sqrt(w2_bare)
             nk_i = np.maximum(0.0, 0.5 * ((upr**2 + upi**2)/w_b + w_b*(ur**2 + ui**2)) - 0.5)
             Sigma = 0.5 * lc_4f * (a_rel**(-3.0)) * float(np.sum(w_k * nk_i / w_b))
-        w2 = w2_bare + Sigma; w = np.sqrt(w2)
-        wp = (q * qp - (qk / a_rel)**2 / kappa_H) / w
-        u2_ad = (0.5 / w) * (1.0 + (qp**2 * (qk / a_rel)**2)/(4.0*w**6) - 3.0*wp**2/(8.0*w**4))
-        I_chi2 = (a_rel**(-3.0)) * float(np.sum(w_k * ((ur**2 + ui**2) - u2_ad)))
-        qpp = -(3.0 / kappa_H) * (qp + 1.0) - lam * q * I_chi2
-        w2_eff = w2 - 2.25 / (kappa_H**2)
+        w2_eff = w2_bare + Sigma - 2.25 / (kappa_H**2); w = np.sqrt(w2_eff)
+        wp = (q * qp - (pk**2) / kappa_H) / w
+        qpp = -(3.0 / kappa_H) * (qp + 1.0)
+        for _ in range(2):
+            d2w2 = 4.0 * (pk**2) / (kappa_H**2) + 2.0 * (qp**2) + 2.0 * q * qpp
+            wpp = (d2w2 - 2.0 * wp**2) / (2.0 * w)
+            u2_ad = (0.5 / w) * (1.0 + wpp / (4.0 * w**3) - 3.0 * wp**2 / (8.0 * w**4))
+            I_chi2 = (a_rel**(-3.0)) * float(np.sum(w_k * ((ur**2 + ui**2) - u2_ad)))
+            qpp = -(3.0 / kappa_H) * (qp + 1.0) - lam * q * I_chi2
         return np.concatenate([[qp, qpp], upr, upi, -w2_eff * ur, -w2_eff * ui])
 
-    sol1 = solve_ivp(rhs_coupled, [s0, s_mid], y0, method='RK45', rtol=1e-7, atol=1e-9, max_step=0.1)
+    sol1 = solve_ivp(rhs_coupled, [s0, s_mid], y0, method='DOP853', rtol=1e-9, atol=1e-11, max_step=0.1)
     q_m, qp_m = sol1.y[0, -1], sol1.y[1, -1]; a_m = np.exp(s_mid / kappa_H)
     ur_m, ui_m = sol1.y[2:2+N_k, -1], sol1.y[2+N_k:2+2*N_k, -1]
     upr_m, upi_m = sol1.y[2+2*N_k:2+3*N_k, -1], sol1.y[2+3*N_k:, -1]
-    w_m = np.sqrt((qk / a_m)**2 + q_m**2)
-    n_k = np.maximum(0.0, 0.5 * ((upr_m**2 + upi_m**2)/w_m + w_m*(ur_m**2 + ui_m**2)) - 0.5)
+    pk_m = qk / a_m
+    w_m = np.sqrt(pk_m**2 + q_m**2 - 2.25 / (kappa_H**2))
+    wp_m = (q_m * qp_m - pk_m**2 / kappa_H) / w_m
+    u_m = ur_m + 1j * ui_m; up_m = upr_m + 1j * upi_m
+    uad_m = 1.0 / np.sqrt(2.0 * w_m); uadp_m = (-0.5 * wp_m / w_m - 1j * w_m) * uad_m
+    n_k = np.abs(u_m * uadp_m - up_m * uad_m)**2
     n_tot = float(np.sum(w_k * n_k)); n_LZ = 1.0 / (2.0 * np.pi)**3
 
     def rhs_tail(s, y):
@@ -228,24 +256,30 @@ def run_coupled_ode(lam, Delta_R_SR=3.0e-5, N_k=70, lc_4f=0.0):
 
     sol2 = solve_ivp(rhs_tail, [s_mid, s_end], [q_m, qp_m], method='DOP853', rtol=1e-9, atol=1e-11, max_step=0.5)
     g_all = -np.concatenate([sol1.y[1], sol2.y[1]])
+    q_all = np.concatenate([sol1.y[0], sol2.y[0]])
     s_all = np.concatenate([sol1.t, sol2.t])
     idx_min = int(np.argmin(g_all))
-    return float(g_all[idx_min]), float(s_all[idx_min] / kappa_H), n_tot / n_LZ
+    return float(g_all[idx_min]), float(s_all[idx_min] / kappa_H), n_tot / n_LZ, float(-q_all[idx_min] / kappa_H)
 
-print("\n--- PART 2: EXACT CONTINUOUS BARE COUPLED INFLATON + 70-MODE ODE ---")
-print(f"{'lambda':>7s} | {'g_ana=1-B/e':>11s} | {'g_ODE(N_k=70)':>13s} | {'dN_min':>7s} | {'I_eff/LZ':>8s}")
-for L_val in [1.0, 10.0, 13.5, 14.3, 14.94, 15.0, 15.5]:
+print("\n--- PART 2: EXACT CONTINUOUS BARE COUPLED INFLATON + 70-MODE ODE (UV-CONVERGED) ---")
+print(f"{'lambda':>7s} | {'g_ana=1-B/e':>11s} | {'g_ODE(N_k=70)':>13s} | {'dN_min':>7s} | {'x_min':>7s} | {'I_eff/LZ':>8s}")
+xmin_ode_map = {}
+for L_val in [1.0, 5.0, 10.0, 12.411, 13.5, 14.3, 14.664, 14.919, 15.0, 15.5]:
     B_val = (L_val**1.25) / (3.0 * (2.0 * np.pi)**3.5 * np.sqrt(3.0e-5))
-    g_ode, dN_ode, r_ode = run_coupled_ode(L_val, 3.0e-5, N_k=70)
-    print(f"{L_val:7.2f} | {1.0 - B_val/np.e:11.5f} | {g_ode:13.5f} | {dN_ode:7.4f} | {r_ode:8.4f}")
+    g_ode, dN_ode, r_ode, xm_ode = run_coupled_ode(L_val, 3.0e-5, N_k=70)
+    xmin_ode_map[L_val] = xm_ode
+    print(f"{L_val:7.3f} | {1.0 - B_val/np.e:11.5f} | {g_ode:13.5f} | {dN_ode:7.4f} | {xm_ode:7.4f} | {r_ode:8.4f}")
 
-lam_turn_ref = brentq(lambda L: run_coupled_ode(L, 3.0e-5, 70)[0], 13.8, 15.5, xtol=1e-3)
-lam_turn_pta = brentq(lambda L: run_coupled_ode(L, DR_pta, 70)[0], 14.0, 15.8, xtol=1e-3)
-lam_turn_lisa = brentq(lambda L: run_coupled_ode(L, DR_lisa, 70)[0], 11.6, 13.4, xtol=1e-3)
-_, dN_turn_ref, r_turn_ref = run_coupled_ode(lam_turn_ref, 3.0e-5, 70)
-check("Part2: Coupled 70-mode ODE gives exact turnaround for ref, PTA, and LISA",
-      14.4 < lam_turn_ref < 14.8 and 14.6 < lam_turn_pta < 15.1 and 12.1 < lam_turn_lisa < 12.6,
-      f"ref(3e-5)={lam_turn_ref:.3f} (dN={dN_turn_ref:.4f}, I_eff/LZ={r_turn_ref:.4f}), PTA={lam_turn_pta:.3f}, LISA={lam_turn_lisa:.3f}")
+lam_turn_ref = brentq(lambda L: run_coupled_ode(L, 3.0e-5, 70)[0], 13.8, 15.5, xtol=1e-4)
+lam_turn_pta = brentq(lambda L: run_coupled_ode(L, DR_pta, 70)[0], 14.0, 15.8, xtol=1e-4)
+lam_turn_lisa = brentq(lambda L: run_coupled_ode(L, DR_lisa, 70)[0], 11.6, 13.4, xtol=1e-4)
+g_uv42, dN_turn_ref, r_turn_ref, xm_turn_ref = run_coupled_ode(lam_turn_ref, 3.0e-5, N_k=70, q_max=4.2)
+g_uv60, _, r_uv60, _ = run_coupled_ode(lam_turn_ref, 3.0e-5, N_k=100, q_max=6.0)
+print(f"UV cutoff convergence at lam_turn={lam_turn_ref:.4f}: q_max=4.2 (g={g_uv42:+.6f}, I/LZ={r_turn_ref:.5f}) vs q_max=6.0 (g={g_uv60:+.6f}, I/LZ={r_uv60:.5f})")
+check("Part2: UV-converged coupled 70-mode ODE gives exact turnaround for ref, PTA, and LISA",
+      14.5 < lam_turn_ref < 14.8 and 14.7 < lam_turn_pta < 15.1 and 12.2 < lam_turn_lisa < 12.6
+      and abs(g_uv60 - g_uv42) < 5e-4 and abs(r_uv60 - r_turn_ref) < 5e-4,
+      f"ref(3e-5)={lam_turn_ref:.3f} (dN={dN_turn_ref:.4f}, x_min={xm_turn_ref:.5f}, I_eff/LZ={r_turn_ref:.4f}), PTA={lam_turn_pta:.3f}, LISA={lam_turn_lisa:.3f}, UV_dg={abs(g_uv60-g_uv42):.1e}")
 
 # ------------------------------------------------------------------------------
 # 3. Causal Non-Relativistic Drag Saturation (Spatially Flat Gauge)
@@ -304,9 +338,8 @@ check("Part3b: Causal linear variants finite (<70) at g=0 vs static >3.5e7 at g=
 # 4. Bare 1-loop Schwinger-Keldysh rescattering ceiling
 # ------------------------------------------------------------------------------
 print("\n--- PART 4: BARE 1-LOOP SCHWINGER-KELDYSH RESCATTERING CEILING ---")
-x_g = np.linspace(0.05, 12.0, 2400); si_g, _ = sici(x_g)
-F_vals = (si_g - np.sin(x_g))**2 / x_g**3
-F_IR_max = float(np.max(F_vals)); x_F_pk = float(x_g[int(np.argmax(F_vals))])
+res_F = minimize_scalar(lambda x: -((sici(x)[0] - np.sin(x))**2 / x**3), bounds=(3.0, 3.8), method='bounded', options={'xatol': 1e-12})
+F_IR_max = float(-res_F.fun); x_F_pk = float(res_F.x)
 def bare_PR_resc(lam, Delta_R):
     return ((1.0 + 2.0**(-1.5)) / (8.0 * np.pi**5)) * np.sqrt(2.0 * np.pi * Delta_R) * (lam**1.75) * F_IR_max
 pr_turn_ref = bare_PR_resc(lam_turn_ref, 3.0e-5)
@@ -318,31 +351,47 @@ check("Part4: Bare turnaround rescattering <= 1.1e-4",
       f"ref={pr_turn_ref:.3e}, PTA={pr_turn_pta:.3e}, LISA={pr_turn_lisa:.3e}")
 
 # ------------------------------------------------------------------------------
-# 5. Part (b): Exact 1/4!-norm 1-loop RG + Coupled Real-Time Hartree (lam <= 15.5)
-#    Strong-coupling lam >= 30 explicitly outside EFT/Hartree control (OPEN)
+# 5. Part (b) IS OPEN: Spectator-Sector RG/2PI vs. Uncontrolled Inflaton CW Potential
+#    We withdraw calling lambda <= 15.5 a "controlled regime" and present the coupled
+#    real-time Hartree ODE strictly as the isolated effect of the spectator self-coupling.
 # ------------------------------------------------------------------------------
-print("\n--- PART 5a: EXACT 1/4!-NORM 1-LOOP RG & 2PI SUNSET CUTOFF ---")
+print("\n--- PART 5a: SPECTATOR RG/2PI VS. INFLATON 1-LOOP CW & INDUCED QUARTIC (PART (b) OPEN) ---")
 sym_err = max(max(abs(6.0*beta_4fact(2.5/6.0, 2.5, 2.5, N)[0] - ((N+9)/3.0)*2.5**2/(16*np.pi**2)),
                   abs(beta_4fact(2.5/6.0, 2.5, 2.5, N)[1] - ((N+9)/3.0)*2.5**2/(16*np.pi**2)),
                   abs(beta_4fact(2.5/6.0, 2.5, 2.5, N)[2] - ((N+9)/3.0)*2.5**2/(16*np.pi**2))) for N in [1, 4, 8])
 check("Part5a: Exact 4!-norm beta functions pass O(N_chi+1) symmetry check", sym_err < 1e-14, f"max_err={sym_err:.2e}")
 
-print(f"{'lambda':>7s} | {'lc_RG(4!)':>9s} | {'LP/mu0':>10s} | {'G_2PI/H':>9s} | {'Regime'}")
-lp_map, g2pi_map = {}, {}
-for L in [1.0, 5.0, 10.0, 12.359, 14.565, 14.94, 15.5, 30.0, 100.0, 612.0]:
+print(f"{'lambda':>7s} | {'lc_RG(4!)':>9s} | {'LP/mu0':>10s} | {'G_2PI/H':>9s} | {'R_CW(x_min)':>11s} | {'lam_CW_bmp':>10s} | {'Status'}")
+lp_map, g2pi_map, rcw_map = {}, {}, {}
+for L in [1.0, 5.0, 10.0, 12.411, 14.664, 14.919, 15.5, 30.0, 100.0, 612.0]:
     lc_4f = 3.0 * L**2 / (4.0 * np.pi**2)
     _, _, lp = rg_lp_exact(L)
     kH = (np.sqrt(L) / (2.0 * np.pi * 3.0e-5))**0.5
     g2pi = (lc_4f**2 / (256.0 * np.pi)) * (1.0 / (2.0 * np.pi)**3) * kH
-    lp_map[L] = lp; g2pi_map[L] = g2pi
-    reg = "CONTROLLED" if (lp >= 2.8 and g2pi < 0.3) else "OPEN (non-perturbative)"
-    print(f"{L:7.3f} | {lc_4f:9.3f} | {lp:10.4g} | {g2pi:9.3e} | {reg}")
+    xm_use = xmin_ode_map[L] if L in xmin_ode_map else x_min_ana
+    rcw_v = R_cw_bump(L, xm_use, 3.0e-5, N_chi=1)
+    lcw_b = np.sqrt(192.0 * (np.pi**4) * (3.0e-5)**2 / (xm_use**3))
+    lp_map[L] = lp; g2pi_map[L] = g2pi; rcw_map[L] = rcw_v
+    spec_tag = "spec-pert" if (lp >= 2.8 and g2pi < 0.3) else "spec-nonpert"
+    print(f"{L:7.3f} | {lc_4f:9.3f} | {lp:10.4g} | {g2pi:9.3e} | {rcw_v:11.2e} | {lcw_b:10.4f} | {spec_tag} / CW-UNCONTROLLED (Part b OPEN)")
 
-check("Part5a: Cutoff diagnostics separate controlled (lam<=15.5) vs open (lam>=30)",
-      lp_map[15.5] > 2.8 and g2pi_map[15.5] < 0.3 and lp_map[30.0] < 1.8 and g2pi_map[30.0] > 3.5,
-      f"LP(14.94)={lp_map[14.94]:.3f}, LP(30)={lp_map[30.0]:.3f}, G/H(30)={g2pi_map[30.0]:.2f}, LP(612)={lp_map[612.0]:.3f}")
+dphi_min_pta = x_min_ana * H_star_p / (2.0 * np.pi * DR_pta)
+dphi_cmb_pta = phi_cmb_p - phi_star_p
+dln_cmb_bump = 2.0 * np.log(dphi_cmb_pta / dphi_min_pta)
+rcw_ana_turn = R_cw_bump(lam_turn_ref, x_min_ana, 3.0e-5, 1)
+lp_rg_turn = 3.0 * lam_turn_ref**2 / (4.0 * np.pi**2)
+print(f"Inflaton 1-loop CW & induced quartic diagnostic at turnaround (lam={lam_turn_ref:.3f}, DR=3.0e-5, 1 unit of log):")
+print(f"  x_min(ODE)={xm_turn_ref:.5f} (ana 1-e/3={x_min_ana:.5f}) => R_CW(x_min)={rcw_map[14.664]:.3e} (ana {rcw_ana_turn:.3e}); induced quartic lam_phi^RG={lp_rg_turn:.3f} gives slope ratio 2*R_CW={2*rcw_map[14.664]:.3e} >> 1")
+print(f"  PTA alpha=1/6 scale hierarchy: dphi_CMB/dphi_min = {dphi_cmb_pta/dphi_min_pta:.2f} => Delta ln(m_chi^2) = {dln_cmb_bump:.2f} (plus 2*ln(3)=2.20 across [x_min, 3*x_min])")
+print("  CONCLUSION: No single renormalization scale mu / quartic counterterm cancels non-polynomial (phi-phi_*)^4 ln(phi-phi_*)^2")
+print("  simultaneously across the bump and at CMB. Description of lambda <= 15.5 as 'controlled' is WITHDRAWN; Part (b) is OPEN.")
 
-print("\n--- PART 5b: COUPLED REAL-TIME HARTREE + INFLATON ODE (CONTROLLED lam <= 15.5) ---")
+check("Part5a: Spectator LP/2PI pert. for lam<=15.5 vs non-pert. lam>=30, while inflaton CW R_CW(x_min) > 1e4 (Part b OPEN)",
+      lp_map[15.5] > 2.8 and g2pi_map[15.5] < 0.3 and lp_map[30.0] < 1.8 and g2pi_map[30.0] > 3.5 and rcw_map[14.664] > 1e4 and dln_cmb_bump > 9.0,
+      f"LP(14.919)={lp_map[14.919]:.3f}, LP(30)={lp_map[30.0]:.3f}, R_CW(x_min,14.664)={rcw_map[14.664]:.2e}, Delta_ln(CMB/min)={dln_cmb_bump:.2f}")
+
+print("\n--- PART 5b: ISOLATED SPECTATOR SELF-INTERACTION (lambda_chi chi^4) HARTREE EFFECT ---")
+print("  [SCOPE NOTE] Tree-level inflaton potential held fixed (inflaton CW / induced lambda_phi OMITTED; Part (b) OPEN).")
 def hartree_eq_bound(lc_4f):
     def Ig(y):
         v, _ = quad(lambda q: q**2 * np.exp(-np.pi*q**2) / np.sqrt(q**2 + y), 0.0, 8.0)
@@ -354,74 +403,160 @@ def hartree_eq_bound(lc_4f):
 
 print(f"{'lambda':>7s} | {'g_bare':>8s} | {'g_Hart':>8s} | {'dg_min':>8s} | {'RT nH/n0':>8s} | {'eq e^-py':>8s} | {'PR_H/PR_0':>9s}")
 h_rows = {}
-for L in [5.0, 10.0, 12.359, 14.565, 14.94, 15.5]:
+for L in [5.0, 10.0, 12.411, 14.664, 14.919, 15.5]:
     lc_4f = 3.0 * L**2 / (4.0 * np.pi**2)
-    gb, _, r0 = run_coupled_ode(L, 3.0e-5, N_k=60, lc_4f=0.0)
-    gH, _, rH = run_coupled_ode(L, 3.0e-5, N_k=60, lc_4f=lc_4f)
+    gb, _, r0, _ = run_coupled_ode(L, 3.0e-5, N_k=70, lc_4f=0.0)
+    gH, _, rH, _ = run_coupled_ode(L, 3.0e-5, N_k=70, lc_4f=lc_4f)
     eq_b = hartree_eq_bound(lc_4f)
     h_rows[L] = (gb, gH, rH/r0, eq_b)
     print(f"{L:7.3f} | {gb:+8.5f} | {gH:+8.5f} | {gH-gb:+8.5f} | {rH/r0:8.4f} | {eq_b:8.4f} | {(rH/r0)**2:9.4f}")
 
-lam_turn_H = brentq(lambda L: run_coupled_ode(L, 3.0e-5, 60, 3.0*L**2/(4.0*np.pi**2))[0], 14.5, 16.5, xtol=1e-3)
-gH_ref = h_rows[14.565][1]
+lam_turn_H = brentq(lambda L: run_coupled_ode(L, 3.0e-5, 70, 3.0*L**2/(4.0*np.pi**2))[0], 14.5, 16.5, xtol=1e-4)
+gH_ref = h_rows[14.664][1]
 _, pc0_H, pc1_H = solve_pert_models(gH_ref, k_pert)
-pr_H_ref = (h_rows[14.565][2]**2) * pr_turn_ref
-print(f"Shifted Hartree turnaround (DR=3.0e-5): lam_turn_H = {lam_turn_H:.4f} (vs bare {lam_turn_ref:.4f}, shift = +{lam_turn_H-lam_turn_ref:.4f})")
-print(f"At bare turnaround lam=14.565 (g_Hart={gH_ref:.5f}): fixed-n pk={float(np.max(pc0_H)):.4f} (vs 7.0191), +dn pk={float(np.max(pc1_H)):.4f} (vs 65.1814), PR_resc^H={pr_H_ref:.4e} (vs {pr_turn_ref:.4e})")
-check("Part5b: Coupled real-time Hartree shifts turnaround upward & is milder than static q=0 bound",
-      lam_turn_H > lam_turn_ref + 0.5 and all(h_rows[L][1] > h_rows[L][0] and h_rows[L][2] > h_rows[L][3] for L in [5.0, 10.0, 14.565, 14.94, 15.5]),
-      f"lam_turn_H={lam_turn_H:.3f}, g(14.565): {h_rows[14.565][0]:+.4f}->{h_rows[14.565][1]:+.4f}, nH/n0={h_rows[14.565][2]:.4f} > eq={h_rows[14.565][3]:.4f}")
+pr_H_ref = (h_rows[14.664][2]**2) * pr_turn_ref
+print(f"Spectator-only Hartree turnaround shift (DR=3.0e-5): lam_turn_H = {lam_turn_H:.4f} (vs bare {lam_turn_ref:.4f}, shift = +{lam_turn_H-lam_turn_ref:.4f})")
+print(f"At bare turnaround lam=14.664 (g_Hart={gH_ref:.5f}): fixed-n pk={float(np.max(pc0_H)):.4f} (vs 7.0191), +dn pk={float(np.max(pc1_H)):.4f} (vs 65.1814), PR_resc^H={pr_H_ref:.4e} (vs {pr_turn_ref:.4e})")
+check("Part5b: Isolated spectator Hartree ODE shifts turnaround upward & is milder than static q=0 bound",
+      lam_turn_H > lam_turn_ref + 0.5 and all(h_rows[L][1] > h_rows[L][0] and h_rows[L][2] > h_rows[L][3] for L in [5.0, 10.0, 14.664, 14.919, 15.5]),
+      f"lam_turn_H={lam_turn_H:.3f}, g(14.664): {h_rows[14.664][0]:+.4f}->{h_rows[14.664][1]:+.4f}, nH/n0={h_rows[14.664][2]:.4f} > eq={h_rows[14.664][3]:.4f}")
 
 # ------------------------------------------------------------------------------
-# 6. Localized Tachyonic-Window Escape (aligned with PC-15574 PBH-safe benchmarks)
+# 6. Localized Tachyonic-Window Escape (aligned 100% with PC-15574 Rev 3 exact mode-fn)
 # ------------------------------------------------------------------------------
-print("\n--- PART 6: LOCALIZED TACHYONIC-WINDOW ESCAPE (LISA Delta_R_SR = 2.0e-5) ---")
-def eval_tachyonic(lam, M_tach, Delta_R_SR=2.0e-5):
-    tau_w = 2.0 * np.pi * Delta_R_SR * M_tach / np.sqrt(lam)
-    tau0, tau1 = -4.5 * tau_w, 4.5 * tau_w
-    k_grid = np.geomspace(0.05, 30.0, 55); beta2 = np.zeros_like(k_grid); w_err_max = 0.0
-    for i, k in enumerate(k_grid):
-        M2_0 = (M_tach / tau_w)**2 * tau0**2 - M_tach**2
-        w0 = np.sqrt(k**2*np.exp(-2*tau0) + M2_0 - 2.25)
-        wp0 = (-2*k**2*np.exp(-2*tau0) + 2*(M_tach/tau_w)**2*tau0)/(2*w0)
-        V0 = 1.0/np.sqrt(2*w0); Vp0 = (-0.5*wp0/w0 - 1j*w0)*V0
-        sol = solve_ivp(lambda t, y: [y[2], y[3], -(k**2*np.exp(-2*t)+(M_tach/tau_w)**2*t**2-M_tach**2-2.25)*y[0],
-                                      -(k**2*np.exp(-2*t)+(M_tach/tau_w)**2*t**2-M_tach**2-2.25)*y[1]],
-                        [tau0, tau1], [V0.real, V0.imag, Vp0.real, Vp0.imag], method='DOP853', rtol=1e-8, atol=1e-10)
+print("\n--- PART 6: LOCALIZED TACHYONIC-WINDOW ESCAPE (EXACT MODE-FN 1-LOOP, ALIGNED WITH PC-15574 REV 3) ---")
+def G_k_ds(k, t):
+    x = np.asarray(k, dtype=float) * np.exp(-np.asarray(t, dtype=float))
+    out = np.empty_like(x, dtype=float); m = x > 1e-4
+    out[m] = (np.sin(x[m]) - x[m] * np.cos(x[m])) / (x[m]**3)
+    out[~m] = 1.0 / 3.0 - (x[~m]**2) / 30.0
+    return out
+
+def precomp_1d(grid, vals):
+    valid = (vals >= grid[0]) & (vals <= grid[-1])
+    vc = np.clip(vals, grid[0], grid[-1])
+    idx = np.clip(np.searchsorted(grid, vc) - 1, 0, len(grid) - 2)
+    frac = (vc - grid[idx]) / (grid[idx + 1] - grid[idx])
+    return idx, frac, valid
+
+def eval_tachyonic_exact(lam, M_tach, N_chi=1, Delta_R_SR=2.0e-5):
+    """Exact direct mode-function 1-loop P_R and exact background backreaction g_min
+    (identical algorithm to PC-15574 Rev 3; no Barnaby F_IR shortcut)."""
+    tw = 2.0 * np.pi * Delta_R_SR * M_tach / np.sqrt(lam)
+    t_start, t_end = -4.0 * tw, 6.5
+    t_eval = np.unique(np.concatenate([
+        np.linspace(t_start, -1.2 * tw, 90),
+        np.linspace(-1.2 * tw, 1.5 * tw, 360),
+        np.linspace(1.5 * tw, t_end, 1200),
+    ]))
+    wt = np.zeros_like(t_eval); dt = np.diff(t_eval)
+    wt[0] = 0.5 * dt[0]; wt[-1] = 0.5 * dt[-1]; wt[1:-1] = 0.5 * (dt[:-1] + dt[1:])
+    p_ode = np.concatenate([[0.0], np.geomspace(0.02, 0.5, 14), np.linspace(0.55, 15.0, 62)])
+    chi_ode = np.zeros((len(p_ode), len(t_eval)), dtype=np.complex128)
+    chi2_ren = np.zeros((len(p_ode), len(t_eval)), dtype=float)
+    b2 = np.zeros(len(p_ode)); w_err_max = 0.0
+    idx_ref = int(np.argmin(np.abs(t_eval - 0.5 * tw)))
+    for i, p in enumerate(p_ode):
+        M20 = (M_tach / tw)**2 * t_start**2 - M_tach**2
+        w0 = np.sqrt(p**2 * np.exp(-2 * t_start) + M20 - 2.25)
+        wp0 = (-2 * p**2 * np.exp(-2 * t_start) + 2 * (M_tach / tw)**2 * t_start) / (2 * w0)
+        V0 = 1.0 / np.sqrt(2 * w0); Vp0 = (-0.5 * wp0 / w0 - 1j * w0) * V0
+        sol = solve_ivp(
+            lambda t, y: [y[2], y[3], -(p**2 * np.exp(-2 * t) + (M_tach / tw)**2 * t**2 - M_tach**2 - 2.25) * y[0],
+                          -(p**2 * np.exp(-2 * t) + (M_tach / tw)**2 * t**2 - M_tach**2 - 2.25) * y[1]],
+            [t_start, t_end], [V0.real, V0.imag, Vp0.real, Vp0.imag],
+            t_eval=t_eval, method="DOP853", rtol=1e-9, atol=1e-11
+        )
         Vr, Vi, Vpr, Vpi = sol.y[:, -1]
-        w_err_max = max(w_err_max, abs(2*(Vr*Vpi - Vi*Vpr) + 1.0))
-        w1 = np.sqrt(k**2*np.exp(-2*tau1) + (M_tach/tau_w)**2*tau1**2 - M_tach**2 - 2.25)
-        beta2[i] = max(0.0, 0.5*((Vpr**2+Vpi**2)/w1 + w1*(Vr**2+Vi**2)) - 0.5)
-    lnk = np.log(k_grid)
-    n_H3 = float(np.trapezoid((k_grid**3/(2*np.pi**2))*beta2, lnk))
-    I_r = float(np.trapezoid((k_grid**3/(2*np.pi**2))*beta2*(1.0+beta2), lnk))
-    B_N1 = np.sqrt(lam)*(2*np.pi*Delta_R_SR)*n_H3/3.0
-    PR_env = (1.0/np.pi**2)*(2*np.pi*Delta_R_SR)**2*lam*F_IR_max*I_r
-    return tau_w, 2.0*tau_w, float(np.max(beta2)), n_H3, B_N1, PR_env, w_err_max
+        w_err_max = max(w_err_max, abs(2.0 * (Vr * Vpi - Vi * Vpr) + 1.0))
+        V = sol.y[0] + 1j * sol.y[1]; Vp = sol.y[2] + 1j * sol.y[3]
+        ph = np.angle(V[idx_ref]); V *= np.exp(-1j * ph); Vp *= np.exp(-1j * ph)
+        chi_ode[i] = np.exp(-1.5 * t_eval) * V
+        w2_all = p**2 * np.exp(-2 * t_eval) + (M_tach / tw)**2 * t_eval**2 - M_tach**2 - 2.25
+        v2_sub = np.where(w2_all > 0.25, 0.5 / np.sqrt(np.maximum(w2_all, 0.25)), 0.0)
+        chi2_ren[i] = np.exp(-3.0 * t_eval) * np.maximum(0.0, np.abs(V)**2 - v2_sub)
+        w_end = np.sqrt(w2_all[-1])
+        b2[i] = max(0.0, 0.5 * ((abs(Vp[-1])**2) / w_end + w_end * (abs(V[-1])**2)) - 0.5)
 
-print(f"{'lambda':>8s} | {'M_tach':>6s} | {'xi':>5s} | {'tau_w':>6s} | {'dN_full':>7s} | {'max|b|^2':>9s} | {'B(N=1)':>9s} | {'PR_env':>9s} | {'W_err':>8s} | {'Note'}")
-bm_5491 = None
-for lam_t, Mt, note in [
-    (5.0e-7, 5.447, "PBH-safe N=8 (PC-15574)"),
-    (5.0e-7, 5.466, "PBH-safe N=4 (PC-15574)"),
-    (5.0e-7, 5.481, "PBH-safe N=2 (PC-15574)"),
-    (5.0e-7, 5.491, "PBH-safe N=1 (PC-15574)"),
-    (5.0e-7, 5.600, "overprod. PBHs for N=1"),
-    (1.0e-6, 6.200, "scan"),
-    (1.0e-5, 9.500, "scan"),
+    dp_o = np.gradient(p_ode); w_p = (p_ode**2 * dp_o) / (2.0 * np.pi**2); N_p = len(p_ode)
+    chi2_avg_t = np.sum(w_p[:, None] * chi2_ren, axis=0)
+    # Fully self-consistent coupled background + mode ODE (matches PC-15574 Rev 3 g_min_c identically):
+    M20_c = (M_tach / tw)**2 * t_start**2 - M_tach**2
+    w0_c = np.sqrt(p_ode**2 * np.exp(-2 * t_start) + M20_c - 2.25)
+    wp0_c = (-2 * p_ode**2 * np.exp(-2 * t_start) + 2 * (M_tach / tw)**2 * t_start) / (2 * w0_c)
+    V0_c = 1.0 / np.sqrt(2 * w0_c); Vp0_c = (-0.5 * wp0_c / w0_c - 1j * w0_c) * V0_c
+    y0_c = np.concatenate([[t_start, 1.0], V0_c.real, V0_c.imag, Vp0_c.real, Vp0_c.imag])
+    def rhs_bg_c(t, y):
+        x_b, u_b = y[0], y[1]; Vr = y[2:2+N_p]; Vi = y[2+N_p:2+2*N_p]; Vpr = y[2+2*N_p:2+3*N_p]; Vpi = y[2+3*N_p:]
+        w2 = p_ode**2 * np.exp(-2.0 * t) + (M_tach / tw)**2 * (x_b**2) - M_tach**2 - 2.25
+        v2_sub = np.where(w2 > 0.25, 0.5 / np.sqrt(np.maximum(w2, 0.25)), 0.0)
+        chi2_r = np.exp(-3.0 * t) * float(np.sum(w_p * np.maximum(0.0, Vr**2 + Vi**2 - v2_sub)))
+        up = -3.0 * (u_b - 1.0) - N_chi * lam * x_b * chi2_r
+        return np.concatenate([[u_b, up], Vpr, Vpi, -w2 * Vr, -w2 * Vi])
+    sol_bg = solve_ivp(rhs_bg_c, [t_start, t_end], y0_c, t_eval=t_eval, method="DOP853", rtol=1e-8, atol=1e-10, max_step=0.05)
+    gmin_ex = float(np.min(sol_bg.y[1]))
+
+    mask_t = t_eval >= -2.0 * tw
+    ts = t_eval[mask_t]; wts = wt[mask_t]; X_ode = chi_ode[:, mask_t]
+    p_tab = np.concatenate([[0.0], np.linspace(0.03, 6.0, 100), np.linspace(6.15, 15.0, 60)])
+    chi_ri = interp1d(p_ode, X_ode.real, axis=0, kind="cubic", bounds_error=False, fill_value=0.0)
+    chi_ii = interp1d(p_ode, X_ode.imag, axis=0, kind="cubic", bounds_error=False, fill_value=0.0)
+    X_tab = chi_ri(p_tab) + 1j * chi_ii(p_tab)
+
+    q_tab = np.concatenate([[0.0], np.geomspace(0.02, 0.5, 14), np.linspace(0.55, 8.0, 38), np.geomspace(8.5, 45.0, 18)])
+    I_pp = np.zeros((len(q_tab), len(p_tab), len(p_tab)), dtype=np.complex128)
+    for iq, q in enumerate(q_tab):
+        I_pp[iq] = (X_tab * (G_k_ds(q, ts) * ts * wts)[None, :]) @ X_tab.T
+
+    mu_n, wmu = np.polynomial.legendre.leggauss(28)
+    p_int = np.concatenate([np.linspace(0.03, 4.5, 48), np.linspace(4.7, 14.5, 24)])
+    dp_int = np.gradient(p_int); pref = p_int**2 * dp_int / (4.0 * np.pi**2)
+    ip1, fp1, vp1 = precomp_1d(p_tab, p_int)
+    x_sp = np.geomspace(0.04, 30.0, 140); c2_sp = np.zeros_like(x_sp)
+    I_pp_q = np.transpose(I_pp, (1, 2, 0))
+    for i, k in enumerate(x_sp):
+        iz = int(np.clip(np.searchsorted(q_tab, k) - 1, 0, len(q_tab) - 2))
+        fz = (k - q_tab[iz]) / (q_tab[iz + 1] - q_tab[iz])
+        I_q = I_pp_q[:, :, iz] * (1.0 - fz) + I_pp_q[:, :, iz + 1] * fz
+        q_arr = np.sqrt(np.maximum(0.0, p_int[:, None]**2 + k**2 - 2.0 * p_int[:, None] * k * mu_n[None, :]))
+        ip2, fp2, vp2 = precomp_1d(p_tab, q_arr)
+        v0 = I_q[ip1[:, None], ip2] * (1.0 - fp2) + I_q[ip1[:, None], ip2 + 1] * fp2
+        v1 = I_q[ip1[:, None] + 1, ip2] * (1.0 - fp2) + I_q[ip1[:, None] + 1, ip2 + 1] * fp2
+        Iv = np.where(vp1[:, None] & vp2, v0 * (1.0 - fp1[:, None]) + v1 * fp1[:, None], 0.0)
+        c2_sp[i] = float(np.sum(pref * ((np.abs(Iv)**2) @ wmu)))
+
+    PR_pk = float(N_chi * np.max((x_sp**3 / (2.0 * np.pi**2)) * (2.0 * lam**2 * c2_sp)))
+    return tw, 2.0 * tw, float(np.max(b2)), gmin_ex, PR_pk, w_err_max, float(np.max(chi2_avg_t))
+
+print(f"{'lambda':>8s} | {'N_chi':>5s} | {'M_tach':>6s} | {'xi':>5s} | {'tau_w':>6s} | {'dN_full':>7s} | {'max|b|^2':>9s} | {'g_min_ex':>8s} | {'PR_exact':>10s} | {'W_err':>8s} | {'Note'}")
+bm_5842 = bm_5491 = None
+for lam_t, Nc_t, Mt, note in [
+    (5.0e-7, 8, 5.795, "PBH-safe N=8 (PC-15574 Rev 3)"),
+    (5.0e-7, 4, 5.816, "PBH-safe N=4 (PC-15574 Rev 3)"),
+    (5.0e-7, 2, 5.831, "PBH-safe N=2 (PC-15574 Rev 3)"),
+    (5.0e-7, 1, 5.842, "PBH-safe N=1 (PC-15574 Rev 3)"),
+    (5.0e-7, 1, 5.491, "Withdrawn Rev-2 (~6e-6 exact)"),
 ]:
-    tw, df, bm, nH3, B1, PRe, we = eval_tachyonic(lam_t, Mt, 2.0e-5)
-    print(f"{lam_t:8.1e} | {Mt:6.3f} | {Mt**2/12:5.3f} | {tw:6.4f} | {df:7.4f} | {bm:9.3e} | {B1:9.3e} | {PRe:9.3e} | {we:8.2e} | {note}")
-    if (lam_t, Mt) == (5.0e-7, 5.491): bm_5491 = (tw, df, bm, nH3, B1, PRe, we)
+    tw, df, bm, gm_ex, PRe, we, max_c2 = eval_tachyonic_exact(lam_t, Mt, N_chi=Nc_t, Delta_R_SR=2.0e-5)
+    print(f"{lam_t:8.1e} | {Nc_t:5d} | {Mt:6.3f} | {Mt**2/12:5.3f} | {tw:6.4f} | {df:7.4f} | {bm:9.3e} | {gm_ex:8.4f} | {PRe:10.4e} | {we:8.2e} | {note}")
+    if (lam_t, Nc_t, Mt) == (5.0e-7, 1, 5.842): bm_5842 = (tw, df, bm, gm_ex, PRe, we, max_c2)
+    if (lam_t, Nc_t, Mt) == (5.0e-7, 1, 5.491): bm_5491 = (tw, df, bm, gm_ex, PRe, we, max_c2)
 
-_, _, _, _, _, phi_cmb_l, phi_star_l, H_star_l, m_inf_l = alpha_attractor_point(1.0/6.0, 55.0, 23.27)
-M_l = 1.0; phi_end_l = 0.5*np.arccosh(3.0)
-stab_cmb = 5.0e-7*(phi_cmb_l - phi_star_l)**2/H_star_l**2
-stab_end = 5.0e-7*(phi_star_l - phi_end_l)**2/H_star_l**2
-print(f"Global stability (lam=5e-7, M_tach=5.491, M_tach^2={5.491**2:.2f}): CMB={stab_cmb:.3e}, end={stab_end:.3e}")
-check("Part6: PBH-safe tachyonic benchmark (lam=5e-7, M_tach=5.491) verified & globally stable",
-      bm_5491[4] < 0.1 and bm_5491[6] < 1e-5 and stab_cmb > 1e3 and stab_end > 1e3,
-      f"B={bm_5491[4]:.4f}, PR_env={bm_5491[5]:.3e}, W_err={bm_5491[6]:.2e}, CMB={stab_cmb:.2e}, end={stab_end:.2e}")
+# Verify radiative control (bump CW, CMB CW, spectator Hartree) & global stability at lam=5e-7, M_tach=5.842:
+M_l = 1.0; phi_end_l = 0.5 * np.arccosh(3.0)
+stab_cmb = 5.0e-7 * (phi_cmb_l - phi_star_l)**2 / H_star_l**2
+stab_end = 5.0e-7 * (phi_star_l - phi_end_l)**2 / H_star_l**2
+# Inside tachyonic bump: |V_CW'|/|V'| ~ N_chi * lam * tw * M_tach^2 / (48 pi^2) (with 1 unit of log)
+rcw_tach_bump = 5.0e-7 * bm_5842[0] * (5.842**2) / (48.0 * np.pi**2)
+rcw_tach_cmb = (5.0e-7 / lam_cw_lisa)**2
+lc_tach_rg = 3.0 * (5.0e-7)**2 / (4.0 * np.pi**2)
+hartree_tach_ratio = (0.5 * lc_tach_rg * bm_5842[6]) / (5.842**2)
+print(f"Tachyonic radiative control (lam=5e-7, M_tach=5.842, N_chi=1): R_CW_bump={rcw_tach_bump:.2e}, R_CW_CMB={rcw_tach_cmb:.2e} (8x={8*rcw_tach_cmb:.2e} at N=8), Sigma_H/M_tach^2={hartree_tach_ratio:.2e}")
+print(f"Global stability (lam=5e-7, M_tach=5.842, M_tach^2={5.842**2:.2f}): CMB={stab_cmb:.3e}, end={stab_end:.3e}")
+check("Part6: Retuned tachyonic benchmark (M_tach=5.842) matches PC-15574 Rev 3, globally stable & CW-controlled",
+      bm_5842[3] > 0.95 and 2.8e-4 < bm_5842[4] < 3.1e-4 and bm_5842[5] < 1e-5
+      and 5e-6 < bm_5491[4] < 7e-6 and rcw_tach_bump < 1e-6 and rcw_tach_cmb < 1e-3 and stab_cmb > 1e3 and stab_end > 1e3,
+      f"g_min={bm_5842[3]:.4f}, PR_exact={bm_5842[4]:.4e} (5.491={bm_5491[4]:.3e}), R_CW_bump={rcw_tach_bump:.2e}, R_CW_CMB={rcw_tach_cmb:.2e}, Hartree={hartree_tach_ratio:.2e}")
 
 print("=" * 92)
 print(f"SUMMARY: {checks_passed}/{checks_total} CHECKS PASSED in {time.time()-t_start:.2f}s (EXIT=0)")
