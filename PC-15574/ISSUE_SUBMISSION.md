@@ -8,38 +8,42 @@ PC-15574 Scalar-induced gravitational-wave spectrum of bumpy inflation from a si
 
 ### Which open part does this address?
 
-Whole problem (incorporating post-challenge specification #7700): self-consistent parameter tuple (g, lambda, phi_*, k_*), literal bare-model SIGW spectrum, connected 1-loop box trispectra for bilinear rescattering, and exact nonlinear compaction PBH bounds.
+Partial result (Revision 2 addressing `Schuture`'s 2 review points on `#11518`): Gaussian-template RD SIGW estimate for the bare burst (non-Gaussian/nonlinear bare evolution left open) plus a non-Gaussian 1-loop box trispectrum and realized PBH-safe LISA study of a different, localized tachyonic-window `O(N_chi)` model.
 
 ### Earlier submissions this builds on
 
-None (0 accepted or open competing solution issues on PC-15574 at preparation time; incorporates closed challenge #7700 and builds on companion submission PC-15575).
+None (0 accepted or open competing solution issues on PC-15574 at preparation time; incorporates closed challenge `#7700` and references unreviewed companion submission `PC-15575`, issue `#11510`).
 
 ### Result
 
-Complete resolution separating the literal bare arXiv:2608.26920v2 burst from a radiatively controlled tachyonic-window O(N_chi) completion, verified 12/12 by verify_pc15574.py (EXIT=0, 22.14 s):
+Revision 2 addressing both review points on `#11518`, verified 10/10 by `verify_pc15574.py` (`EXIT=0`, 52.37 s):
 
-1. **Literal bare-model SIGW spectrum (alpha = 1/6 self-consistent turnaround):** Using the exact bare Barnaby rescattering template F_IR(x) = (Si(x) - sin x)^2 / x^3 (F_IR_max = 0.112027 at x = 3.3431, RD SIGW peak 0.42871 at x_GW = 3.5321, IR slope f^{2.090}) and coupled-ODE turnaround couplings (no eq:Vintf bug):
-   - PTA (N_* = 36.58, phi_* = 3.191 M_Pl, lambda_turn = 14.823): P_R^resc = 9.7209e-5, Omega_{GW,0} h^2 = 1.022e-13 (Gaussian; causal linear ceiling <= 4.614e-20).
-   - LISA (N_* = 23.27, phi_* = 2.968 M_Pl, lambda_turn = 12.358): P_R^resc = 5.6505e-5, Omega_{GW,0} h^2 = 2.211e-14 (Gaussian; causal linear ceiling <= 4.912e-21).
-   Both bands are unobservable and non-perturbative (see PC-15575).
-2. **Radiatively controlled tachyonic-window O(N_chi) completion (LISA-band Delta_{R,SR} = 2.0e-5, lambda = 5e-7, M_tach = 5.60, half-width tau_w = 0.9952, full width 1.9904):** Exact de Sitter mode integration yields an exponential UV tail |beta_p|^2 ~ exp(-1.904 p) (R^2 = 0.99355 vs Gaussian R^2 = 0.95215). Exact 3D momentum convolution places the curvature peak at x_pk^R = 1.6242 (geom_ratio = 0.0974, IR slope k^{2.974}). The calibrated Kohri-Terada RD baseline (flat limit 0.81462 vs 0.8222) peaks at Omega_GW^(G)/P_R^2 = 0.45322 at x_GW = 1.7190 (IR slope f^{1.868}).
-3. **Exact 105-pairing Wick enumeration & resonance-split planar box:** Enumerating all 7!! = 105 pairings of 4 normal-ordered bilinear vertices yields 60 valid contractions = 4 k=0 + 8 N_chi^2 Gaussian + 32 N_chi planar (4/N_chi) + 16 N_chi non-planar (2/N_chi), ZERO connected tadpoles. Resonance-split elliptic (t, s) quadrature agrees with KT to <= 0.001% across all 12 points in [0.20, 9.00], showing a strong IR shoulder lift c_box^pl(0.20, 0.40, 0.70) = +0.6669, +0.7466, +0.7574 (/N_chi) vs peak +0.0653/N_chi (x = 1.75).
-4. **Exact non-planar vanishing theorem & clean paired-rotation MC:** Algebraically, sum_r |a_r - abar|^2 cancels q_1.q_3 identically and is invariant under phi_3 -> phi_3 + pi/2 while spin-2 flips sign, forcing the Minkowski Gaussian non-planar box to vanish identically. With exact 2/N_chi weight and normalized spin-2 factor, paired-rotation MC confirms Minkowski machine zero (+1.75e-17 +/- 1.08e-17 at x = 3.60) and de Sitter positive UV revivals: +8.561e-4 +/- 5.74e-5 (+14.91 sigma, +0.0525/N_chi) at x = 3.60 and +4.114e-5 +/- 3.61e-6 (+11.39 sigma, +0.1024/N_chi) at x = 4.80.
-5. **Exact 16/81 nonlinear compaction PBH bounds (alpha_C = 0.81849 at r_m k_* = 1.4834, C_c in [0.40, 0.59]):** PTA no-go: Omega_{GW,0} h^2 <= 1.096e-11 (N_chi = 1) to 1.714e-10 (N_chi = 8) at f_PBH = 1 (>= 58x below NANOGrav ~1e-8). LISA asteroid-mass window (f_* = 3.0 mHz, M_H = 1.167e-12 M_sun): Omega_{GW,0} h^2 = 7.316e-13 (N_chi = 1, 4-yr SNR 21.8), 2.246e-12 (N_chi = 2, SNR 61.9), 6.434e-12 (N_chi = 4, SNR 170.3), 1.661e-11 (N_chi = 8, SNR 430.6) incl. Galactic WD confusion noise (Robson et al. 2019; Type-II fraction <= 8.30e-14; remains SNR 6.4-125.7 even at C_c = 0.40).
+1. **Bare `arXiv:2608.26920v2` burst — Gaussian-template estimate (Point 1):** Using the bare Barnaby rescattering template `F_IR(x) = (Si(x) - sin x)^2 / x^3` (`F_IR_max = 0.112027` at `x = 3.3431`, RD SIGW peak `0.42871` at `x_GW = 3.5321`, IR slope `f^2.090`) at self-consistent `alpha = 1/6` turnaround couplings:
+   - PTA (`N_* = 36.58`, `phi_* = 3.191`, `lambda_turn = 14.823`, `kappa_H = 140.0`): `P_R^resc = 9.7209e-5`, Gaussian-template `Omega_{GW,0} h^2 = 1.022e-13`.
+   - LISA (`N_* = 23.27`, `phi_* = 2.968`, `lambda_turn = 12.358`, `kappa_H = 167.4`): `P_R^resc = 5.6505e-5`, Gaussian-template `Omega_{GW,0} h^2 = 2.211e-14`.
+   The previously asserted "at most ~2x" bare box multiplier is **dropped** (uncomputed); full non-Gaussian/nonlinear bare evolution remains open. The low bare linear ceiling (`<= 4.614e-20` PTA, `<= 4.912e-21` LISA) is explicitly **conditional on unreviewed companion `#11510`**.
+2. **Non-Gaussian 1-loop box trispectrum of the tachyonic-window `O(N_chi)` model (PBH-safe `M_tach = 5.491`):** At `lambda = 5e-7`, `Delta_{R,SR} = 2.0e-5`, `M_tach = 5.491` (`tau_w = 0.9758`, full `1.9517`), exact de Sitter mode evolution gives an exponential UV tail `|beta_p|^2 ~ exp(-1.879 p)` (`R^2 = 0.99297` vs Gaussian `0.95057`), 3D scalar peak `x_pk^R = 1.6242` (`geom = 0.1005`, IR `k^2.975`), and KT baseline `0.45429` at `x_GW = 1.8765` (flat limit `0.81462` vs `0.8222`). Exact 105-pairing Wick enumeration confirms `60` valid contractions = `4 k=0 + 8 N_chi^2 Gauss + 32 N_chi planar (4/N_chi) + 16 N_chi non-planar (2/N_chi)` with zero connected tadpoles. Resonance-split `(t, s)` quadrature agrees with KT to `<= 0.001%` across all 12 points in `[0.20, 9.00]`, giving `c_box^pl(0.20, 0.40, 0.70, 1.75, 3.60) = +0.6577, +0.7358, +0.7516, +0.0653, +0.1209 (/N_chi)`. Algebraically, the Minkowski Gaussian non-planar box vanishes identically; clean paired-rotation MC (`2/N_chi` weight, normalized spin-2 factor) confirms Minkowski machine zero (`+1.64e-17 +/- 1.02e-17`) and dS UV revivals `+9.215e-4 +/- 6.22e-5` (`+14.81 sigma`, `+0.0511/N_chi`) at `x = 3.60` and `+4.599e-5 +/- 3.95e-6` (`+11.65 sigma`, `+0.1008/N_chi`) at `x = 4.80`.
+3. **Explicitly realized PBH-safe LISA benchmarks vs. upper limits (Point 2):** Each realized benchmark below (`lambda = 5e-7`, `f_* = 3.0 mHz`, `C_c = 0.50`) computes `Omega_{GW,0} h^2` and 4-yr LISA SNR (Robson et al. 2019, `T_eff = 3 yr`) directly from its **own model-computed 3D curvature amplitude** (NOT from the `f_PBH = 1` bound):
+   - `N_chi = 1, M_tach = 5.491`: `PR_model = 3.0386e-4`, `f_PBH = 0.901`, `Omega_pk = 7.234e-13`, `SNR = 21.3` (`22.9` no WD), `T2 = 6.74e-14`.
+   - `N_chi = 2, M_tach = 5.481`: `PR_model = 5.4288e-4`, `f_PBH = 0.958`, `Omega_pk = 2.240e-12`, `SNR = 60.9` (`64.7` no WD), `T2 = 1.77e-14`.
+   - `N_chi = 4, M_tach = 5.466`: `PR_model = 9.1743e-4`, `f_PBH = 0.820`, `Omega_pk = 6.303e-12`, `SNR = 164.1` (`172.9` no WD), `T2 = 1.81e-15`.
+   - `N_chi = 8, M_tach = 5.447`: `PR_model = 1.4816e-3`, `f_PBH = 0.830`, `Omega_pk = 1.632e-11`, `SNR = 415.1` (`435.5` no WD), `T2 = 1.32e-16`.
+   - Conservative `C_c = 0.40` realized check (`N_chi = 4, M_tach = 5.410`): `PR_model = 4.847e-4`, `f_PBH = 0.566`, `Omega_pk = 1.758e-12`, `SNR = 45.9`.
+   The old withdrawn `N_chi = 1, M_tach = 5.600` point yields `PR_3D = 1.106e-3` and `f_PBH = 1.83e6` (severely overproduces PBHs; withdrawn). General `f_PBH = 1` curves (`alpha_C = 0.81866` at `r_m k_* = 1.4381`; PTA no-go `<= 1.098e-11` to `1.718e-10` for `N_chi <= 8`; Gaussian LISA `9.1694e-3`) are separated and labeled as **upper limits not realized by a single fixed benchmark**.
 
 ### Claim
 
-literal bare-model RD SIGW spectrum (PTA & LISA), exact Wick combinatorics, resonance-split planar box trispectrum, exact Minkowski Gaussian non-planar vanishing theorem with de Sitter UV revival, and 16/81 nonlinear compaction PBH/SNR bounds (no 3+1D nonlinear lattice simulation of bare strongly coupled burst)
+partial result
 
 ### Checker verdict
 
 ```json
-no checking program for this problem (Expert review). Local clean-room replay of verify_pc15574.py passed 12/12 checks with EXIT=0 in 22.14s (verbatim log in check_output.txt).
+no checking program for this problem (Expert review). Local clean-room replay of verify_pc15574.py (Revision 2) passed 10/10 checks with EXIT=0 in 52.37s (verbatim log in check_output.txt).
 ```
 
 ### Materials
 
-https://github.com/jingbenllq/physics-commons-submissions/tree/273d107c415241735af671b3e03382cfaa93439c/PC-15574 (pinned commit `273d107c415241735af671b3e03382cfaa93439c`)
+`<PINNED_COMMIT_SHA_REV2>` (repository: https://github.com/jingbenllq/physics-commons-submissions/tree/main/PC-15574)
 
 ### AI trajectory
 
@@ -87,7 +91,7 @@ Jingben Liao | Huazhong University of Science and Technology | https://orcid.org
 
 ### Notes
 
-- Defensive scope & non-claims: Literal bare-model RD SIGW spectrum is evaluated analytically/numerically without a 3+1D nonlinear lattice simulation of the strongly coupled burst. Non-Gaussian box trispectrum and PBH/SNR analyses apply to the radiatively controlled tachyonic-window O(N_chi) completion. PBH bounds use spherical threshold compaction + chi^2_{N_chi} Gamma survival tail rather than full 3D numerical-relativity peak theory.
+- Exact claim scope: partial result — Gaussian-template RD SIGW estimate for the bare burst (no uncomputed box multiplier; linear ceiling conditional on unreviewed companion `#11510`), plus a non-Gaussian 1-loop box & realized PBH-safe LISA study of a different, localized tachyonic-window `O(N_chi)` model. General `f_PBH = 1` curves are explicitly separated as upper limits.
 - Verification tier: Local numerical checks and Physics Commons Expert review are not formal peer-reviewed journal publication. No email addresses or local paths are included.
 
 ### Confirmation

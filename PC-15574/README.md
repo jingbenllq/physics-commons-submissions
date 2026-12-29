@@ -1,33 +1,31 @@
-# OpenRSI Physics Commons Submission — `PC-15574`
+# OpenRSI Physics Commons Submission — `PC-15574` (Revision 2)
 
 **Problem Title:** Scalar-induced gravitational-wave spectrum of bumpy inflation from a single particle-production burst  
 **Problem Page:** https://openrsi.foundation/openrsi-physics/commons/p/PC-015574/  
-**Evaluation Mode:** `Expert review` (incorporating closed challenge `#7700`; no automated checker program)  
-**Companion Problem:** [`PC-15575`](../PC-15575/)  
-**Local Replay:** Passed (`12/12 PASS`, `EXIT=0` in `22.14 s`, verbatim log in `check_output.txt`)
+**Live Issue:** `#11518` (`partial result`, `Expert review`, addressing `Schuture`'s 2-point review)  
+**Companion Problem:** [`PC-15575`](../PC-15575/) (`#11510`)  
+**Local Replay:** Passed (`10/10 PASS`, `EXIT=0` in `52.37 s`, verbatim log in `check_output.txt`)
 
 ## Academic Status & Defensive Scope Notice
 
-- **Not a Peer-Reviewed Journal Paper**: This directory archives an independent research note prepared for OpenRSI Physics Commons. Local verification and platform `Expert review` / `AI-checked` statuses are **not** equivalent to formal peer review or journal publication.
-- **Rigor Tiers**: Exact combinatorial/analytic results include the 105-pairing Wick enumeration (`8 N_chi^2` Gaussian, `32 N_chi` planar `4/N_chi`, `16 N_chi` non-planar `2/N_chi`, zero connected tadpoles), the algebraic Minkowski Gaussian non-planar box spin-2 vanishing theorem, and the `16/81` radiation-domination linear compaction factor. Numerical evaluations include the bare-model turnaround SIGW spectra, exact de Sitter mode integration, 3D momentum convolution, resonance-split $(t,s)$ planar box quadrature (`<= 0.001%` 3D-vs-KT mismatch), clean paired-rotation Monte Carlo non-planar check, and $\chi^2_{N_\chi}$ Gamma-tail PBH/SNR tables.
-- **Non-Claims & Uncovered Boundaries**:
-  1. Section 1 computes the SIGW spectrum of the **literal bare** `arXiv:2608.26920v2` burst at self-consistent PTA and LISA turnaround couplings, but does **not** include a 3+1D nonlinear lattice simulation of the bare strongly coupled burst.
-  2. Sections 2–3 analyze a **modified** localized tachyonic-window $O(N_\chi)$ completion (motivated by `PC-15575`) to obtain a radiatively controlled bilinear source with exact de Sitter UV tail.
-  3. PBH bounds use spherical threshold compaction + Press–Schechter / regularized $\chi^2_{N_\chi}$ Gamma survival statistics across $\mathcal{C}_c \in [0.40, 0.59]$, not full 3D numerical-relativity peak theory.
-- **AI-Assisted Workflow Disclosure**: Derivations, auditing scripts, figures, and prose were prepared with AI research/coding assistance; all equations and tables were audited and verified verbatim by `verify_pc15574.py`.
+- **Not a Peer-Reviewed Journal Paper**: Research note prepared for OpenRSI Physics Commons (`Expert review` / `AI-checked` != formal peer review or journal publication).
+- **Revision 2 Scope (`partial result`)**:
+  1. Bare `arXiv:2608.26920v2` burst: Gaussian-template RD SIGW estimate (PTA $1.022\times 10^{-13}$, LISA $2.211\times 10^{-14}$); uncomputed "`~2x` box" claim **dropped**; bare linear ceiling marked **conditional on unreviewed companion `#11510`**; nonlinear/non-Gaussian bare-burst evolution left open.
+  2. Modified tachyonic-window $O(N_\chi)$ model: primary analysis re-run at PBH-safe realized benchmark $M_{\mathrm{tach}} = 5.491$ (`<= 0.001%` 3D-vs-KT planar box mismatch, $+14.81\sigma$ dS non-planar revival vs Minkowski zero). **Four explicitly realized PBH-safe LISA benchmarks** ($N_\chi = 1, 2, 4, 8$ at $M_{\mathrm{tach}} = 5.491, 5.481, 5.466, 5.447$) compute $\Omega_{\mathrm{GW},0} h^2$ and SNR directly from their own model-computed amplitudes ($f_{\mathrm{PBH}} = 0.820\text{--}0.958 < 1$, SNR $= 21.3\text{--}415.1$), plus a conservative $\mathcal{C}_c = 0.40$ realized benchmark ($N_\chi=4, M_{\mathrm{tach}}=5.410$: $f_{\mathrm{PBH}}=0.566$, SNR $=45.9$). The withdrawn old $M_{\mathrm{tach}}=5.600$ ($N_\chi=1$) point ($f_{\mathrm{PBH}}=1.83\times 10^6$) is diagnosed explicitly. General $f_{\mathrm{PBH}}=1$ bounds are cleanly separated as **upper limits**.
+- **Non-Claims**: No 3+1D nonlinear lattice simulation of the bare burst; PBH bounds use spherical threshold compaction + $\chi^2_{N_\chi}$ Gamma survival tail rather than full 3D NR peak theory.
+- **AI-Assisted Workflow Disclosure**: Derivations, scripts, figures, and prose were prepared with AI research/coding assistance and verified verbatim by `verify_pc15574.py`.
 
 ## Files Included
 
-- `report.md` — Complete technical report, derivations, verified tables, and references.
-- `verify_pc15574.py` — Standalone verification suite (`12/12 PASS`, `EXIT=0`, `22.14 s`).
+- `report.md` — Revision 2 technical report, derivations, verified tables, and references.
+- `verify_pc15574.py` — Standalone verification suite (`10/10 PASS`, `EXIT=0`, `52.37 s`).
 - `check_output.txt` — Verbatim stdout log from `verify_pc15574.py`.
-- `generate_figures_pc15574.py` — Reproducible matplotlib script generating `assets/fig1_*.{png,svg}` and `assets/fig2_*.{png,svg}`.
+- `generate_figures_pc15574.py` — Reproducible matplotlib script for `assets/fig1_*.{png,svg}` and `assets/fig2_*.{png,svg}`.
 - `assets/` — Publication figures (300 DPI PNG + vector SVG).
-- `ISSUE_SUBMISSION.md` — Ready-to-post OpenRSI Physics Commons submission record.
+- `ISSUE_SUBMISSION.md` — Revision 2 submission record for `#11518`.
 
 ## Reproducible Verification Command
 
-Requires Python 3 with `numpy`, `scipy`, and `matplotlib`:
 ```bash
 py -u verify_pc15574.py
 py -u generate_figures_pc15574.py

@@ -1,5 +1,5 @@
 # Title
-[PC-15575] Solution: Continuous backreaction, causal drag saturation, 4!-norm quantum breakdown, and perturbative tachyonic escape in bumpy inflation
+[PC-15575] Solution: Quantum control of the large-coupling curvature enhancement in bumpy inflation
 
 # Body
 ### Problem
@@ -8,34 +8,35 @@ PC-15575 Quantum control of the large-coupling curvature enhancement in bumpy in
 
 ### Which open part does this address?
 
-Both parts (a) and (b) of PC-15575 (incorporating post-challenge specification #7701): model-independent inevitability of large coupling and quantum-control assessment of the large-lambda curvature enhancement.
+Partial result covering parts (a) and (b) in the controlled regime (`lambda <= 15.5`) and multi-spectator `N_chi` scaling (Revision 2 addressing `Schuture`'s 3 review points on `#11510`; strong-coupling `lambda >= 30` explicitly left open).
 
 ### Earlier submissions this builds on
 
-None (0 accepted or open competing solution issues on PC-15575 at preparation time; incorporates closed challenge #7701 clarifying the target specification).
+None (0 accepted or open competing solution issues on PC-15575 at preparation time; incorporates closed challenge `#7701`).
 
 ### Result
 
-Self-consistent resolution of both parts of PC-15575 on the canonical alpha-attractor T-model (M_Pl = 1, A_s = 2.2e-9 at N_CMB = 55), verified 15/15 by verify_pc15575.py (EXIT=0, 34.34 s):
+Revision 2 addressing all 3 review points on `#11510`, verified 11/11 by `verify_pc15575.py` (`EXIT=0`, 42.53 s):
 
-1. **Exact continuous backreaction & arXiv:2608.26920v2 Eqs. (27)-(29) diagnosis:** Without step-function or singular 1/|phi - phi_*| variance approximations, the post-burst velocity ratio obeys g(tau) = 1 - 3 B tau e^{-3 tau} with B = lambda^{5/4}/[3 (2 pi)^{7/2} Delta_{R,SR}^{1/2}] and g_min = 1 - B/e at dN_min = 1/3. Coupled 70-mode ODE integration yields turnaround (g_min = 0) at lambda_turn = 14.565 (ref Delta_{R,SR} = 3.0e-5, dN_min = 0.3342, I_eff/LZ = 0.9801), 14.825 (PTA, N_* = 36.58), and 12.359 (LISA, N_* = 23.27). In arXiv:2608.26920v2 Eqs. (28)-(29), rewriting a(t)^{-3} via the slowed clock t - t_* ~ (phi_* - phi)/(g |phidot_{*,-}|) compresses the field-space support by g^1, giving B_comp = g B_true and inflating the required coupling by g^{-4/5} = 69.3145x at g = 5e-3 (lambda_crit = 14.285 -> 990.2).
-2. **Part (a) - Large-lambda inevitability, CMB loop obstruction, and causal saturation:** Across five decades in alpha in [1e-3, 100], lambda_crit is invariant: [14.512, 14.536] (PTA) and [12.112, 12.168] (LISA). Every point violates CMB slow-roll flatness by V_CW'(phi_CMB)/|V'(phi_CMB)| in [4.597e10, 5.774e10] (PTA) and [2.317e11, 3.772e11] (LISA) at [ln(m_chi^2/mu^2) - 1] = 1. In spatially flat gauge, the spectator fluid keeps eps_chi(tau=1/3)/eps_SR = 3 - e = 0.28172 (exact) and min(eps_H/eps_SR) = 0.18373; linear causal drag perturbations saturate at 7.0191 P_{R,SR} (fixed n_{chi,*}) and 65.1814 P_{R,SR} (including delta n_{chi,*} = (3/2)(delta phidot(0^-)/phidot_0) n_{chi,*}), vs the static-V_eff artifact 3.080 g_min^{-3.102} (4.121e7 at g = 0.005). Bare 1-loop rescattering at exact turnaround caps at P_R^resc = 9.234e-5 (ref), 9.723e-5 (PTA), and 5.652e-5 (LISA), two orders of magnitude below 1e-2.
-3. **Part (b) - Beyond-mean-field breakdown in consistent 1/4! normalization:** (i) Exact 1-loop RG beta functions (passing O(N_chi+1) symmetry check to 5.55e-17) give Landau pole Lambda_LP/mu_0 = 3.0742 (lambda = 14.94), 1.1827 (100), 1.0278 (612), and 1.0067 (2500); (ii) consistent 4!-norm algebraic Hartree gap (no ad hoc +1.0 regulator) suppresses particle production to e^{-pi y} = 0.8560 (14.94), 0.2558 (100), 0.02562 (612), and 0.00294 (2500), corroborated by unitary SU(1,1) real-time Hartree (n_H/n_0 = 0.9545 at 14.94, 0.8702 at 30, Wronskian error <= 6.1e-15, breaking into Sigma_max = 1.026 at 100); (iii) 4!-norm 2PI sunset rate gives Gamma_2PI/H_* = 0.207 (14.94), 3.997 (30), 666.7 (100), and 1.471e6 (612).
-4. **Constructive perturbative escape (bridge to PC-15574):** A localized tachyonic window m_chi^2 = lambda(phi-phi_*)^2 - mu_chi^2 at LISA-band Delta_{R,SR} = 2.0e-5 (lambda = 5e-7, M_tach = 5.60, xi = 2.613, half-width tau_w = 0.9952, full duration 1.9904) achieves max|beta_p|^2 = 1.412e8, B = 0.0928 << e, CMB CW ratio 6.358e-4, global stability at phi_CMB (1.286e4 >> 31.36) and phi_end (3.093e5 >> 31.36), and P_R^env = 1.148e-2.
+1. **Exact printed `arXiv:2608.26920v2` potential & Eq. (S9) (Point 1):** Overflow-free `loggamma` evaluation of Eq. (S9) yields `I_rad(0.005) = 83.638` (`g^(3/2) * 4 pi I_rad = 0.3716`). Integrating the printed `V_int(phi)` ODE while differentiating through `<chi^2>(phi)` gives `g_min(612) = 0.9479`, `g_min(990.2) = 0.9030`, and `lambda_printed(g = 0.005) = 3822.8` (matching the closed-form energy-barrier formula `3806.1` to `0.4%`, i.e., `3.861x` above `g^(-4/5) * lambda_crit = 990.2`). This accounts quantitatively for `#7701`'s `lambda ~ 2508-4366` and does **not** explain the paper's printed `lambda = 612`.
+2. **Continuous backreaction, `N_chi` scaling & CW crossover (Point 2):** Without step-function or singular `1/|phi - phi_*|` approximations, the continuous 70-mode ODE gives exact `N_chi = 1` turnaround at `lambda_turn = 14.565` (ref `Delta_{R,SR} = 3.0e-5`, `dN_min = 0.3342`, `I_eff/LZ = 0.9801`), `14.825` (PTA, `N_* = 36.58`), and `12.359` (LISA, `N_* = 23.27`), invariant across `alpha in [1e-3, 100]`. For general `N_chi`, `lambda_crit(N_chi) ~ N_chi^(-4/5)`, falling from `14.5234` (`lambda/(16 pi^2) = 0.0920`) at `N_chi = 1` to `0.3648` (`0.0023`, `Lambda_LP/mu_0 = 1.62e4`) at `N_chi = 100`. The CMB Coleman-Weinberg slope scales as `lambda^2` and depends on renormalization scale `mu` (`lambda_CW=1 = 6.05e-5` at `[ln - 1] = 1`), so it does **not** separate large from small `lambda`.
+3. **Causal drag saturation (flat gauge):** At `B = e`, `eps_chi(tau = 1/3)/eps_SR = 3 - e = 0.28172` and `min(eps_H/eps_SR) = 0.18373`. Linear causal drag peaks saturate at `7.0191 P_{R,SR}` (fixed `n_{chi,*}`) and `65.1814 P_{R,SR}` (including `delta n_{chi,*} = (3/2)(delta phidot(0^-)/phidot_0) n_{chi,*}`), vs the static-`V_eff` artifact `3.080 g_min^(-3.102)` (`4.121e7` at `g = 0.005`). Bare 1-loop rescattering caps at `P_R^resc = 9.234e-5` (ref), `9.723e-5` (PTA), `5.652e-5` (LISA).
+4. **Part (b) controlled coupled real-time Hartree + inflaton ODE (Point 3):** Using exact `1/4!`-norm 1-loop RG beta functions (`O(N_chi+1)` symmetry error `5.55e-17`), the cutoff/scattering diagnostics separate controlled `lambda <= 15.5` (`Lambda_LP/mu_0 >= 2.95`, `Gamma_2PI/H_* <= 0.24`) from open non-perturbative `lambda >= 30` (`Lambda_LP/mu_0 <= 1.75`, `Gamma_2PI/H_* >= 4.00`). Inside `lambda <= 15.5`, coupling `Sigma = 0.5 lambda_chi I_part` directly into the 60-mode inflaton ODE shifts turnaround from `14.565` to **`15.268`** (`+0.703`); at `lambda = 14.565`, `g_min` shifts from `-0.0001` to **`+0.0524`**, causal real-time particle ratio is `n_H/n_0 = 0.9481` (milder than the static `q = 0` equilibrium bound `0.8613` because `Sigma` builds causally from 0), causal linear peaks shift to `6.3086` (fixed-`n`) and `57.9200` (`+delta n`), and `P_R^resc` shifts from `9.234e-5` to **`8.300e-5`** (`-10.1%`). Strong-coupling `lambda >= 30` is explicitly left **open**.
+5. **PBH-safe tachyonic-window escape (aligned with `PC-15574`):** At `Delta_{R,SR} = 2.0e-5`, `lambda = 5e-7`, `M_tach = 5.491` (`N_chi = 1`, `xi = 2.513`, half-width `tau_w = 0.9758`, full `1.9517`), `max|beta_p|^2 = 7.142e7`, `B = 0.0489 << e`, `P_R^env = 3.053e-3` (3D PBH-safe in `PC-15574`), globally positive at `phi_CMB` (`1.286e4 >> 30.15`) and `phi_end` (`3.093e5 >> 30.15`).
 
 ### Claim
 
-full quantitative resolution of parts (a) and (b) via continuous mode ODEs, causal saturation diagnostics, exact 4!-norm RG/Hartree/2PI breakdown, and a perturbative tachyonic-window completion (no 3+1D nonlinear lattice simulation of the bare strongly coupled regime)
+partial result
 
 ### Checker verdict
 
 ```json
-no checking program for this problem (Expert review). Local clean-room replay of verify_pc15575.py passed 15/15 checks with EXIT=0 in 34.34s (verbatim log in check_output.txt).
+no checking program for this problem (Expert review). Local clean-room replay of verify_pc15575.py (Revision 2) passed 11/11 checks with EXIT=0 in 42.53s (verbatim log in check_output.txt).
 ```
 
 ### Materials
 
-https://github.com/jingbenllq/physics-commons-submissions/tree/273d107c415241735af671b3e03382cfaa93439c/PC-15575 (pinned commit `273d107c415241735af671b3e03382cfaa93439c`)
+`<PINNED_COMMIT_SHA_REV2>` (repository: https://github.com/jingbenllq/physics-commons-submissions/tree/main/PC-15575)
 
 ### AI trajectory
 
@@ -78,7 +79,8 @@ Jingben Liao | Huazhong University of Science and Technology | https://orcid.org
 
 ### Notes
 
-- Defensive scope & non-claims: Does not include a 3+1D nonlinear lattice simulation of the bare strongly coupled burst. The spatially flat gauge causal perturbation analysis omits spectator peculiar velocity delta v_chi, metric lapse/shift (delta N, d_i B), and finite-duration relativistic burst corrections. The tachyonic window is a modified UV-controlled completion at LISA-band Delta_{R,SR} = 2.0e-5.
+- Exact claim scope: partial result (continuous bare/Hartree coupled mode ODEs in the controlled `lambda <= 15.5` regime, `N_chi` scaling, printed `V_int` barrier derivation matching `3823`, causal flat-gauge saturation diagnostics, and PBH-safe tachyonic-window escape; strong-coupling `lambda >= 30` and 3+1D nonlinear lattice evolution remain explicitly open).
+- Defensive scope & non-claims: Flat-gauge linear ODE omits `delta v_chi`, `delta N`, `d_i B`, and finite-duration burst terms. CMB CW ratio depends on renormalization scale `mu` and exceeds unity below `lambda = 1`.
 - Verification tier: Local numerical checks and Physics Commons Expert review are not formal peer-reviewed journal publication. No email addresses or local paths are included.
 
 ### Confirmation
