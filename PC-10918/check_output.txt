@@ -1,0 +1,82 @@
+========================================================================================
+PC-10918 Independent Verification Suite: Cosmological EFT Dispersion Relations in dS_4
+========================================================================================
+[CHECK 01] PASS | Exact dS_4 Covariant Commutators, Operator Ordering & TT Spin-J Shifts
+    Poincare dS_4 mode identity residual (massless +6 H^2): 0
+    Poincare dS_4 mode identity residual (conformal +10 H^2): 0
+    Direct Poincare in-in IBP check: varphi^2(nabla varphi)^2 / varphi^4 = -2/3 (eta=0 flux vanishes: True)
+    Arbitrary-spin TT shift M^2_TT - M^2_J = (-J**2 + 2*J + 2) H^2; Higuchi M^2(Delta=2) = J(J-1) H^2; massless M^2(Delta=J+1) = 0
+[CHECK 02] PASS | Exact Bulk dS_4 Fierz-Pauli Massive Spin-2 Propagator on Conserved Sources
+    Direct 4D Poincare dS_4 tensor checks: intertwiner residual=0 (True), 2 E_{ab}[2 nabla_a nabla_b f]=0 (True); exact trace=1
+    Exact trace kernel: -1/(4(M^2+2H^2-Box)) - (M^2-6H^2)/(12(M^2-2H^2)(M^2-6H^2-Box))
+    Spurious pole b = M^2 - 6H^2 cancels identically -> scalar channel = H2/(3*(2*H2 - M2)*(4*H2 + b))
+    Limits: flat (H->0) = -1/3/(M^2-Box); Porrati massless graviton (M->0, |Box|>>H^2) = -1/2/(-Box)
+    Massless phi c_{2,0}^{(J=2)} = (g_2^2/2) * (5*H2 - 2*M2)/(3*(2*H2 - M2)*(2*H2 + M2)) -> (g_2^2/(6 M^2))*(-20*x**3 + 8*x**2 - 5*x + 2)
+    Local Box=0 expansion converges iff M_2^2 > 6 H^2 (strictly above Higuchi 2 H^2); principal-series zero at mu=1/2 (8*(2*mu - 1)*(2*mu + 1)/(3*H2*(4*mu**2 + 1)*(4*mu**2 + 17)))
+[CHECK 03] PASS | Exact dS_4 Mellin Casimir, 3F2 J=0, J=0,2 Shifts & Exact 4x4 Bulk-to-Mellin Map
+    Dolan-Osborn -> Mellin Casimir operator verified exactly (5 shift terms, residual 0)
+    Exact 3F2 dS_4 J=0 exchange Casimir residual at mu=8: 2.257e-36 (< 1e-28)
+    Exact J=0 Mellin shifts (Delta_21, Delta_40): Dphi=1->(-34, 60), Dphi=2->(-46, 236/3), Dphi=3->(-54, 92)
+    Exact J=2 (Dphi=2) Mellin series in eps=H^2/M^2:
+      M^2 g21/g20 = 42506*eps**2/3 + 229*eps + 9/2; M^4 g40/g20 = -18004*eps**2/3 - 100*eps/3 + 1; M^4 n4/g20 = -8580*eps**2 - 126*eps - 3
+    Exact 4x4 bulk-to-Mellin matrix M4 verified for Dphi=2 & Dphi=3:
+      J=0 (Dphi=2 & 3): 100% of Mellin shifts cancel -> bulk M^2 c3/c2 = 1, M^4 c4/c2 = 1
+      J=2 (Dphi=2): intrinsic bulk M^2 c3/c2 = -70*eps/3 - 3, M^4 c4/c2 = 224*eps/5 + 1 (sign reversal vs Mellin -100/3*eps!)
+--- Built exact 24-digit mpmath dS_4 Mack tables (70 Dphi=2 + 26 Dphi=3 states) in 109.94s ---
+[CHECK 04] PASS | Exact Non-Perturbative dS_4 Mack Pole Sums (J=0..14), Precision & Bulk Shifts
+    Audited 71 exact mpmath dS_4 states (mu in [15,62], J=0..14): all_g2_pos=True, all_c2_pos=True, n4_sign_ok=True
+    Precision stability (mu=15, J=6, dps=24 vs 45): rel_diff=3.75e-13; max s<->u err=0.00e+00; max |N_4(J=0)|=6.09e-16
+    mu=30, J=2 Mellin vs symbolic O(H^4/M^4): r21=4.77298 (sym 4.77121), r40=0.95405 (sym 0.95568), n4=-3.15122 (sym -3.15019)
+    mu=30 4x4 bulk-inverted check: J=0 M^2 c3/c2=0.999996 (exact 1.0); J=2 M^2 c3/c2=-3.02469 (sym -3.02586), M^4 c4/c2=1.06001 (sym 1.04965)
+    mu=50, J=4 shift40 = -305.08 vs exact linear formula (236 - 56 J(J+1))/3 = -294.67
+[CHECK 05] PASS | Twice-Subtracted Crossing Sum Rules (Orders 2..5) & lambda_0 phi^4 Invariance
+    Twice-subtracted fixed-t_hat Taylor projectors (k >= 2, orders 2..5) eliminate lam0*phi^4 + c0(t_hat) + c1(t_hat)*s_hat:
+      a_{2,0}=g2, a_{2,1}=-g3, a_{4,0}=g4, a_{4,1}=-g5, N_4=a_{2,2}-3a_{4,0}=0, N_5=a_{2,3}-2a_{4,1}=0
+      All derivatives wrt (lam0, c0, c1, c2, c3) vanish identically: True
+[CHECK 06] PASS | Curved-Space dS_4 EFThedron LP: Mellin vs True Bulk Box-Ordered & Fronsdal Gap
+    Lambda/H | Mellin g3 (N4)          | g4_max | BULK c3/c2 (N4)         | c4_max | Bulk c3_min(N4+N5) | Fronsdal c3_min
+       15.07 | [-6.92719, +1.82749] | 1.7376 | [-3.42078, +0.99862] | 1.5009 |           -3.40204 |        -3.42078
+       20.06 | [-6.06032, +1.64204] | 1.2827 | [-3.45834, +1.00008] | 1.1841 |           -3.44182 |        -3.45834
+       30.04 | [-5.59813, +1.55546] | 1.0997 | [-3.49265, +1.00000] | 1.0620 |           -3.47563 |        -3.49265
+       50.02 | [-5.39983, +1.51892] | 1.0329 | [-3.51768, +1.00000] | 1.0207 |           -3.49895 |        -3.51768
+        Flat | [-5.30572, +1.50000] | 1.0000 | [-3.53714, +1.00000] | 1.0000 |           -3.53411 |        -3.53714
+[CHECK 07] PASS | Unitary dS_4 UV Models (incl. Full-Spectrum 1-Loop Bubble) vs Ghost Counterexamples
+    Exact S^4 1-loop bubble KL check (mu_chi=3.0): I_bub/I_spec = 0.999999991 (exact 1.0)
+    Full-spectrum dS_4 1-loop bubble (mu_chi=15, [26,600] incl. 1.16% sub-threshold tail): bulk (+0.57441, 0.38367) vs direct moment (+0.57383, 0.38488), max rel err=3.17e-03
+    At Lambda/H=30.04, ALL 4 unitary UV models lie INSIDE BOTH Mellin & Bulk 2D EFThedrons:
+      UV1 (J=0, mu=30):     Mellin=(+1.5555,1.0997) | Bulk=(+1.0000,0.9910) -> IN=(True,True)
+      UV2 (1-loop bubble):  Mellin=(+0.8845,0.4144) | Bulk=(+0.5744,0.3837) -> IN=(True,True)
+      UV3 (J=0+2+4 tower):  Mellin=(-3.7007,0.9807) | Bulk=(-2.3930,1.0456) -> IN=(True,True)
+      UV4 (Regge 0,2,4,6):  Mellin=(-1.5560,0.7624) | Bulk=(-1.0556,0.7282) -> IN=(True,True)
+    Counterexamples EXCLUDED in BOTH bases: wrong-sign g2<0=True, ghost J=2 IN=(False,False), N4-violating J=4 IN=(False,False), Higuchi ghost=True
+[CHECK 08] PASS | 4-Point Locality Ceiling N_* (arXiv:2612.35392), Stokes & Physical BD Collider Floor
+    Homogeneous collider mode ODE residual: 2.35e-38
+      mu= 5 | N_*[2612]= 6.52 | N_opt(part)= 5, N_opt(BD)=13 | Stokes=  1.38e-6 vs pi/cosh=  9.47e-7 | Phys BD collider floor=2.99e-05
+      mu= 8 | N_*[2612]= 7.51 | N_opt(part)=13, N_opt(BD)=19 | Stokes= 7.19e-11 vs pi/cosh= 7.64e-11 | Phys BD collider floor=4.94e-09
+      mu=12 | N_*[2612]= 9.06 | N_opt(part)=18, N_opt(BD)=12 | Stokes= 2.76e-17 vs pi/cosh= 2.66e-16 | Phys BD collider floor=3.18e-14
+      mu=16 | N_*[2612]=10.62 | N_opt(part)=27, N_opt(BD)=16 | Stokes=  4.1e-22 vs pi/cosh= 9.29e-22 | Phys BD collider floor=1.71e-19
+[CHECK 09] PASS | Exact Horizon-Scale (k_T=4) Contact Trispectra (Conformal & Massless) & Bulk Island
+    Wick-rotated quadrature vs exact SymPy rational templates (conformal & massless) max rel err: 0.0
+    Conformal Delta S(Fold-Eq): O_2=1/4, O_3^Box=9/8, O_4^Box=119/12
+    Massless  Delta S(Fold-Eq): O_2=103/12, O_3^Box=1673/72, O_4^Box=2731/36
+    At LH=20.06 (TRUE 4x4 bulk-mapped island): Conformal Delta T(Fold-Eq) min=0.24039>0, R_Sq in [0.24762, 0.25829], R_Rh in [0.43570, 0.44370]
+      Massless (Delta_phi=3): Delta T(Fold-Eq) min=8.3825>0, R_Sq in [0.24934, 0.25234], R_Rh in [0.43700, 0.43925]
+      N4-violating J=4 bulk shape (c3/c2=-9.36) -> R_Sq=0.27427 -> EXCLUDED=True
+[CHECK 10] PASS | Weakly Boost-Broken EFTI Slow-Roll Mapping (Delta_phi=3 Bulk Bounds & c_s^2 Shift)
+    Consistent EFTI action L = X + (c2/L^4)X^2 + (c3/L^6)X Box X + (c4/L^8)X Box^2 X (X = -(1/2)(nabla phi)^2):
+      Exact FLRW commutator [Box, d_t] pi = +2 H a^(-2) nabla^2 pi (verified: -2*H_s*k_s**2*pi_f(t_s)*exp(-2*H_s*t_s))
+      Exact O(alpha) curved-space sound speed: c_s^(-2) - 1 = 4*alpha*(H2_L2*c3 + c2) (at alpha=0.02, c2=1, H=0: c_s^2=0.92857)
+      Goldstone couplings from X^2: dot_pi^3 -> sqrt(2)*alpha*c2/sqrt(Xbar), dot_pi*(grad pi)^2 -> -sqrt(2)*alpha*c2/sqrt(Xbar) (<0), dot_pi^4 -> alpha*c2/(4*Xbar) (>0)
+      Exact background cancellation on X Box X: Christoffel (-6 H^2 Xbar^2) + Commutator (+6 H^2 Xbar^2) = 0
+      Massless (Delta_phi=3) TRUE bulk bounds at LH=30.04: c3/c2 in [-3.51266, +0.99975] L^(-2) (symmetric basis [-3.59667, +0.99314]),
+        inducing sound-speed curvature shift (c3/c2)(H/L)^2 in [-0.00389, +0.00111]; strong BB (c_s<<1) & light loops OPEN.
+[CHECK 11] PASS | Massless Shift-Symmetric Scalar (Delta_phi=3) Multi-Gap Mellin & Bulk Cross-Check
+    Audited 26 exact mpmath states for massless Delta_phi=3 (mu in [20,65], J=0..8): all_pos=True, n4_ok=True
+    Richardson (mu=40,50) shift40 vs exact law (92 - 24 J(J+1)): J=0:+91.23(exact +92.0, rel=8.41e-03), J=2:-51.22(exact -52.0, rel=1.50e-02), J=4:-384.17(exact -388.0, rel=9.87e-03)
+    Lambda/H | Mellin g3 (N4)          | g4_max | BULK c3/c2 (N4)         | c4_max
+       20.06 | [-6.65426, +1.69090] | 1.4018 | [-3.48672, +0.99447] | 1.2055
+       30.04 | [-5.80776, +1.56792] | 1.1231 | [-3.51266, +0.99975] | 1.0507
+       50.02 | [-5.47289, +1.52252] | 1.0391 | [-3.52791, +0.99999] | 1.0154
+========================================================================================
+SUMMARY: 11/11 CHECKS PASSED | Elapsed: 143.41s | EXIT=0
+========================================================================================
