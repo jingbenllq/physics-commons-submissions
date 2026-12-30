@@ -53,13 +53,16 @@ SNAP_PATH = ROOT_DIR / "pc10918_results.json"
 def make_fig1(snap):
     fig, axes = plt.subplots(1, 3, figsize=(16.8, 5.3), constrained_layout=True)
 
-    # --- Panel (a): TRUE Bulk Box-Ordered dS_4 EFThedron Islands (4x4 Bulk-to-Mellin Inverted) ---
+    # --- Panel (a): TRUE Bulk Box-Ordered dS_4 EFThedron Islands (6x6 M6 Bulk-to-Mellin Inverted) ---
     ax = axes[0]
     ef = snap["efhedron_d2"]
     poly_flat = np.array(ef["poly_b_flat"])
     poly_30 = np.array(ef["poly_b_30"])
     poly_20 = np.array(ef["poly_b_20"])
+    poly_15 = np.array(ef["poly_b_15"])
 
+    ax.add_patch(Polygon(poly_15, closed=True, facecolor=COL_AMBER, alpha=0.10, edgecolor=COL_AMBER, lw=1.4, ls="-.",
+                         label=r"Bulk $\mathrm{dS}_4$: $\Lambda/H = 15.07$"))
     ax.add_patch(Polygon(poly_20, closed=True, facecolor=COL_RED, alpha=0.12, edgecolor=COL_RED, lw=1.7,
                          label=r"Bulk $\mathrm{dS}_4$: $\Lambda/H = 20.06$"))
     ax.add_patch(Polygon(poly_30, closed=True, facecolor=COL_BLUE, alpha=0.18, edgecolor=COL_BLUE, lw=2.0,
@@ -81,11 +84,12 @@ def make_fig1(snap):
 
     ax.set_xlabel(r"Bulk $\bar{c}_3^{\nabla^2} \equiv \Lambda^2 c_3^{\nabla^2} / c_2^{\nabla^2}$")
     ax.set_ylabel(r"Bulk $\bar{c}_4^{\nabla^2} \equiv \Lambda^4 c_4^{\nabla^2} / c_2^{\nabla^2}$")
-    ax.set_title(r"(a) True Bulk $\mathrm{dS}_4$ EFThedron ($\Delta_\varphi=2$, $M_4^{-1}$)")
-    ax.set_xlim(-3.78, 3.65)
-    ax.set_ylim(-0.08, 1.56)
+    ax.set_title(r"(a) Dual-Certified Bulk $\mathrm{dS}_4$ EFThedron ($\Delta_\varphi=2$, $M_6^{-1}$)")
+    ax.set_xlim(-3.78, 3.85)
+    ax.set_ylim(-0.08, 1.62)
     ax.grid(True)
-    ax.legend(loc="upper right", frameon=True, framealpha=0.94, ncol=1, fontsize=7.2)
+    ax.legend(loc="upper right", frameon=True, framealpha=0.95, ncol=1, fontsize=6.6,
+              borderpad=0.35, labelspacing=0.26, handlelength=1.8)
 
     # Non-overlapping inset in empty lower-right corner (x > 1.35, clear of UV2 at x=0.57):
     ax_in = ax.inset_axes([0.69, 0.08, 0.29, 0.34])
@@ -194,7 +198,7 @@ def make_fig2(snap):
     ax.grid(True, axis="y")
     ax.legend(loc="upper left", frameon=True, framealpha=0.92, fontsize=7.9)
 
-    # --- Panel (b): TRUE 4x4 Bulk-Mapped 2D Horizon-Scale Contact Trispectrum Island ---
+    # --- Panel (b): TRUE 6x6 (12-deriv) Bulk-Mapped 2D Horizon-Scale Contact Trispectrum Island ---
     ax = axes[1]
     sh20 = np.array(tr["ortho_b20"])
     sh30 = np.array(tr["ortho_b30"])
@@ -216,7 +220,7 @@ def make_fig2(snap):
     ax.axvline(0.0, color="black", ls=":", lw=0.8)
     ax.set_xlabel(r"$(R_{\mathrm{Sq}} - 0.25) \times 10^{3}$")
     ax.set_ylabel(r"$R_{\perp} \equiv [(R_{\mathrm{Rh}} - 0.4375) - \frac{3}{4}(R_{\mathrm{Sq}} - 0.25)] \times 10^{4}$")
-    ax.set_title(r"(b) Bulk-Mapped Horizon Trispectrum Island ($k_T=4$)")
+    ax.set_title(r"(b) Dual-Certified Horizon Trispectrum Island ($k_T=4$, $M_6^{-1}$)")
     ax.set_xlim(-3.0, 15.6)
     ax.set_ylim(-0.36, 0.028)
     ax.grid(True)
@@ -233,7 +237,7 @@ def make_fig2(snap):
     # Symmetric-contracted basis c3_sym = c3 / (1 + 6 * eps * c3) for massless phi (kappa = 6):
     c3_sym_lo = [v / (1.0 + 6.0 * e * v) for v, e in zip(c3_bulk_lo, eps_d3)]
     c3_sym_hi = [v / (1.0 + 6.0 * e * v) for v, e in zip(c3_bulk_hi, eps_d3)]
-    # Naive flat-dict Mellin (2/3 g3) for contrast (showing why M4^{-1} matters!):
+    # Naive flat-dict Mellin (2/3 g3) for contrast (showing why M6^{-1} matters!):
     c3_mel_lo = [flat_b["x3_min"]] + [(2.0 / 3.0) * d3["mellin_n4"][str(m)]["x3_min"] for m in mus_d3]
     c3_mel_hi = [flat_b["x3_max"]] + [(2.0 / 3.0) * d3["mellin_n4"][str(m)]["x3_max"] for m in mus_d3]
 
