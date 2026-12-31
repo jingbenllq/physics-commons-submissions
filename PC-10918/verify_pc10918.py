@@ -9,12 +9,12 @@ cosmological-correlator claims across exact dS_4:
   Check  3: Exact dS_4 Mellin Casimir, closed-form 3F2, J=0,2 shifts & exact 6x6 bulk-to-Mellin matrix (through 12-deriv)
   Check  4: Exact non-perturbative dS_4 Mack pole sums (O(K^2) tri, J<=96), precision & reviewer mixtures
   Check  5: Twice-subtracted crossing sum rules (orders 2..6), unitarity signs (mu=150) & 3F2 Regge decay
-  Check  6: Dual-certified dS_4 EFThedron (Mellin, bulk M6, N4..N6, Fronsdal, 36-angle islands & trunc budget)
-  Check  7: Unitary dS_4 UV completions (incl. full-spectrum 1-loop S^4 bubble) vs dual-excluded counterexamples
+  Check  6: Sampled-spectrum dS_4 EFThedron LP (Mellin, bulk M6, N4..N6, Fronsdal diag, 36-angle & trunc)
+  Check  7: Unitary dS_4 UV completions (incl. full-spectrum 1-loop S^4 bubble) vs LP-excluded counterexamples
   Check  8: 4-point locality ceiling N_* (arXiv:2612.35392), Stokes floor & physical Bunch-Davies collider
-  Check  9: Exact horizon-scale (k_T=4) trispectra (incl. O_5^Box), dual-certified & trunc-inflated islands
-  Check 10: Weakly boost-broken EFT of Inflation slow-roll mapping (dual-certified Delta_phi=3 + trunc error)
-  Check 11: Massless shift-symmetric scalar (Delta_phi=3) dual-certified multi-gap & high-J cross-check
+  Check  9: Exact horizon-scale (k_T=4) trispectra (incl. O_5^Box), sampled-spectrum LP & trunc-inflated islands
+  Check 10: Weakly boost-broken EFT of Inflation slow-roll mapping (sampled-spectrum Delta_phi=3 + trunc error)
+  Check 11: Massless shift-symmetric scalar (Delta_phi=3) sampled-spectrum LP multi-gap & high-J cross-check
 
 Exports deterministic snapshot `pc10918_results.json` consumed by `generate_figures_pc10918.py`.
 Deterministic, clean-room reproducible, exit code 0 iff 11/11 checks PASS.
@@ -966,12 +966,15 @@ def audit_flat_quadratic_positivity(basis, obj_weights, sense, B_val, lam4, LH=1
 def certify_linear_bound(table, Lambda_over_H, basis="bulk", obj_weights=(0.0, 1.0, 0.0), sense="min",
                          gap_mode="mu", use_n5=False, use_n6=False, run_cont_audit=True, max_cuts=1):
     """
-    Solve and dual-certify an extremal bound for F = (w2*x2 + w3*x3 + w4*x4) / x2
-    over unitary dS_4 principal-series towers (mu >= mu_gap or Fronsdal M_J >= Lambda).
-    Certifies Phi(mu, J) >= 0 across:
-      (1) the full dense discrete table (incl. horizon-peak J_* ~ 1.6*mu & post-peak spins),
-      (2) out-of-sample continuous-mu Brent minimization for J in {0, 2, 4, 6, 8} (with cutting-plane loop),
-      (3) exact analytic flat-space continuum limit u in (0, 1] for ALL even J in 2 Z_{>=0}.
+    Solve a numerical LP extremal bound for F = (w2*x2 + w3*x3 + w4*x4) / x2 over the sampled
+    unitary dS_4 principal-series states (mu >= mu_gap or Fronsdal M_J >= Lambda) together with
+    an asymptotic flat-space tail restricted to M >= max(150H, 3Lambda) and b*H = J/mu <= 0.05.
+    Computes dual-feasibility diagnostics Phi(mu, J) >= 0 across:
+      (1) the sampled discrete curved-space table (incl. horizon-peak J_* ~ 1.4-1.6*mu & J<=96),
+      (2) out-of-sample continuous-mu Brent minimization for active low spins J in {2, 4, 6},
+      (3) analytic flat-space continuum audit restricted to b*H <= 0.05 (+ large-J cone).
+    NOTE: This is a numerical LP bound over the sampled spectrum with dual-feasibility checks,
+    NOT an unconditional analytic proof for all continuous (mu, J) in the wedge b*H > 0.05.
     """
     L2 = float(Lambda_over_H**2)
     mu_min = float(np.sqrt(L2 - 2.25))
@@ -1098,7 +1101,7 @@ def certify_linear_bound(table, Lambda_over_H, basis="bulk", obj_weights=(0.0, 1
     B_cert = B_primal - s_fac * shift
     y0_cert = y_dual[0] - shift
     y_cert = [float(y0_cert)] + [float(v) for v in y_dual[1:]]
-    # Recompute exact certified min on grid (note: x2 >= 0.44 for bulk, 1.0 for Mellin):
+    # Recompute min Phi on sampled grid + Brent + restricted flat tail (x2 >= 0.44 for bulk, 1.0 for Mellin):
     min_phi_cert = float(min(
         grid_min_phi + shift * float(np.min(x2)),
         cont_min_phi + shift * (0.44 if basis != "mellin" else 1.0),
@@ -1122,10 +1125,10 @@ def certify_linear_bound(table, Lambda_over_H, basis="bulk", obj_weights=(0.0, 1
 
 def certify_2d_outer_island(table, LH, basis="bulk", n_angles=36):
     """
-    Certify an outer convex 2D polygon via n_angles supporting half-spaces:
+    Compute an outer convex 2D polygon via n_angles supporting half-spaces:
       cos(theta) * x3 + sin(theta) * x4 <= h_cert(theta),
-    each backed by an explicit dual functional Phi_theta >= 0 (no continuous Brent loop for speed;
-    uses the cutting-plane-enriched table including continuum mu_* & horizon-peak J_* states!).
+    over the sampled dS_4 spectrum (plus flat tail restricted to b*H <= 0.05) with numerical
+    dual-feasibility diagnostics (NOT an unconditional analytic proof over all b*H > 0.05).
     """
     halfspaces = []
     max_gap = 0.0
@@ -1148,7 +1151,7 @@ def certify_2d_outer_island(table, LH, basis="bulk", n_angles=36):
 
 
 def is_excluded_by_dual_island(x3_val, x4_val, dual_island, tol=1e-6):
-    """Return (excluded, max_violation) against certified outer supporting half-spaces."""
+    """Return (excluded, max_violation) against sampled-spectrum outer supporting half-spaces."""
     max_viol = max(hs["ct"] * x3_val + hs["st"] * x4_val - hs["h_cert"] for hs in dual_island["halfspaces"])
     return bool(max_viol > tol), float(max_viol)
 
@@ -1461,7 +1464,7 @@ def check_06_dS4_efhedron_lp(table):
     dual_ok_all = True
     trunc_budget = {}
     lines = [
-        "LH     | Mellin g3_cert (gap)        | g4_max_c | Bulk M6 c3_cert             | c4_max_c (M4, pure) | c3_N456_c | Frons_c | min(Phi) | flat_ok"
+        "LH     | Mellin g3_LP (gap)          | g4_max   | Bulk M6 c3_LP               | c4_max (M4, pure)   | c3_N456   | Frons_c3 | min(Phi) | flat_ok"
     ]
     for mu_g in mu_gaps:
         LH = float(np.sqrt(mu_g**2 + 2.25))
@@ -1542,7 +1545,7 @@ def check_06_dS4_efhedron_lp(table):
     n6_tighter = all(b_n6[mu_g]["x3_min"] >= b_n5[mu_g]["x3_min"] - 5e-5 for mu_g in mu_gaps)
     fronsdal_ok = all(abs(b_frons[mu_g]["x3_min"] - b_n4[mu_g]["x3_min"]) < 0.01 for mu_g in mu_gaps)
 
-    # Record 2D primal polygons + 36-angle dual-certified outer islands:
+    # Record 2D primal polygons + 36-angle sampled-spectrum outer LP islands:
     poly_m_flat, _ = trace_2d_island(table, LH=None, basis="mellin")
     poly_m_30, _ = trace_2d_island(table, LH=float(np.sqrt(30.0**2 + 2.25)), basis="mellin")
     poly_m_15, _ = trace_2d_island(table, LH=float(np.sqrt(15.0**2 + 2.25)), basis="mellin")
@@ -1620,8 +1623,42 @@ def check_06_dS4_efhedron_lp(table):
         f"LH=50.02 (bH~0.067) Phi_dS(150,10)={phi_150_10:+.5f} (all >0!)"
     )
 
-    passed = flat_ok and dual_ok_all and is_ok and mellin_mono and bulk_mono and n5_tighter and n6_tighter and fronsdal_ok and all(x > 0 for x in phi_inter)
-    record_check(6, "Dual-Certified dS_4 EFThedron (Mellin, Bulk M6, N4..N6, Fronsdal, 36-Angle & Trunc Budget)", passed, "\n".join(lines))
+    # Explicit Fronsdal-gap M_J >= Lambda diagnostic (LH=15.07):
+    # High spins J >= ceil(Lambda/H + 1/2) = 16 open all mu >= 0, widening c4_max above the mu>=mu_gap bound!
+    r15_2 = next(r for r in table if abs(r["mu"] - 15.0) < 1e-6 and r["J"] == 2)
+    r_5_16 = dS4_mack_exact(5.0, 16, Dphi=2, dps=24)
+    r_05_16 = dS4_mack_exact(0.5, 16, Dphi=2, dps=24)
+    def _n4_mix_bulk(rA, rB, L2v):
+        wA, wB = rB["n4"], -rA["n4"]
+        den = wA * rA["c2"] + wB * rB["c2"]
+        return float((wA * rA["c3"] + wB * rB["c3"]) / den * L2v), float((wA * rA["c4"] + wB * rB["c4"]) / den * (L2v**2))
+    c3_fr_5_16, c4_fr_5_16 = _n4_mix_bulk(r15_2, r_5_16, L2_15)
+    c3_fr_05_16, c4_fr_05_16 = _n4_mix_bulk(r15_2, r_05_16, L2_15)
+    table_fr15 = list(table) + [r_5_16, r_05_16]
+    c_fr15_c3 = certify_linear_bound(table_fr15, float(np.sqrt(L2_15)), basis="bulk", obj_weights=(0, 1, 0), sense="min", gap_mode="fronsdal", run_cont_audit=False)
+    c_fr15_c4 = certify_linear_bound(table_fr15, float(np.sqrt(L2_15)), basis="bulk", obj_weights=(0, 0, 1), sense="max", gap_mode="fronsdal", run_cont_audit=False)
+    frons_c4_widens = (
+        c4_fr_5_16 > b_n4[15.0]["x4_max"] + 0.10
+        and c4_fr_05_16 > c4_fr_5_16
+        and c3_fr_5_16 > b_n4[15.0]["x3_min"]
+        and c3_fr_05_16 > b_n4[15.0]["x3_min"]
+        and c_fr15_c4["B_cert"] >= c4_fr_05_16 - 1e-4
+    )
+    SNAPSHOT["efhedron_d2"]["fronsdal_c4_widening"] = dict(
+        LH=float(np.sqrt(L2_15)),
+        mix_15_2_5_16=dict(c3=c3_fr_5_16, c4=c4_fr_5_16),
+        mix_15_2_05_16=dict(c3=c3_fr_05_16, c4=c4_fr_05_16),
+        sampled_fronsdal_c3_min=float(c_fr15_c3["B_cert"]),
+        sampled_fronsdal_c4_max=float(c_fr15_c4["B_cert"]),
+    )
+    lines.append(
+        f"Fronsdal gap M_J>=Lambda (LH=15.07) opens low-mu high-J (J>=16): (15,2)+(5,16) c4={c4_fr_5_16:.5f} (c3={c3_fr_5_16:+.5f}), "
+        f"(15,2)+(0.5,16) c4={c4_fr_05_16:.5f} (c3={c3_fr_05_16:+.5f}); sampled Fronsdal LP c3_min={c_fr15_c3['B_cert']:+.5f}, c4_max={c_fr15_c4['B_cert']:.5f} "
+        f"-> c4_max WIDENS under M_J>=Lambda (primary bounds strictly use principal-series gap mu>=mu_gap)."
+    )
+
+    passed = flat_ok and dual_ok_all and is_ok and mellin_mono and bulk_mono and n5_tighter and n6_tighter and fronsdal_ok and frons_c4_widens and all(x > 0 for x in phi_inter)
+    record_check(6, "Sampled-Spectrum Numerical LP dS_4 EFThedron (Mellin, Bulk M6, N4..N6, Fronsdal Diag & Trunc)", passed, "\n".join(lines))
     return m_n4, b_n4, b_flat_m4, b_flat_b4
 
 
@@ -1980,14 +2017,14 @@ def check_09_horizon_trispectrum(table_d2, table_d3):
     assert S_mass[0]["Folded"] - S_mass[0]["Equilateral"] == sp.Rational(103, 12)
     assert S_mass[1]["Folded"] - S_mass[1]["Equilateral"] == sp.Rational(1673, 72)
 
-    # Dual-certify linear-fractional horizon trispectrum ratios via exact linear dual certificates!
+    # Sampled-spectrum LP linear-fractional horizon trispectrum ratios (with dual-feasibility checks):
     def certify_ratio_range(tab, LH, dS_dict, num_key, dc3_trunc=0.002, dc4_trunc=0.08):
         eps_L = 1.0 / (LH**2)
         dF0, dF1, dF2 = dS_dict[0]["Folded"], dS_dict[1]["Folded"], dS_dict[2]["Folded"]
         dN0, dN1, dN2 = dS_dict[0][num_key], dS_dict[1][num_key], dS_dict[2][num_key]
-        # Certify denominator dT(Fold-Eq) > 0 strictly via dual functional:
+        # Verify denominator dT(Fold-Eq) > 0 over sampled spectrum:
         c_den = certify_linear_bound(tab, LH, basis="bulk", obj_weights=(dF0, eps_L * dF1, eps_L**2 * dF2), sense="min", run_cont_audit=False)
-        # Bisect R_lo such that min(dN - R_lo * dF) >= 0 (dual-certified!) and R_hi such that min(R_hi * dF - dN) >= 0:
+        # Bisect R_lo such that min(dN - R_lo * dF) >= 0 and R_hi such that min(R_hi * dF - dN) >= 0 on sampled states:
         def bisect_bound(sense_side):
             lo, hi = 0.0, 0.8
             for _ in range(36):
@@ -2071,12 +2108,12 @@ def check_09_horizon_trispectrum(table_d2, table_d3):
         f"Wick-rotated quadrature vs exact SymPy rational templates (n_box=0..3, conformal & massless) max rel err: {mp.nstr(quad_max_err, 3)}\n"
         f"Conformal Delta S(Fold-Eq): O_2={S_conf[0]['Folded']-S_conf[0]['Equilateral']}, O_3={S_conf[1]['Folded']-S_conf[1]['Equilateral']}, O_4={S_conf[2]['Folded']-S_conf[2]['Equilateral']}, O_5={S_conf[3]['Folded']-S_conf[3]['Equilateral']}\n"
         f"Massless  Delta S(Fold-Eq): O_2={S_mass[0]['Folded']-S_mass[0]['Equilateral']}, O_3={S_mass[1]['Folded']-S_mass[1]['Equilateral']}, O_4={S_mass[2]['Folded']-S_mass[2]['Equilateral']}, O_5={S_mass[3]['Folded']-S_mass[3]['Equilateral']}\n"
-        f"DUAL-CERTIFIED LH=20.06 (M6^-1 + O_5^Box |c5bar|<=10 + M6 trunc/basis dc3=0.0022, dc4=0.084):\n"
+        f"SAMPLED-SPECTRUM LP (dual-feasibility checked) LH=20.06 (M6^-1 + O_5^Box |c5bar|<=10 + M6 trunc/basis dc3=0.0022, dc4=0.084):\n"
         f"  Conformal: dT_min={cert_sq20_c['den_min_cert']:.5f}>0, R_Sq in [{cert_sq20_c['r_min_cert']:.5f},{cert_sq20_c['r_max_cert']:.5f}] (O5={cert_sq20_c['dR_O5_c5_10']:.1e}, M6={cert_sq20_c['dR_M6_trunc']:.1e}, tot=+-{cert_sq20_c['dR_total']:.1e}), R_Rh in [{cert_rh20_c['r_min_cert']:.5f},{cert_rh20_c['r_max_cert']:.5f}] (+-{cert_rh20_c['dR_total']:.1e})\n"
         f"  Massless:  dT_min={cert_sq20_m['den_min_cert']:.4f}>0, R_Sq in [{cert_sq20_m['r_min_cert']:.5f},{cert_sq20_m['r_max_cert']:.5f}] (O5={cert_sq20_m['dR_O5_c5_10']:.1e}, M6={cert_sq20_m['dR_M6_trunc']:.1e}, tot=+-{cert_sq20_m['dR_total']:.1e}), R_Rh in [{cert_rh20_m['r_min_cert']:.5f},{cert_rh20_m['r_max_cert']:.5f}] (+-{cert_rh20_m['dR_total']:.1e})\n"
         f"  N4-violating J=4 bulk shape (c3/c2={bad_J4_20_b[0]:.2f}) -> R_Sq={Rsq_bad20[0]:.5f} -> EXCLUDED (even inflated)={bad_excl}"
     )
-    record_check(9, "Exact Horizon-Scale (k_T=4) Trispectra (incl. O_5^Box), Dual-Certified & Trunc-Inflated Islands", passed, detail)
+    record_check(9, "Exact Horizon-Scale (k_T=4) Trispectra (incl. O_5^Box), Sampled-Spectrum LP & Trunc Islands", passed, detail)
 
 
 # ==============================================================================
@@ -2180,7 +2217,7 @@ def check_11_massless_delta3_crosscheck(table_d3):
         s40_errs.append(rel)
         s40_strs.append(f"J={J}:{rich_s:+.2f}(exact {ex_s:+.1f}, rel={rel:.2e})")
 
-    # Dual-certify massless shift-symmetric (Delta_phi=3) bounds across mu_g = 20, 30, 50:
+    # Sampled-spectrum numerical LP bounds for massless shift-symmetric (Delta_phi=3) across mu_g = 20, 30, 50:
     b_flat_b = solve_flat_efhedron_lp(basis="bulk", use_n5=False)
     d3_m, d3_b, d3_b_n6 = {}, {}, {}
     d3_dual_ok = True
@@ -2188,7 +2225,7 @@ def check_11_massless_delta3_crosscheck(table_d3):
         f"Audited {len(table_d3)} exact O(K^2) triangular states for massless Delta_phi=3 (mu in [20,65.94], J<=96): all_pos={all_pos}, n4_ok={n4_ok}, n6_ok={n6_ok}",
         f"M4 -> M6 J=0 c4/c2 jump: mu=20 {c4_j0_20_m4:.4f}->{c4_j0_20_m6:.4f} | mu=30 {c4_j0_30_m4:.5f}->{c4_j0_30_m6:.5f}",
         f"Richardson (mu=40,50) shift40 vs exact law (92 - 24 J(J+1)): {', '.join(s40_strs)}",
-        "LH     | Mellin g3_cert          | g4_max_c | Bulk M6 c3_cert         | c4_max_c | c3_N456_c | min(Phi) | flat_ok",
+        "LH     | Mellin g3_LP            | g4_max   | Bulk M6 c3_LP           | c4_max   | c3_N456   | min(Phi) | flat_ok",
     ]
     for mu_g in [20.0, 30.0, 50.0]:
         LH = float(np.sqrt(mu_g**2 + 2.25))
@@ -2238,7 +2275,7 @@ def check_11_massless_delta3_crosscheck(table_d3):
         and d3_b[20.0]["x4_max"] > d3_b[30.0]["x4_max"] > d3_b[50.0]["x4_max"] > b_flat_b["x4_max"]
     )
     passed = all_pos and n4_ok and n6_ok and d3_dual_ok and all(e < 0.02 for e in s40_errs) and mono_d3_bulk
-    record_check(11, "Massless Shift-Symmetric Scalar (Delta_phi=3) Dual-Certified Multi-Gap & High-J Check", passed, "\n".join(lines))
+    record_check(11, "Massless Shift-Symmetric Scalar (Delta_phi=3) Sampled-Spectrum LP Multi-Gap & High-J Check", passed, "\n".join(lines))
     return d3_b, d3_trunc_30
 
 

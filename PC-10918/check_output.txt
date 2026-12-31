@@ -24,7 +24,7 @@ PC-10918 Independent Verification Suite: Cosmological EFT Dispersion Relations i
       Embedding-space O3_sym identity residual=0; O_{6,1}^{K4} exact S_3 symmetric with g60=0, g61=1
       J=0 (Dphi=2 & 3): 100% cancel through O(eps^2) -> c3/c2=1, c4/c2=1, c5/c2=1 (to O(eps)), c60/c2=1, c61/c2=0
       J=2 (Dphi=2) M6^-1: M^2 c3/c2=17524*eps**2/15 - 70*eps/3 - 3; M^4 c4/c2=14468*eps**2/15 + 224*eps/5 + 1 (vs M4^-1 106748*eps**2/15 + 224*eps/5 + 1); M^6 c5/c2=-178*eps/5 - 7/5
---- Built exact 24-digit mpmath dS_4 Mack tables (139 Dphi=2 + 56 Dphi=3 states) in 428.05s ---
+--- Built exact 24-digit mpmath dS_4 Mack tables (139 Dphi=2 + 56 Dphi=3 states) in 416.13s ---
 [CHECK 04] PASS | Exact Non-Perturbative dS_4 Mack Pole Sums (O(K^2) Tri, J<=96), Precision & Reviewer Mixtures
     Audited 139 exact O(K^2) triangular dS_4 states (mu in [15,65.89], J<=96): all_g2_pos=True, all_c2_pos=True, n4_sign_ok=True, n6_sign_ok=True
     Precision (dps=24 vs 60): (15,6) rel=0.00e+00, (20,32) rel=0.00e+00; s<->u err(deg4,6)=(0.00e+00,6.58e-16); |N_4,N_6(J=0)|=(5.46e-16,0.00e+00)
@@ -39,8 +39,8 @@ PC-10918 Independent Verification Suite: Cosmological EFT Dispersion Relations i
       Null constraints: N_4=a_{2,2}-3a_{4,0}=0, N_5=a_{2,3}-2a_{4,1}=0, N_6=a_{2,4}-a_{4,2}=0; indep=True
     Unitarity optical-theorem limit (mu=150, ALL even J=0..12): g2>0 & c2>0=True, max ratio diff vs +P_J/(M^2-s)=1.23e-01
     Exact 3F2 J=0 exchange Regge decay |s * M(s)| at s=(1000,4000,16000): [0.31817, 0.32892, 0.33214] (-> 1/3 => O(1/|s|) = o(|s|^2), ok=True)
-[CHECK 06] PASS | Dual-Certified dS_4 EFThedron (Mellin, Bulk M6, N4..N6, Fronsdal, 36-Angle & Trunc Budget)
-    LH     | Mellin g3_cert (gap)        | g4_max_c | Bulk M6 c3_cert             | c4_max_c (M4, pure) | c3_N456_c | Frons_c | min(Phi) | flat_ok
+[CHECK 06] PASS | Sampled-Spectrum Numerical LP dS_4 EFThedron (Mellin, Bulk M6, N4..N6, Fronsdal Diag & Trunc)
+    LH     | Mellin g3_LP (gap)          | g4_max   | Bulk M6 c3_LP               | c4_max (M4, pure)   | c3_N456   | Frons_c3 | min(Phi) | flat_ok
      15.07 | [-6.92720,+1.82749] (5.0e-06) |  1.73763 | [-3.40812,+0.99981] | 1.2607(1.5037,1.5754) |  -3.36033 | -3.40812 | +2.2e-06 | True
      20.06 | [-6.06211,+1.64205] (5.0e-06) |  1.28275 | [-3.45864,+1.00027] | 1.1284(1.1868,1.1997) |  -3.39895 | -3.45864 | +2.2e-06 | True
      30.04 | [-5.60919,+1.55547] (5.0e-06) |  1.09971 | [-3.50045,+1.00001] | 1.0578(1.0620,1.0676) |  -3.42914 | -3.50045 | +2.2e-06 | True
@@ -53,6 +53,7 @@ PC-10918 Independent Verification Suite: Cosmological EFT Dispersion Relations i
       mu_g=50.0: J=0 c3_err=6.29e-08, c4_err M4=0.10%->M6=0.001%, c3 (M6-M4=0.00000, y2-shift=0.00000), J>=2 c4 y2-shift=0.0009
     36-angle dual outer islands max gap: m30=5.00e-06, b30=5.00e-06, b20=5.00e-06, b15=5.00e-06 (all ok=True)
     Intermediate finite-b*H exact dS_4 check: LH=15.07 (bH~0.22) Phi_dS(80,18)=+0.92986, Phi_dS(100,22)=+0.83805; LH=50.02 (bH~0.067) Phi_dS(150,10)=+0.85129 (all >0!)
+    Fronsdal gap M_J>=Lambda (LH=15.07) opens low-mu high-J (J>=16): (15,2)+(5,16) c4=1.37542 (c3=-3.12952), (15,2)+(0.5,16) c4=1.41144 (c3=-3.13124); sampled Fronsdal LP c3_min=-3.40812, c4_max=1.41144 -> c4_max WIDENS under M_J>=Lambda (primary bounds strictly use principal-series gap mu>=mu_gap).
 [CHECK 07] PASS | Unitary dS_4 UV Models (incl. 1-Loop Bubble) vs Dual-Excluded Counterexamples
     Exact S^4 1-loop bubble KL check (mu_chi=3.0): I_bub/I_spec = 0.999999991 (exact 1.0)
     Full-spectrum dS_4 1-loop bubble (mu_chi=15, [26,600] incl. 1.16% sub-threshold tail): bulk (+0.57441, 0.38559) vs direct moment (+0.57383, 0.38488), max rel err=1.83e-03
@@ -68,19 +69,19 @@ PC-10918 Independent Verification Suite: Cosmological EFT Dispersion Relations i
       mu= 8 | N_*[2612]= 7.51 | N_opt(part)=13, N_opt(BD)=19 | Stokes= 7.19e-11 vs pi/cosh= 7.64e-11 | Phys BD collider floor=4.94e-09
       mu=12 | N_*[2612]= 9.06 | N_opt(part)=18, N_opt(BD)=12 | Stokes= 2.76e-17 vs pi/cosh= 2.66e-16 | Phys BD collider floor=3.18e-14
       mu=16 | N_*[2612]=10.62 | N_opt(part)=27, N_opt(BD)=16 | Stokes=  4.1e-22 vs pi/cosh= 9.29e-22 | Phys BD collider floor=1.71e-19
-[CHECK 09] PASS | Exact Horizon-Scale (k_T=4) Trispectra (incl. O_5^Box), Dual-Certified & Trunc-Inflated Islands
+[CHECK 09] PASS | Exact Horizon-Scale (k_T=4) Trispectra (incl. O_5^Box), Sampled-Spectrum LP & Trunc Islands
     Wick-rotated quadrature vs exact SymPy rational templates (n_box=0..3, conformal & massless) max rel err: 0.0
     Conformal Delta S(Fold-Eq): O_2=1/4, O_3=9/8, O_4=119/12, O_5=1071/8
     Massless  Delta S(Fold-Eq): O_2=103/12, O_3=1673/72, O_4=2731/36, O_5=29743/72
-    DUAL-CERTIFIED LH=20.06 (M6^-1 + O_5^Box |c5bar|<=10 + M6 trunc/basis dc3=0.0022, dc4=0.084):
+    SAMPLED-SPECTRUM LP (dual-feasibility checked) LH=20.06 (M6^-1 + O_5^Box |c5bar|<=10 + M6 trunc/basis dc3=0.0022, dc4=0.084):
       Conformal: dT_min=0.24038>0, R_Sq in [0.24760,0.25832] (O5=2.6e-05, M6=1.2e-05, tot=+-3.8e-05), R_Rh in [0.43567,0.44372] (+-4.8e-05)
       Massless:  dT_min=8.3824>0, R_Sq in [0.24933,0.25234] (O5=2.3e-06, M6=2.6e-06, tot=+-4.9e-06), R_Rh in [0.43699,0.43925] (+-5.9e-06)
       N4-violating J=4 bulk shape (c3/c2=-9.37) -> R_Sq=0.27427 -> EXCLUDED (even inflated)=True
-[CHECK 11] PASS | Massless Shift-Symmetric Scalar (Delta_phi=3) Dual-Certified Multi-Gap & High-J Check
+[CHECK 11] PASS | Massless Shift-Symmetric Scalar (Delta_phi=3) Sampled-Spectrum LP Multi-Gap & High-J Check
     Audited 56 exact O(K^2) triangular states for massless Delta_phi=3 (mu in [20,65.94], J<=96): all_pos=True, n4_ok=True, n6_ok=True
     M4 -> M6 J=0 c4/c2 jump: mu=20 0.8749->0.9929 | mu=30 0.98904->0.99971
     Richardson (mu=40,50) shift40 vs exact law (92 - 24 J(J+1)): J=0:+91.23(exact +92.0, rel=8.41e-03), J=2:-51.22(exact -52.0, rel=1.50e-02), J=4:-384.17(exact -388.0, rel=9.87e-03)
-    LH     | Mellin g3_cert          | g4_max_c | Bulk M6 c3_cert         | c4_max_c | c3_N456_c | min(Phi) | flat_ok
+    LH     | Mellin g3_LP            | g4_max   | Bulk M6 c3_LP           | c4_max   | c3_N456   | min(Phi) | flat_ok
      20.06 | [-6.65583,+1.69090] |  1.40184 | [-3.48586,+1.00133] |  1.10123 |  -3.43014 | +2.2e-06 | True
      30.04 | [-5.80777,+1.56793] |  1.12312 | [-3.51266,+1.00003] |  1.04262 |  -3.44362 | +2.2e-06 | True
      50.02 | [-5.47377,+1.52252] |  1.03912 | [-3.52827,+1.00001] |  1.01508 |  -3.45109 | +2.2e-06 | True
@@ -94,5 +95,5 @@ PC-10918 Independent Verification Suite: Cosmological EFT Dispersion Relations i
       Massless (Delta_phi=3) TRUE bulk bounds at LH=30.04: c3/c2 in [-3.51266, +1.00003] L^(-2) (trunc +-3.40e-04 -> [-3.51300, +1.00037]; symmetric basis [-3.59668, +0.99342]),
         sound-speed curvature shift (c3/c2)(H/L)^2 in [-0.00389, +0.00111] (trunc +-3.77e-07 -> [-0.00389, +0.00111]); strong BB (c_s<<1) & light loops OPEN.
 ========================================================================================
-SUMMARY: 11/11 CHECKS PASSED | Elapsed: 610.58s | EXIT=0
+SUMMARY: 11/11 CHECKS PASSED | Elapsed: 591.90s | EXIT=0
 ========================================================================================

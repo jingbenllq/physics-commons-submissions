@@ -84,7 +84,7 @@ def make_fig1(snap):
 
     ax.set_xlabel(r"Bulk $\bar{c}_3^{\nabla^2} \equiv \Lambda^2 c_3^{\nabla^2} / c_2^{\nabla^2}$")
     ax.set_ylabel(r"Bulk $\bar{c}_4^{\nabla^2} \equiv \Lambda^4 c_4^{\nabla^2} / c_2^{\nabla^2}$")
-    ax.set_title(r"(a) Dual-Certified Bulk $\mathrm{dS}_4$ EFThedron ($\Delta_\varphi=2$, $M_6^{-1}$)")
+    ax.set_title(r"(a) Sampled-Spectrum Bulk $\mathrm{dS}_4$ EFThedron ($\Delta_\varphi=2$, $M_6^{-1}$)")
     ax.set_xlim(-3.78, 3.85)
     ax.set_ylim(-0.08, 1.62)
     ax.grid(True)
@@ -220,7 +220,7 @@ def make_fig2(snap):
     ax.axvline(0.0, color="black", ls=":", lw=0.8)
     ax.set_xlabel(r"$(R_{\mathrm{Sq}} - 0.25) \times 10^{3}$")
     ax.set_ylabel(r"$R_{\perp} \equiv [(R_{\mathrm{Rh}} - 0.4375) - \frac{3}{4}(R_{\mathrm{Sq}} - 0.25)] \times 10^{4}$")
-    ax.set_title(r"(b) Dual-Certified Horizon Trispectrum Island ($k_T=4$, $M_6^{-1}$)")
+    ax.set_title(r"(b) Sampled-Spectrum Horizon Trispectrum Island ($k_T=4$, $M_6^{-1}$)")
     ax.set_xlim(-3.0, 15.6)
     ax.set_ylim(-0.36, 0.028)
     ax.grid(True)
