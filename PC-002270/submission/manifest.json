@@ -1,0 +1,90 @@
+{
+  "problem_id": "PC-002270",
+  "artifact_count": 21,
+  "artifacts": {
+    "ISSUE_DRAFT_PC-002270.md": {
+      "bytes": 11361,
+      "sha256": "4e18743da3cd6af2790656012f7380fff2eb454da7cd88180f0b977fcb5445f4"
+    },
+    "README.md": {
+      "bytes": 6203,
+      "sha256": "560eddb3e683c3dd32894197fbb85613ecd318f4f402377b9729caddb994dc65"
+    },
+    "assets/fig1_pc2270_reentry_physics_and_pert4.png": {
+      "bytes": 1092549,
+      "sha256": "82088a6c5e3f6c5e5228bccd2c17d6b2710eb74ad0b9bf981a7526d666de2d8f"
+    },
+    "assets/fig1_pc2270_reentry_physics_and_pert4.svg": {
+      "bytes": 225704,
+      "sha256": "d2736350bf3c82bd73745403a1eec399e990a0ee2a702db308383a27b3614c54"
+    },
+    "assets/fig2_pc2270_usr_accuracy_boundaries.png": {
+      "bytes": 797690,
+      "sha256": "2619f6693abcd0683c617a536dd2add05f2c99ff49394f378178f59bef03bb4f"
+    },
+    "assets/fig2_pc2270_usr_accuracy_boundaries.svg": {
+      "bytes": 653537,
+      "sha256": "a60e1446d62850a5e16bea56b771845b589b1599afaa93ee098b03c9856fcf67"
+    },
+    "check_output.txt": {
+      "bytes": 1507,
+      "sha256": "e6c30d905869f65353c91004ac3328993c2ef7416be89897b0ac7e6e644af893"
+    },
+    "data/pc2270_accuracy_boundaries.csv": {
+      "bytes": 1608,
+      "sha256": "174fad2cc7e144ce5546a2d488201d88b777d65b42ffa2d95dc41f11a3a8aa2b"
+    },
+    "data/pc2270_analytic_benchmarks.json": {
+      "bytes": 2931,
+      "sha256": "9c2d828cdfa2719e91b043e63c3e9dcf12505ca9106448c3bb00cd94d8a95a79"
+    },
+    "data/pc2270_convergence_and_ensemble.csv": {
+      "bytes": 3063,
+      "sha256": "0faefa71759fa140661ea230ad4e00184a3bf5a087e6e051ae05b3d3da6cd5ab"
+    },
+    "data/pc2270_flagship_spectrum.csv": {
+      "bytes": 17736,
+      "sha256": "ccff8e7bc2c7e7246fc35790abf50312c9a592e1c28b5a30e441fdbc72d69a46"
+    },
+    "data/pc2270_master_metrics.json": {
+      "bytes": 6491,
+      "sha256": "61f8286f0f283a740194b6a2e56f64200fcc63a0d144b75d44a413cc621c8479"
+    },
+    "data/pc2270_pert4_decomposition.csv": {
+      "bytes": 5506,
+      "sha256": "f5d767851aeb0ea6e9b6359366376eda8fff2db4ad2fb2033a554b27227c0d07"
+    },
+    "data/pc2270_usr_grid.csv": {
+      "bytes": 4787,
+      "sha256": "914ea3f97f7a95ea7006ae4f70673f34266080d2bb3656f3e8b211bc64dfef45"
+    },
+    "report.md": {
+      "bytes": 38615,
+      "sha256": "3180a3f627198853950a27f57db4789656e114f9b84ae85ef63a36929d7a01f6"
+    },
+    "scripts/pc2270_derive_and_certify.py": {
+      "bytes": 38318,
+      "sha256": "ac632de2cfdf82d756cf77ad4d5a4bbf228bf5298ed9beba1edb2a769acf55a8"
+    },
+    "scripts/pc2270_reduce_and_plot.py": {
+      "bytes": 37213,
+      "sha256": "610de30ccdf635f0de8a955b37251710950bf63363e7a70f65ccf77d35485ff2"
+    },
+    "scripts/pc2270_reentry_3d_sim.cpp": {
+      "bytes": 85775,
+      "sha256": "fefeccbee4f38a4891f1be48181ad78e65f2f80b93c4e9d6d4c3d59afc917533"
+    },
+    "scripts/verify_pc2270.sh": {
+      "bytes": 96,
+      "sha256": "9da7e5092b84360cd45e25350eabceee6a9bca4cef881b699b62d1957588f02e"
+    },
+    "submission/README.md": {
+      "bytes": 789,
+      "sha256": "3dc820821894225732952667486749849a00432dbd92ea757b5be6b0172ea439"
+    },
+    "verify.sh": {
+      "bytes": 6347,
+      "sha256": "d2a2e356be6e8884c5897c7b0c67c40e1241000f1ab9b80a7d3a1f22c5bb8c11"
+    }
+  }
+}

@@ -1,0 +1,26 @@
+================================================================
+PC-003782 Portable Deterministic Verification Suite
+================================================================
+[1/4] Compiling C++ solvers (N-body cluster, 3D cosmological PM+GW, 1D relativistic rad-hydro)...
+[2/4] Verifying exact Kepler adiabatic invariant M(t)r(t) = const & freeze-out law...
+KEPLER_TEST_START
+KEPLER A0=0.00500 Mr_halfM=0.991575 Phi_halfM=0.252091 max_Mr_err_Mgt05=8.422294e-03 tau_fr=0.021533 Phi_fr=0.094690 Phi_pred=0.077400 R_fr=2.937732
+KEPLER A0=0.02000 Mr_halfM=0.950555 Phi_halfM=0.263004 max_Mr_err_Mgt05=4.937225e-02 tau_fr=0.049470 Phi_fr=0.163695 Phi_pred=0.134761 R_fr=2.241509
+KEPLER A0=0.10000 Mr_halfM=0.812455 Phi_halfM=0.306888 max_Mr_err_Mgt05=1.868050e-01 tau_fr=0.129935 Phi_fr=0.312262 Phi_pred=0.256538 R_fr=1.620206
+KEPLER A0=1.00000 Mr_halfM=0.520800 Phi_halfM=0.478507 max_Mr_err_Mgt05=4.783788e-01 tau_fr=0.517282 Phi_fr=0.796648 Phi_pred=0.644394 R_fr=1.006816
+KEPLER A0=10.00000 Mr_halfM=0.499433 Phi_halfM=0.498978 max_Mr_err_Mgt05=4.997325e-01 tau_fr=0.950000 Phi_fr=0.982357 Phi_pred=0.966383 R_fr=1.000000
+KEPLER_TEST_END
+[3/4] Running live smoke regressions (N=32 cosmological PM + N=256 cluster run)...
+DONE N=32 Npc=32 a_ratio=60.0 sig=0.00 mode=0 kUV/kNL=5.67 maxD2=26.8 steps=270 -> /tmp/tmp.KcSg1FeNRj/verify_smoke_pm.csv
+# N=256 A0=0.03 sigma_M=0.0000 frozen=0 seed=101 t_dyn0=1.931725 t_eva0=64.390825 R_half0=1.220413 Phi_rms0=0.687799
+t_over_teva,M_frac,R_half_ratio,Phi_rms_ratio,Phi_cen_ratio,virial_ratio,Pk1_ratio,Pk2_ratio,Pk4_ratio
+0.00000000,1.00000000,1.00000000,1.00000000,1.00000000,1.02361229,1.00000000e+00,1.00000000e+00,1.00000000e+00
+0.02250000,0.99244304,0.94911347,1.02363604,0.97011686,1.05679189,9.82871901e-01,1.09276014e+00,1.06840339e+00
+0.04500000,0.98476920,0.99199794,0.99919594,1.03509556,1.04574382,9.35357211e-01,1.00430320e+00,1.04869125e+00
+0.06750000,0.97697387,1.08749374,0.94871600,0.93251374,1.01243969,8.71849250e-01,8.24330604e-01,1.12090443e+00
+[4/4] Checking curated datasets, metrics, & publication figures...
+PASS: Flagship N=128^3 mono (10 k_NL) dyn/lin=4.2718e-04, dyn/froz=1.877x
+PASS: All 15 required deliverables verified non-empty.
+================================================================
+PC-003782 VERIFICATION PASSED (EXIT 0)
+================================================================

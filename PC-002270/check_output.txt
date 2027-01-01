@@ -1,0 +1,16 @@
+================================================================
+PC-002270 Portable Deterministic Verification Suite
+================================================================
+[1/3] Running symbolic GR certification, collinear resonance & Kohri-Terada benchmarks...
+[2/3] Compiling 3D relativistic solver & running live N=24^3 weak-field (anti) + 4th-order (pert4) checks...
+ANTI [26.6s] N=24 seed=2026 A=1e-05 sig=0.30 beta=0.00 eta=60 | d_max=0.052 v_max=0.012 ham=4.64e-06 | dTot=-0.043% dPk=-0.029% (Weyl=-0.540%, odd=+/-0.06%) dUV=-0.59%
+PERT4 [53.9s] N=24 seed=2026 A=0.003 sig=0.30 beta=0.00 eta=60 | Peak: R23=+1.07% R33=+7.65% R24=-5.36% Net4=+2.29% | Tot: R33=+6.99% R24=-4.33% Net4=+2.67% | UV: R33=+69.26% R24=-7.56% Net4=+61.71%
+[3/3] Running quantitative assertions on live verification & curated datasets...
+PASS: 6 SymPy GR residuals == 0 & both collinear resonance branches (|u +/- v| = 1) verified
+PASS: Live N=24^3 weak-field anti check (eta=60): dPk=-0.0287%, dTot=-0.0430%, ham=4.64e-06
+PASS: Live N=24^3 pert4 check (eta=60): pk_R33=+7.65%, pk_R24=-5.36% (eta=20: -2.78%), uv_Rnet4=+61.71%
+PASS: Curated 17-run USR grid (clip_frac == 0), N=48^3->64^3 convergence (0.225 pp), 5-seed ensemble (-6.925% +/- 0.972%), & Pade surrogate (RMSE=0.440 pp) verified
+PASS: All 16 required deliverables verified non-empty.
+================================================================
+PC-002270 VERIFICATION PASSED (EXIT 0)
+================================================================
