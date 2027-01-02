@@ -1,5 +1,5 @@
 // 3D Cosmological Poisson-Clustered PBH N-Body (PM) + Coupled Radiation Fluid + Sourced Tensor GW Solver
-// For OpenRSI Physics Commons PC-003782 (Revision-1: Time-Converged 2nd-Order Duhamel + Exact Early/Late Tensor Split)
+// For OpenRSI Physics Commons PC-003782 (Revision-3: Early GW-Phase Timestep + Static-Mode Subtracted Early/Late Split)
 //
 // Features:
 //  - Built-in OpenMP-parallel exact radix-2 Cooley-Tukey 3D FFT (zero external library dependencies)
@@ -10,7 +10,8 @@
 //      u_ij'' + (k^2 - a''/a) u_ij = 4 a Lambda_{ij}^{kl} S_{kl}^{tot}
 //    with k_max-resolved acoustic/GW timestep control (CLI dt_scale = 1.0, 0.5, 0.25 for explicit time-convergence testing)
 //  - Exact linear superposition split of early (pre-evaporation t < t_evap_begin) vs. late (evaporation+RD) tensor modes
-//    propagated all the way to the final RD epoch eta_fin (including cross-interference 2 Re<h_early* h_late>!)
+//    with GW-phase timestep limit enforced in ALL eras (including t < t_evap_begin) and quasi-static matter-era
+//    quadrupole subtraction u_stat = F/omega^2 at t_evap_begin to eliminate step-function quench artifacts!
 //  - Paired A/B/C/D modes on identical Poisson seed:
 //      mode=0: Full Dynamical PBH evolution through evaporation (gravity weakens with M_i(t) -> adiabatic halo expansion)
 //      mode=1: Non-Expanding Static-Halo Control during evaporation (particles feel unreduced M_grav = M_0 so halos keep
@@ -951,6 +952,7 @@ int main(int argc, char** argv) {
     }
 
     int steps_this_slice = 0;
+    bool static_transferred = false;
     while (true) {
         double f_rem = 0.0;
         if (t < t_evap_begin) {
@@ -994,7 +996,7 @@ int main(int argc, char** argv) {
         if (step_count > 200000) break;
 
         // Record pre-evaporation diagnostics at onset of evaporation
-        if (!recorded_pre_evap && t >= t_evap_begin - 1e-12) {
+        if (!recorded_pre_evap && t >= t_evap_begin - 1e-12 * t_eva_ref) {
             recorded_pre_evap = true;
             compute_delta2_spectrum(dm_k, N, L, nbins, k_bins_save, delta2_pre_evap, cnt_tmp);
             compute_delta2_spectrum(phik, N, L, nbins, k_bins_save, phi2_pre_evap, cnt_tmp);
@@ -1009,13 +1011,42 @@ int main(int argc, char** argv) {
         }
 
         // Time-convergent conformal timestep deta controlled by k_res & cusp resolution & dt_scale:
-        // During evaporation + RD tail, k_res * deta <= 0.45 * dt_scale ensures 2nd-order Duhamel error < 1.7%
-        // across ALL modes up to 10-12 k_NL and converges quadratically with dt_scale!
+        // Enforce GW-phase limit k_res * deta <= 0.45 * dt_scale in ALL eras (including pre-evaporation t < t_evap_begin)!
         double deta;
-        bool is_early_step = (t < t_evap_begin - 1e-12);
+        bool is_early_step = (t < t_evap_begin - 1e-12 * t_eva_ref);
+        if (!is_early_step && !static_transferred) {
+            // Exact quasi-static matter-era quadrupole transfer at t = t_evap_begin:
+            //   u_stat(k) = F_prev(k) / omega_k^2, where omega_k^2 = max(k^2 - 0.5*Hc^2*Om_m, 0.01*k^2)
+            // Moves u_stat from u_early to u_late (preserving u_early + u_late == u_tot identically)
+            // so the sharp source split at t_evap_begin does not inject canceling quench ringing!
+            double app_over_a = 0.5 * Hc * Hc * Om_m;
+            const int k2_bin_max = (N / 2) * (N / 2) + (N / 2);
+            double dk2 = dk * dk;
+            const int* k2ip = k2_int_g.data();
+            #pragma omp parallel for schedule(static) if(N >= 64)
+            for (size_t id = 1; id < N3; ++id) {
+                int k2i = k2ip[id];
+                if (k2i > k2_bin_max) continue;
+                double k2 = (double)k2i * dk2;
+                double om2 = std::max(k2 - app_over_a, 0.01 * k2);
+                double inv_om2 = 1.0 / om2;
+                for (int c = 0; c < 6; ++c) {
+                    cpx u_stat = F_prev[c][id] * inv_om2;
+                    u_early[c][id] -= u_stat;
+                    u_late[c][id]  += u_stat;
+                }
+            }
+            static_transferred = true;
+        }
         if (is_early_step) {
-            deta = std::min(0.05 * dt_scale / Hc, (t_evap_begin - t) / a);
-            if (deta < 1e-12) deta = 1e-12;
+            double deta_bg = 0.05 * dt_scale / Hc;
+            double deta_gw = 0.45 * dt_scale / k_res;
+            // Exact quadratic-midpoint step to hit t_evap_begin without overshooting:
+            // (a + 0.5*a*Hc*deta)*deta = t_evap_begin - t
+            double dt_rem = t_evap_begin - t;
+            double deta_end = dt_rem / (a + 0.5 * Hc * dt_rem);
+            deta = std::min({deta_bg, deta_gw, deta_end});
+            if (deta < 1e-15) deta = 1e-15;
         } else if (!in_rd_tail) {
             double deta_bg = 0.012 * dt_scale / Hc;
             double deta_gw = 0.45 * dt_scale / k_res; // resolves BOTH GW oscillation k*deta and acoustic cs*k*deta!
@@ -1070,11 +1101,14 @@ int main(int argc, char** argv) {
         double a_mid = a + 0.5 * a * Hc * deta;
         double dt = a_mid * deta;
         double t_next = t + dt;
+        if (is_early_step && t_next >= t_evap_begin - 1e-12 * t_eva_ref) {
+            t_next = t_evap_begin;
+        }
         if (sigma_M <= 1e-6 && t < t_eva_ref && t_next >= t_eva_ref - 1e-13 * t_eva_ref) {
             t_next = t_eva_ref;
         }
         double f_rem_next = 0.0;
-        if (t_next < t_evap_begin) {
+        if (is_early_step || t_next < t_evap_begin) {
             f_rem_next = 1.0;
         } else {
             #pragma omp parallel for reduction(+:f_rem_next) schedule(static) if(Np >= 65536)
@@ -1157,7 +1191,7 @@ int main(int argc, char** argv) {
 
         // Update m_cur for endpoint t_next and compute endpoint TT source F_curr for exact 2nd-order Duhamel step!
         double f_rem_end = 0.0;
-        if (t < t_evap_begin) {
+        if (is_early_step || t < t_evap_begin) {
             f_rem_end = 1.0;
         } else {
             #pragma omp parallel for reduction(+:f_rem_end) schedule(static) if(Np >= 65536)

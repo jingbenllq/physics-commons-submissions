@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """
-PC-003782 Revision-1 Portable Reduction & Publication Plotting Pipeline.
-Reads all 45 3D cosmological PM+evaporation+GW runs and 4 3D relativistic
-radiation-hydrodynamics + TT GW shock-damping runs from data/rev1/, plus
-analytic expanding-halo Duhamel transfer, 63 N-body cluster evaporation runs,
-linear ODE benchmarks, and 1D slab rad-hydro runs from data/.
+PC-003782 Revision-3 Portable Reduction & Publication Plotting Pipeline.
+Reads all 23 clean post-snap 3D cosmological PM+evaporation+GW runs from
+data/rev3/ (early-eMD deta_gw + static-mode subtraction), retained flagship
+monochromatic runs from data/rev1/, 4 3D relativistic rad-hydro + TT GW
+shock-damping runs from data/rev1/, plus analytic expanding-halo Duhamel
+transfer, 63 N-body cluster evaporation runs, linear ODE benchmarks, and
+1D slab rad-hydro runs from data/.
 
 Produces curated CSV/JSON summaries in data/ and 3 publication-grade PNG+SVG
 figures in assets/ with zero external or scratch path dependencies.
@@ -23,6 +25,7 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 BASE_DIR = os.path.dirname(SCRIPT_DIR)
 DATA_DIR = os.path.join(BASE_DIR, "data")
 REV1_DIR = os.path.join(DATA_DIR, "rev1")
+REV3_DIR = os.path.join(DATA_DIR, "rev3")
 ASSET_DIR = os.path.join(BASE_DIR, "assets")
 os.makedirs(DATA_DIR, exist_ok=True)
 os.makedirs(ASSET_DIR, exist_ok=True)
@@ -75,7 +78,14 @@ def main():
     for p in pm_files:
         name = os.path.splitext(os.path.basename(p))[0]
         pm_runs[name] = load_pm_csv(p)
-    print(f"Loaded {len(pm_runs)} Revision-1 3D cosmological PM+GW runs from {REV1_DIR}.")
+    print(f"Loaded {len(pm_runs)} retained Revision-1/2 3D cosmological PM+GW runs from {REV1_DIR}.")
+
+    rev3_files = sorted(glob.glob(os.path.join(REV3_DIR, "pm_*.csv")))
+    rev3_runs = {}
+    for p in rev3_files:
+        name = os.path.splitext(os.path.basename(p))[0]
+        rev3_runs[name] = load_pm_csv(p)
+    print(f"Loaded {len(rev3_runs)} clean post-snap Revision-3 3D cosmological PM+GW runs from {REV3_DIR}.")
 
     # -------------------------------------------------------------------------
     # 1. Summary Table across all 45 PM-GW runs
@@ -133,58 +143,137 @@ def main():
         summary_rows.append(row)
         print(f"{name:<44} | {k_ratio:7.2f} | {max_d2:6.1f} | {gamma_nl:6.3f} | {n_uv_tot:6.3f} | {k_pk:5.2f} | {om_40:10.3e} | {om_80:10.3e} | {om_10:10.3e} | {early_40/max(om_40,1e-35):11.3e}")
 
-    with open(os.path.join(DATA_DIR, "cosmo_pm_gw_summary.csv"), "w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=list(summary_rows[0].keys()))
+    with open(os.path.join(DATA_DIR, "cosmo_pm_gw_summary.csv"), "w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(summary_rows[0].keys()), lineterminator="\n")
         w.writeheader()
         w.writerows(summary_rows)
 
     # -------------------------------------------------------------------------
-    # 2. Time-step & Resolution Convergence Audit (Addresses Review Point #1)
+    # 2. Time-step & Resolution Convergence Audit (Revision-3: tot + early_fin)
     # -------------------------------------------------------------------------
-    print("\n=== TIME-STEP CONVERGENCE AUDIT (Point #1) ===")
+    print("\n=== REVISION-3 TIME-STEP CONVERGENCE AUDIT (EARLY deta_gw + STATIC SUBTRACTION) ===")
     dt_conv_rows = []
-    # (a) N=64, a120, sig=0, m0, s1001: dt_scale = 1.00, 0.50, 0.25
-    _, a64_100 = pm_runs["pm_N64_a120_sig0.00_m0_s1001_dt1.00"]
-    _, a64_050 = pm_runs["pm_N64_a120_sig0.00_m0_s1001_dt0.50"]
-    _, a64_025 = pm_runs["pm_N64_a120_sig0.00_m0_s1001_dt0.25"]
-    print("-- N=64^3, Np=64^3, a_ratio=120, sig=0.00, mode=0, seed=1001 --")
-    for kt in [1.5, 3.0, 4.0, 6.0, 8.0, 10.0]:
-        v1 = interp_log(kt, a64_100["k_over_kNL"], a64_100["Omega_GW_tot"])
-        v2 = interp_log(kt, a64_050["k_over_kNL"], a64_050["Omega_GW_tot"])
-        v4 = interp_log(kt, a64_025["k_over_kNL"], a64_025["Omega_GW_tot"])
-        d12 = 100.0 * (v1 - v2) / v2
-        d24 = 100.0 * (v2 - v4) / v4
-        print(f"  k/k_NL={kt:4.1f} | dt=1.00: {v1:.4e} | dt=0.50: {v2:.4e} | dt=0.25: {v4:.4e} | diff(1.0 vs 0.5)={d12:+.3f}% | diff(0.5 vs 0.25)={d24:+.3f}%")
-        dt_conv_rows.append({"suite": "N64_a120_m0", "k_over_kNL": kt, "Om_dt100": v1, "Om_dt050": v2, "Om_dt025": v4, "diff_100_050_pct": d12, "diff_050_025_pct": d24})
 
-    # (b) N=64, a120, sig=0, m1 (static-halo), s1001: dt_scale = 1.00, 0.50
-    _, a64m1_100 = pm_runs["pm_N64_a120_sig0.00_m1_s1001_dt1.00"]
-    _, a64m1_050 = pm_runs["pm_N64_a120_sig0.00_m1_s1001_dt0.50"]
-    print("-- N=64^3, Np=64^3, a_ratio=120, sig=0.00, mode=1 (static-halo), seed=1001 --")
-    for kt in [1.5, 3.0, 6.0, 8.0, 10.0]:
-        v1 = interp_log(kt, a64m1_100["k_over_kNL"], a64m1_100["Omega_GW_tot"])
-        v2 = interp_log(kt, a64m1_050["k_over_kNL"], a64m1_050["Omega_GW_tot"])
-        d12 = 100.0 * (v1 - v2) / v2
-        print(f"  k/k_NL={kt:4.1f} | dt=1.00: {v1:.4e} | dt=0.50: {v2:.4e} | diff(1.0 vs 0.5)={d12:+.3f}%")
-        dt_conv_rows.append({"suite": "N64_a120_m1", "k_over_kNL": kt, "Om_dt100": v1, "Om_dt050": v2, "Om_dt025": float("nan"), "diff_100_050_pct": d12, "diff_050_025_pct": float("nan")})
+    def add_dt_rows(suite, run_dict, k_list, fn1, fn2, fn4=None):
+        _, a1 = run_dict[fn1]
+        _, a2 = run_dict[fn2]
+        a4 = run_dict[fn4][1] if fn4 else None
+        print(f"-- {suite} --")
+        for kt in k_list:
+            v1 = interp_log(kt, a1["k_over_kNL"], a1["Omega_GW_tot"])
+            v2 = interp_log(kt, a2["k_over_kNL"], a2["Omega_GW_tot"])
+            e1 = interp_log(kt, a1["k_over_kNL"], a1["Omega_GW_early_fin"])
+            e2 = interp_log(kt, a2["k_over_kNL"], a2["Omega_GW_early_fin"])
+            d12 = 100.0 * (v1 - v2) / v2
+            er12 = e1 / max(e2, 1e-35)
+            if a4 is not None:
+                v4 = interp_log(kt, a4["k_over_kNL"], a4["Omega_GW_tot"])
+                e4 = interp_log(kt, a4["k_over_kNL"], a4["Omega_GW_early_fin"])
+                d24 = 100.0 * (v2 - v4) / v4
+                er24 = e2 / max(e4, 1e-35)
+                print(f"  k={kt:4.2f} | tot={v1:.3e}->{v2:.3e}->{v4:.3e} (d12={d12:+5.2f}%, d24={d24:+5.2f}%) | e1/e2={er12:.4f}, e2/e4={er24:.4f}")
+            else:
+                v4 = float("nan"); e4 = float("nan"); d24 = float("nan"); er24 = float("nan")
+                print(f"  k={kt:4.2f} | tot={v1:.3e}->{v2:.3e} (d12={d12:+5.2f}%) | e1/e2={er12:.4f}")
+            dt_conv_rows.append({
+                "suite": suite, "k_over_kNL": kt,
+                "Om_dt100": v1, "Om_dt050": v2, "Om_dt025": v4,
+                "diff_100_050_pct": d12, "diff_050_025_pct": d24,
+                "early_dt100": e1, "early_dt050": e2, "early_dt025": e4,
+                "early_ratio_100_050": er12, "early_ratio_050_025": er24,
+            })
 
-    # (c) Flagship N=128^3, Np=128^3, a260, sig=0, m0, s1001: dt_scale = 1.00 vs 0.50
-    _, a128_100 = pm_runs["pm_N128_a260_sig0.00_m0_s1001_dt1.00"]
-    _, a128_050 = pm_runs["pm_N128_a260_sig0.00_m0_s1001_dt0.50"]
-    print("-- Flagship N=128^3, Np=128^3, a_ratio=260, sig=0.00, mode=0, seed=1001 --")
-    for kt in [1.5, 3.0, 4.0, 6.0, 8.0, 10.0, 12.0, 15.0]:
-        v1 = interp_log(kt, a128_100["k_over_kNL"], a128_100["Omega_GW_tot"])
-        v2 = interp_log(kt, a128_050["k_over_kNL"], a128_050["Omega_GW_tot"])
-        d12 = 100.0 * (v1 - v2) / v2
-        print(f"  k/k_NL={kt:4.1f} | dt=1.00: {v1:.4e} | dt=0.50: {v2:.4e} | diff(1.0 vs 0.5)={d12:+.3f}%")
-        dt_conv_rows.append({"suite": "N128_a260_m0", "k_over_kNL": kt, "Om_dt100": v1, "Om_dt050": v2, "Om_dt025": float("nan"), "diff_100_050_pct": d12, "diff_050_025_pct": float("nan")})
+    # Clean Rev-3 3-level N=32^3 suites
+    for sig_s in ["0.00", "0.05", "0.20"]:
+        add_dt_rows(f"rev3_N32_a60_sig{sig_s}_m0", rev3_runs, [1.5, 2.5, 3.5, 4.5, 5.5],
+                    f"pm_N32_a60_sig{sig_s}_m0_s1001_dt1.00",
+                    f"pm_N32_a60_sig{sig_s}_m0_s1001_dt0.50",
+                    f"pm_N32_a60_sig{sig_s}_m0_s1001_dt0.25")
+    # Clean Rev-3 2-level N=64^3 suites
+    for sig_s in ["0.00", "0.05", "0.20"]:
+        add_dt_rows(f"rev3_N64_a120_sig{sig_s}_m0", rev3_runs, [1.5, 3.0, 4.5, 6.25, 8.0, 8.9],
+                    f"pm_N64_a120_sig{sig_s}_m0_s1001_dt1.00",
+                    f"pm_N64_a120_sig{sig_s}_m0_s1001_dt0.50")
+    # Retained legacy Rev-1/2 monochromatic suites (for provenance comparison; early_fin omitted as pre-Rev3)
+    add_dt_rows("legacy_N64_a120_m0", pm_runs, [1.5, 3.0, 4.0, 6.0, 8.0, 10.0],
+                "pm_N64_a120_sig0.00_m0_s1001_dt1.00",
+                "pm_N64_a120_sig0.00_m0_s1001_dt0.50",
+                "pm_N64_a120_sig0.00_m0_s1001_dt0.25")
+    add_dt_rows("legacy_N64_a120_m1", pm_runs, [1.5, 3.0, 6.0, 8.0, 10.0],
+                "pm_N64_a120_sig0.00_m1_s1001_dt1.00",
+                "pm_N64_a120_sig0.00_m1_s1001_dt0.50")
+    add_dt_rows("legacy_N128_a260_m0", pm_runs, [1.5, 3.0, 4.0, 6.0, 8.0, 10.0, 12.0, 15.0],
+                "pm_N128_a260_sig0.00_m0_s1001_dt1.00",
+                "pm_N128_a260_sig0.00_m0_s1001_dt0.50")
 
-    with open(os.path.join(DATA_DIR, "pc3782_timestep_convergence.csv"), "w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=list(dt_conv_rows[0].keys()))
+    with open(os.path.join(DATA_DIR, "pc3782_timestep_convergence.csv"), "w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(dt_conv_rows[0].keys()), lineterminator="\n")
         w.writeheader()
         w.writerows(dt_conv_rows)
 
-    # (d) Spatial grid convergence N=64 vs N=128 at Np=64, a120
+    # Rev-3 summary table (all 23 clean post-snap runs)
+    rev3_summary_rows = []
+    rev3_max_sup = 0.0
+    print("\n=== ALL 23 CLEAN POST-SNAP REVISION-3 3D PM+GW RUNS ===")
+    for name, (meta, arr) in sorted(rev3_runs.items()):
+        x = arr["k_over_kNL"]
+        k_ratio = meta["kUV_over_kNL"]
+        sup_err = float(np.max(np.abs(arr["Omega_GW_early_fin"] + arr["Omega_GW_late_fin"] + arr["Omega_GW_cross_fin"] - arr["Omega_GW_tot"]) / np.maximum(arr["Omega_GW_tot"], 1e-35)))
+        rev3_max_sup = max(rev3_max_sup, sup_err)
+        m_uv = (x >= 1.5) & (x <= k_ratio * 1.02)
+        e_over_t_max = float(np.max(arr["Omega_GW_early_fin"][m_uv] / np.maximum(arr["Omega_GW_tot"][m_uv], 1e-35)))
+        c_over_t_max = float(np.max(np.abs(arr["Omega_GW_cross_fin"][m_uv]) / np.maximum(arr["Omega_GW_tot"][m_uv], 1e-35)))
+        rev3_summary_rows.append({
+            "name": name, "N": int(meta["N"]), "Npc": int(meta["Npc"]),
+            "a_ratio": meta["a_ratio"], "sigma_M": meta["sigma_M"],
+            "mode": int(meta["mode"]), "seed": int(meta["seed"]),
+            "dt_scale": meta["dt_scale"], "steps": int(meta["steps"]),
+            "kUV_over_kNL": k_ratio, "max_Delta2_evap": float(np.max(arr["Delta2_dm_evap"])),
+            "Om_tot_2p77kNL": interp_log(2.77, x, arr["Omega_GW_tot"]),
+            "Om_tot_4p5kNL": interp_log(4.5, x, arr["Omega_GW_tot"]),
+            "Om_tot_6p25kNL": interp_log(6.25, x, arr["Omega_GW_tot"]),
+            "Om_tot_8kNL": interp_log(8.0, x, arr["Omega_GW_tot"]),
+            "early_over_tot_max_uv": e_over_t_max,
+            "abs_cross_over_tot_max_uv": c_over_t_max,
+            "superposition_rel_err": sup_err,
+        })
+        print(f"  {name:<42} | maxD2={np.max(arr['Delta2_dm_evap']):6.1f} | max_e/t(UV)={e_over_t_max:.2e} | max|cr/t|(UV)={c_over_t_max:.2e} | sup_err={sup_err:.2e}")
+
+    # Rev-3 paired N=64 extended-mass comparison (m0/m1/m2)
+    rev3_paired_n64 = {}
+    for sig_s in ["0.05", "0.20"]:
+        _, r0 = rev3_runs[f"pm_N64_a120_sig{sig_s}_m0_s1001_dt1.00"]
+        _, r1 = rev3_runs[f"pm_N64_a120_sig{sig_s}_m1_s1001_dt1.00"]
+        _, r2 = rev3_runs[f"pm_N64_a120_sig{sig_s}_m2_s1001_dt1.00"]
+        st = []
+        print(f"\n-- Rev-3 N=64^3 paired extended-mass sigma_M={sig_s}, seed=1001, dt_scale=1.00 --")
+        for kt in [1.13, 2.77, 4.51, 6.25, 8.00, 8.92]:
+            v0 = interp_log(kt, r0["k_over_kNL"], r0["Omega_GW_tot"])
+            v1 = interp_log(kt, r1["k_over_kNL"], r1["Omega_GW_tot"])
+            v2 = interp_log(kt, r2["k_over_kNL"], r2["Omega_GW_tot"])
+            e0 = interp_log(kt, r0["k_over_kNL"], r0["Omega_GW_early_fin"])
+            c0 = float(np.interp(kt, r0["k_over_kNL"], r0["Omega_GW_cross_fin"]))
+            e2 = interp_log(kt, r2["k_over_kNL"], r2["Omega_GW_early_fin"])
+            c2 = float(np.interp(kt, r2["k_over_kNL"], r2["Omega_GW_cross_fin"]))
+            d0 = interp_log(kt, r0["k_over_kNL"], r0["Delta2_dm_evap"])
+            d1 = interp_log(kt, r1["k_over_kNL"], r1["Delta2_dm_evap"])
+            print(f"  k={kt:4.2f} | dyn={v0:.3e} statM0={v1:.3e} lin={v2:.3e} | dyn/statM0={v0/v1:.3f} dyn/lin={v0/v2:.3f} | e0/t0={e0/v0:.2e} cr0/t0={c0/v0:+.2e} | lin e2/t2={e2/v2:.2e}")
+            st.append({
+                "k_over_kNL": kt, "Om_dyn": v0, "Om_staticM0": v1, "Om_lin": v2,
+                "dyn_over_staticM0": v0 / v1, "dyn_over_lin": v0 / v2,
+                "Om_early_fin": e0, "Om_cross_fin": c0,
+                "early_over_tot": e0 / v0, "cross_over_tot": c0 / v0,
+                "lin_early_over_tot": e2 / v2, "lin_cross_over_tot": c2 / v2,
+                "D2_dyn": d0, "D2_staticM0": d1,
+            })
+        rev3_paired_n64[f"N64_sig{sig_s}"] = st
+
+    # Spatial grid convergence N=64 vs N=128 at Np=64, a120 (retained legacy rev1)
+    _, a64_100 = pm_runs["pm_N64_a120_sig0.00_m0_s1001_dt1.00"]
+    _, a64_050 = pm_runs["pm_N64_a120_sig0.00_m0_s1001_dt0.50"]
+    _, a64_025 = pm_runs["pm_N64_a120_sig0.00_m0_s1001_dt0.25"]
+    _, a128_100 = pm_runs["pm_N128_a260_sig0.00_m0_s1001_dt1.00"]
+    _, a128_050 = pm_runs["pm_N128_a260_sig0.00_m0_s1001_dt0.50"]
     _, a128_np64 = pm_runs["pm_N128_Np64_a120_sig0.00_m0_s1001_dt1.00"]
     print("\n=== SPATIAL GRID CONVERGENCE N=64^3 vs N=128^3 (Np=64^3, a120, sig=0, m0) ===")
     grid_conv = []
@@ -197,11 +286,11 @@ def main():
         grid_conv.append({"k_over_kNL": kt, "D2_N64": d64, "D2_N128": d128, "Om_N64": o64, "Om_N128": o128, "Om_rel_diff_pct": 100.0*(o128-o64)/o128})
 
     # -------------------------------------------------------------------------
-    # 3. Paired Flagship N=128^3 & 3-Seed N=64^3 Comparisons (Addresses Point #2)
+    # 3. Paired Flagship Monochromatic N=128^3 (extended-mass now in rev3_paired_n64)
     # -------------------------------------------------------------------------
-    print("\n=== PAIRED FLAGSHIP N=128^3 (a_ratio=260, kUV/kNL=15.07) A/B/C/D COMPARISONS ===")
+    print("\n=== PAIRED FLAGSHIP MONOCHROMATIC N=128^3 (a_ratio=260, kUV/kNL=15.07, retained rev1) ===")
     paired_stats = {}
-    for sig_s in ["0.00", "0.05", "0.20"]:
+    for sig_s in ["0.00"]:
         k0 = f"pm_N128_a260_sig{sig_s}_m0_s1001_dt1.00"
         k1 = f"pm_N128_a260_sig{sig_s}_m1_s1001_dt1.00"
         k2 = f"pm_N128_a260_sig{sig_s}_m2_s1001_dt1.00"
@@ -289,8 +378,8 @@ def main():
             rh3d_all.append(r)
             print(f"  delta={r['delta_pbh']:5.2f} | max_dr={r['max_dr_nl']:6.2f} v_max={r['max_v_nl']:.3f} | A1_nl={r['A1_3d_nl']:.4f} (cal_rat={r['ratio_A1_3d_cal']:.3f}) | vort_KE={100*r['vort_ke_frac']:.2f}% | OmGW_raw={r['OmGW_3d_nl_over_lin']:.4e} OmGW_cal={r['OmGW_3d_cal_nl_over_lin']:.4e} (A1^4={r['A1_4th_power_cal']:.4e})")
 
-    with open(os.path.join(DATA_DIR, "radhydro_3d_tt_shock_damping.csv"), "w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=list(rh3d_all[0].keys()))
+    with open(os.path.join(DATA_DIR, "radhydro_3d_tt_shock_damping.csv"), "w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(rh3d_all[0].keys()), lineterminator="\n")
         w.writeheader()
         w.writerows(rh3d_all)
 
@@ -376,42 +465,43 @@ def main():
     _, f128_0 = pm_runs["pm_N128_a260_sig0.00_m0_s1001_dt1.00"]
     _, f128_1 = pm_runs["pm_N128_a260_sig0.00_m1_s1001_dt1.00"]
     _, f128_2 = pm_runs["pm_N128_a260_sig0.00_m2_s1001_dt1.00"]
-    _, f128_3 = pm_runs["pm_N128_a260_sig0.00_m3_s1001_dt1.00"]
-    _, f128_s05 = pm_runs["pm_N128_a260_sig0.05_m0_s1001_dt1.00"]
-    _, f128_s20 = pm_runs["pm_N128_a260_sig0.20_m0_s1001_dt1.00"]
+    _, r3_64_s05 = rev3_runs["pm_N64_a120_sig0.05_m0_s1001_dt0.50"]
+    _, r3_64_s20 = rev3_runs["pm_N64_a120_sig0.20_m0_s1001_dt0.50"]
     x128 = f128_0["k_over_kNL"]
     m_v = (x128 >= 0.9) & (x128 <= 16.0)
+    x64_r3 = r3_64_s05["k_over_kNL"]
+    m_r3 = (x64_r3 >= 0.9) & (x64_r3 <= 9.2)
 
     # Panel A: Nonlinear Density Power Spectrum Delta_delta^2(k)
     ax = axes[0]
-    ax.loglog(x128[m_v], f128_2["Delta2_dm_evap"][m_v], "k--", lw=1.6, label=r"Linear $(k/k_{\mathrm{NL}})^3$")
-    ax.loglog(x128[m_v], f128_1["Delta2_dm_evap"][m_v], "-.", color="#ff7f0e", lw=2.0, label=r"Static-halo $M_{\mathrm{grav}}=M_0$ ($m_1$)")
-    ax.loglog(x128[m_v], f128_0["Delta2_dm_evap"][m_v], "-", color="#1f77b4", lw=2.3, label=r"Full dynamical evap. ($m_0$, $\sigma_M=0$)")
-    ax.loglog(x128[m_v], f128_s05["Delta2_dm_evap"][m_v], ":", color="#2ca02c", lw=1.8, label=r"Dynamical ($\sigma_M=0.05$)")
-    ax.loglog(x128[m_v], f128_s20["Delta2_dm_evap"][m_v], ":", color="#d62728", lw=1.8, label=r"Dynamical ($\sigma_M=0.20$)")
+    ax.loglog(x128[m_v], f128_2["Delta2_dm_evap"][m_v], "k--", lw=1.6, label=r"Linear mono $(k/k_{\mathrm{NL}})^3$")
+    ax.loglog(x128[m_v], f128_1["Delta2_dm_evap"][m_v], "-.", color="#009E73", lw=2.0, label=r"Static-halo $M_{\mathrm{grav}}=M_0$ ($N=128^3$)")
+    ax.loglog(x128[m_v], f128_0["Delta2_dm_evap"][m_v], "-", color="#0072BD", lw=2.3, label=r"Full dyn. mono ($N=128^3, \sigma_M=0$)")
+    ax.loglog(x64_r3[m_r3], r3_64_s05["Delta2_dm_evap"][m_r3], ":", color="#2ca02c", lw=2.0, label=r"Rev-3 dyn. ($N=64^3, \sigma_M=0.05$)")
+    ax.loglog(x64_r3[m_r3], r3_64_s20["Delta2_dm_evap"][m_r3], ":", color="#D95319", lw=2.0, label=r"Rev-3 dyn. ($N=64^3, \sigma_M=0.20$)")
     ax.axvline(1.0, color="gray", ls=":", lw=1.0)
     ax.axvline(15.07, color="purple", ls=":", lw=1.0)
     ax.set_xlabel(r"Comoving wavenumber $k / k_{\mathrm{NL}}$")
     ax.set_ylabel(r"Dimensionless density power $\Delta_\delta^2(k)$")
     ax.grid(alpha=0.25, which="both")
-    ax.legend(fontsize=7.4, loc="upper left", frameon=True)
-    ax.set_title("(a) Nonlinear Clustering ($N=128^3$)", fontsize=10.5)
+    ax.legend(fontsize=7.0, loc="upper left", frameon=True)
+    ax.set_title(r"(a) Nonlinear Clustering ($N=128^3$ & Rev-3 $64^3$)", fontsize=10.0)
 
-    # Panel B: Complete N=128^3 Flagship GW Spectra + Early/Late Superposition
+    # Panel B: Monochromatic N=128^3 + Converged Post-Snap Rev-3 N=64^3 Extended-Mass GW Spectra
     ax = axes[1]
-    ax.loglog(x128[m_v], f128_2["Omega_GW_tot"][m_v], "k--", lw=1.5, label=r"Linear control ($m_2$, $\sigma_M=0$)")
-    ax.loglog(x128[m_v], f128_1["Omega_GW_tot"][m_v], "-.", color="#ff7f0e", lw=2.0, label=r"Static-halo $M_{\mathrm{grav}}=M_0$ ($m_1$)")
-    ax.loglog(x128[m_v], f128_0["Omega_GW_tot"][m_v], "-", color="#1f77b4", lw=2.4, label=r"Full dynamical ($m_0$, $\sigma_M=0$)")
-    ax.loglog(x128[m_v], f128_s05["Omega_GW_tot"][m_v], "-", color="#2ca02c", lw=2.0, label=r"Full dynamical ($\sigma_M=0.05$)")
-    ax.loglog(x128[m_v], f128_s20["Omega_GW_tot"][m_v], "-", color="#d62728", lw=2.0, label=r"Full dynamical ($\sigma_M=0.20$)")
-    ax.loglog(x128[m_v], f128_0["Omega_GW_early_fin"][m_v], ":", color="#9467bd", lw=2.0, label=r"Propagated early mode $\Omega_{\mathrm{early}}(\eta_{\mathrm{fin}})$")
+    ax.loglog(x128[m_v], f128_2["Omega_GW_tot"][m_v], "k--", lw=1.5, label=r"Linear mono ($m_2, N=128^3$)")
+    ax.loglog(x128[m_v], f128_1["Omega_GW_tot"][m_v], "-.", color="#009E73", lw=2.0, label=r"Static-halo mono ($m_1, N=128^3$)")
+    ax.loglog(x128[m_v], f128_0["Omega_GW_tot"][m_v], "-", color="#0072BD", lw=2.4, label=r"Dyn. mono ($m_0, N=128^3, \sigma_M=0$)")
+    ax.loglog(x64_r3[m_r3], r3_64_s05["Omega_GW_tot"][m_r3], "-", color="#2ca02c", lw=2.1, label=r"Rev-3 dyn. ($N=64^3, \sigma_M=0.05$)")
+    ax.loglog(x64_r3[m_r3], r3_64_s20["Omega_GW_tot"][m_r3], "-", color="#D95319", lw=2.1, label=r"Rev-3 dyn. ($N=64^3, \sigma_M=0.20$)")
+    ax.loglog(x64_r3[m_r3], r3_64_s05["Omega_GW_early_fin"][m_r3], ":", color="#9467bd", lw=1.9, label=r"Rev-3 early ($\sigma_M=0.05$, sub-dom.)")
     ax.axvline(1.0, color="gray", ls=":", lw=1.0)
     ax.set_xlabel(r"Comoving wavenumber $k / k_{\mathrm{NL}}$")
     ax.set_ylabel(r"GW energy density $\Omega_{\mathrm{GW}}(k)$ (sim. norm.)")
-    ax.set_ylim(2e-11, 5e-1)
+    ax.set_ylim(1e-14, 5e-1)
     ax.grid(alpha=0.25, which="both")
-    ax.legend(fontsize=7.0, loc="center left", bbox_to_anchor=(0.01, 0.43), frameon=True, framealpha=0.95)
-    ax.set_title("(b) Complete $N=128^3$ GW Spectra", fontsize=10.5)
+    ax.legend(fontsize=6.7, loc="center left", bbox_to_anchor=(0.01, 0.36), frameon=True, framealpha=0.95)
+    ax.set_title("(b) Monochromatic & Rev-3 Ext.-Mass GW", fontsize=10.0)
 
     # Panel C: 3D Relativistic Rad-Hydro + Exact 3D TT GW vs 1D Slab Shock Damping
     ax = axes[2]
@@ -457,21 +547,32 @@ def main():
     # -------------------------------------------------------------------------
     fig, axes = plt.subplots(1, 3, figsize=(15.2, 4.5))
 
-    # Panel A: Time-step convergence ratio Omega(dt) / Omega(dt_finest)
+    # Panel A: Time-step convergence ratio Omega(dt) / Omega(dt_ref) (Rev-3 + retained mono N=128)
     ax = axes[0]
-    x64 = a64_025["k_over_kNL"]
-    m64 = (x64 >= 1.0) & (x64 <= 10.5)
-    ax.plot(x64[m64], a64_100["Omega_GW_tot"][m64] / a64_025["Omega_GW_tot"][m64], "o-", color="#1f77b4", lw=1.8, ms=4, label=r"$N=64^3$: $\Delta t = 1.00 / 0.25$")
-    ax.plot(x64[m64], a64_050["Omega_GW_tot"][m64] / a64_025["Omega_GW_tot"][m64], "s-", color="#2ca02c", lw=1.8, ms=4, label=r"$N=64^3$: $\Delta t = 0.50 / 0.25$")
+    _, r3_32_05_050 = rev3_runs["pm_N32_a60_sig0.05_m0_s1001_dt0.50"]
+    _, r3_32_05_025 = rev3_runs["pm_N32_a60_sig0.05_m0_s1001_dt0.25"]
+    _, r3_64_00_100 = rev3_runs["pm_N64_a120_sig0.00_m0_s1001_dt1.00"]
+    _, r3_64_00_050 = rev3_runs["pm_N64_a120_sig0.00_m0_s1001_dt0.50"]
+    _, r3_64_05_100 = rev3_runs["pm_N64_a120_sig0.05_m0_s1001_dt1.00"]
+    _, r3_64_05_050 = rev3_runs["pm_N64_a120_sig0.05_m0_s1001_dt0.50"]
+    _, r3_64_20_100 = rev3_runs["pm_N64_a120_sig0.20_m0_s1001_dt1.00"]
+    _, r3_64_20_050 = rev3_runs["pm_N64_a120_sig0.20_m0_s1001_dt0.50"]
+    x32_r3 = r3_32_05_025["k_over_kNL"]
+    m32_c = (x32_r3 >= 1.0) & (x32_r3 <= 5.8)
+    m64_c = (x64_r3 >= 1.0) & (x64_r3 <= 9.2)
     m128_c = (x128 >= 1.0) & (x128 <= 15.5)
-    ax.plot(x128[m128_c], a128_100["Omega_GW_tot"][m128_c] / a128_050["Omega_GW_tot"][m128_c], "^-", color="#d62728", lw=2.0, ms=4.2, label=r"Flagship $N=128^3$: $\Delta t = 1.00 / 0.50$")
+    ax.plot(x32_r3[m32_c], r3_32_05_050["Omega_GW_tot"][m32_c] / r3_32_05_025["Omega_GW_tot"][m32_c], "d-", color="#9467bd", lw=1.7, ms=4.2, label=r"Rev-3 $N=32^3, \sigma_M=0.05$: $0.50/0.25$")
+    ax.plot(x64_r3[m64_c], r3_64_00_100["Omega_GW_tot"][m64_c] / r3_64_00_050["Omega_GW_tot"][m64_c], "o-", color="#0072BD", lw=1.9, ms=4.0, label=r"Rev-3 $N=64^3, \sigma_M=0.00$: $1.00/0.50$")
+    ax.plot(x64_r3[m64_c], r3_64_05_100["Omega_GW_tot"][m64_c] / r3_64_05_050["Omega_GW_tot"][m64_c], "s-", color="#009E73", lw=1.9, ms=4.0, label=r"Rev-3 $N=64^3, \sigma_M=0.05$: $1.00/0.50$")
+    ax.plot(x64_r3[m64_c], r3_64_20_100["Omega_GW_tot"][m64_c] / r3_64_20_050["Omega_GW_tot"][m64_c], "v-", color="#ff7f0e", lw=1.7, ms=3.8, label=r"Rev-3 $N=64^3, \sigma_M=0.20$: $1.00/0.50$")
+    ax.plot(x128[m128_c], a128_100["Omega_GW_tot"][m128_c] / a128_050["Omega_GW_tot"][m128_c], "^--", color="#D95319", lw=1.6, ms=3.8, alpha=0.85, label=r"Legacy $N=128^3, \sigma_M=0$: $1.00/0.50$")
     ax.axhline(1.0, color="k", ls="--", lw=1.1)
-    ax.axhspan(0.93, 1.07, color="gray", alpha=0.14, label=r"$\pm 7\%$ band ($\Delta t=0.50/0.25$)")
+    ax.axhspan(0.93, 1.07, color="gray", alpha=0.14, label=r"$\pm 7\%$ reference band")
     ax.set_xlabel(r"Comoving wavenumber $k / k_{\mathrm{NL}}$")
     ax.set_ylabel(r"Step-size ratio $\Omega_{\mathrm{GW}}(\Delta t) / \Omega_{\mathrm{GW}}(\Delta t_{\mathrm{ref}})$")
-    ax.set_ylim(0.50, 1.12)
+    ax.set_ylim(0.65, 1.08)
     ax.grid(alpha=0.25)
-    ax.legend(fontsize=7.3, loc="lower left", frameon=True, framealpha=0.95)
+    ax.legend(fontsize=6.7, loc="lower left", frameon=True, framealpha=0.95)
     ax.set_title("(a) Time-Step Convergence Audit", fontsize=10.5)
 
     # Panel B: Analytic Expanding-Halo Duhamel Transfer vs 3D PM Dynamical/Static Ratio
@@ -481,9 +582,9 @@ def main():
     t_svir = np.array([r["S_vir_GW_analytic"] for r in eh_tr["rows_core_q0_0"]])
     t_ff = np.array([r["T_GW_ratio"] for r in eh_tr["rows_formfactor_q0_1"]])
     ax.loglog(k_tr, t_svir, "k--", lw=1.5, label=r"Analytic $S_{\mathrm{vir}}^4(k) \propto k^{-9/5}$")
-    ax.loglog(k_tr, t_core, "o-", color="#1f77b4", lw=2.0, ms=4.5, label=r"Exact Duhamel core ($q_0=0$, $n=-1.64$)")
-    ax.loglog(k_tr, t_ff, "s-", color="#9467bd", lw=1.8, ms=4.2, label=r"Duhamel + form factor ($q_0=1$)")
-    ax.loglog(x128[m_v], f128_0["Omega_GW_tot"][m_v] / f128_1["Omega_GW_tot"][m_v], "^-", color="#d62728", lw=2.2, ms=4.2, label=r"3D PM $N=128^3$ $\Omega_{\mathrm{dyn}}/\Omega_{\mathrm{static}}$")
+    ax.loglog(k_tr, t_core, "o-", color="#0072BD", lw=2.0, ms=4.5, label=r"Exact Duhamel core ($q_0=0$, $n=-1.64$)")
+    ax.loglog(k_tr, t_ff, "s:", color="#9467bd", lw=1.5, ms=4.2, label=r"Duhamel $q_0=1$ (oscillatory, no fit)")
+    ax.loglog(x128[m_v], f128_0["Omega_GW_tot"][m_v] / f128_1["Omega_GW_tot"][m_v], "^-", color="#D95319", lw=2.2, ms=4.2, label=r"3D PM $N=128^3$ $\Omega_{\mathrm{dyn}}/\Omega_{\mathrm{static}}$")
     k64_e = [r["k_over_kNL"] for r in ens64["sig_0.00"]]
     r64_e = [r["dyn_over_statM0_mean"] for r in ens64["sig_0.00"]]
     s64_e = [r["dyn_over_statM0_sd"] for r in ens64["sig_0.00"]]
@@ -525,25 +626,32 @@ def main():
     master = {
         "pm_summary_count": len(summary_rows),
         "pm_summary": summary_rows,
+        "rev3_summary_count": len(rev3_summary_rows),
+        "rev3_max_superposition_rel_err": rev3_max_sup,
+        "rev3_summary": rev3_summary_rows,
+        "rev3_paired_N64": rev3_paired_n64,
         "timestep_convergence": dt_conv_rows,
         "grid_convergence": grid_conv,
         "paired_flagship_N128": paired_stats,
+        "paired_flagship_note": "Monochromatic N=128^3 retained from rev1; legacy extended-mass N=128^3 runs removed in Rev-3 and replaced by time-converged rev3_paired_N64.",
         "flagship_N128_2seed": n128_2seed,
         "ensemble_N64_3seed": ens64,
         "radhydro_3d_tt": rh3d_all,
         "expanding_halo_transfer_summary": {
             "b_lin_static_fit": eh_tr["b_lin_static_fit"],
             "slope_T_GW_core_fit": eh_tr["slope_T_GW_core_fit"],
-            "slope_T_GW_formfactor_q0_1_fit": eh_tr["slope_T_GW_formfactor_q0_1_fit"],
+            "T_GW_formfactor_q0_1_min": eh_tr["T_GW_formfactor_q0_1_min"],
+            "T_GW_formfactor_q0_1_max": eh_tr["T_GW_formfactor_q0_1_max"],
+            "formfactor_q0_1_note": eh_tr["formfactor_q0_1_note"],
             "n_UV_static_predicted": eh_tr["n_UV_static_predicted"],
             "n_UV_dyn_core_predicted": eh_tr["n_UV_dyn_core_predicted"],
-            "n_UV_dyn_formfactor_predicted": eh_tr["n_UV_dyn_formfactor_predicted"],
             "analytic_asymptotic_core_slope": eh_tr["analytic_asymptotic_core_slope"],
+            "asymptotic_validity_condition": eh_tr["asymptotic_validity_condition"],
         },
     }
-    with open(os.path.join(DATA_DIR, "pc3782_master_metrics.json"), "w") as f:
+    with open(os.path.join(DATA_DIR, "pc3782_master_metrics.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump(master, f, indent=2)
-    print(f"\nSaved PC-003782 Revision-1 master JSON, CSVs, and 3 PNG+SVG figures to {DATA_DIR} and {ASSET_DIR}.")
+    print(f"\nSaved PC-003782 Revision-3 master JSON, CSVs, and 3 PNG+SVG figures to {DATA_DIR} and {ASSET_DIR}.")
 
 
 if __name__ == "__main__":

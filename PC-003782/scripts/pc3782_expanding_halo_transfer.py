@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Exact Expanding-Halo Duhamel Transfer Function to the Monochromatic Poltergeist SIGW Spectrum
-for OpenRSI Physics Commons PC-003782 (Revision-1).
+for OpenRSI Physics Commons PC-003782 (Revision-3).
 
 Derives and numerically evaluates the exact oscillatory Fourier-Laplace transfer integral
 from an adiabatically expanding virialized PBH cluster M(tau) = M_0 tau^(1/3)
@@ -116,30 +116,33 @@ def main():
         r_ff["k_over_kNL"] = x
         rows_ff.append(r_ff)
 
-    # Fit local UV slope of T_GW_ratio over k/k_NL in [3, 12]
+    # Fit local UV slope of core (q0=0) T_GW_ratio and static control over k/k_NL in [3, 12]
+    # (q0=1 form factor oscillates non-monotonically over 3 decades; report min/max instead of a straight-line fit)
     xs = np.array([r["k_over_kNL"] for r in rows_core if 3.0 <= r["k_over_kNL"] <= 12.0])
     ys_core = np.array([r["T_GW_ratio"] for r in rows_core if 3.0 <= r["k_over_kNL"] <= 12.0])
     ys_ff = np.array([r["T_GW_ratio"] for r in rows_ff if 3.0 <= r["k_over_kNL"] <= 12.0])
     ys_st = np.array([r["I_static"] ** 4 for r in rows_core if 3.0 <= r["k_over_kNL"] <= 12.0])
     slope_T_core = float(np.polyfit(np.log(xs), np.log(ys_core), 1)[0])
-    slope_T_ff = float(np.polyfit(np.log(xs), np.log(ys_ff), 1)[0])
     slope_b_static = float(-0.25 * np.polyfit(np.log(xs), np.log(ys_st), 1)[0])
+    ff_min = float(np.min(ys_ff))
+    ff_max = float(np.max(ys_ff))
 
     # Resulting predicted monochromatic UV slopes with Peebles gamma = 9/5 (static = +19/15 = +1.267):
     n_uv_static = 2.0 * (9.0 / 5.0) - 1.0 - 4.0 * slope_b_static
     n_uv_dyn_core = n_uv_static + slope_T_core
-    n_uv_dyn_ff = n_uv_static + slope_T_ff
 
     out = {
         "kNL_over_keva": kNL_over_keva,
         "c_vir": c_vir,
         "b_lin_static_fit": slope_b_static,
         "slope_T_GW_core_fit": slope_T_core,
-        "slope_T_GW_formfactor_q0_1_fit": slope_T_ff,
+        "T_GW_formfactor_q0_1_min": ff_min,
+        "T_GW_formfactor_q0_1_max": ff_max,
+        "formfactor_q0_1_note": "non-monotonic 3-decade oscillatory suppression; no single power-law fit",
         "n_UV_static_predicted": n_uv_static,
         "n_UV_dyn_core_predicted": n_uv_dyn_core,
-        "n_UV_dyn_formfactor_predicted": n_uv_dyn_ff,
         "analytic_asymptotic_core_slope": -8.0 / 15.0,
+        "asymptotic_validity_condition": "omega_k * tau_fr >> 1",
         "rows_core_q0_0": rows_core,
         "rows_formfactor_q0_1": rows_ff,
     }
@@ -153,11 +156,10 @@ def main():
 
     print("=== Exact Expanding-Halo Duhamel Transfer Benchmark ===")
     print(f"b_lin (static fit)          = {slope_b_static:.4f} (exact 1/3 = 0.3333)")
-    print(f"d ln(T_GW_core) / d ln k    = {slope_T_core:.4f} (analytic -9/5 = -1.8000)")
-    print(f"d ln(T_GW_ff,q0=1) / d ln k = {slope_T_ff:.4f}")
+    print(f"d ln(T_GW_core) / d ln k    = {slope_T_core:.4f} (analytic -9/5 = -1.8000 for omega_k*tau_fr >> 1)")
+    print(f"T_GW_ff (q0=1) range [3,12] = [{ff_min:.4e}, {ff_max:.4e}] (non-monotonic; no power-law fit)")
     print(f"Predicted n_UV (static)     = {n_uv_static:+.4f} (exact +19/15 = +1.2667)")
     print(f"Predicted n_UV (dyn core)   = {n_uv_dyn_core:+.4f} (exact -8/15  = -0.5333)")
-    print(f"Predicted n_UV (dyn q0=1)   = {n_uv_dyn_ff:+.4f}")
     print("\nk/k_NL |   A_0   | Om*tau_fr | S_vir | T_Phi(q=0) | T_GW(q=0) | T_GW(q=1)")
     for rc, rf in zip(rows_core, rows_ff):
         print(f"{rc['k_over_kNL']:6.1f} | {rc['A0']:7.4f} | {rc['omega_tau_fr']:9.2f} | {rc['S_vir_analytic']:5.3f} | {rc['T_Phi_ratio']:10.4f} | {rc['T_GW_ratio']:9.4e} | {rf['T_GW_ratio']:9.4e}")

@@ -1,13 +1,15 @@
 {
   "kNL_over_keva": 40.0,
   "c_vir": 0.35,
-  "b_lin_static_fit": 0.33379732324759526,
-  "slope_T_GW_core_fit": -1.6435376389035865,
-  "slope_T_GW_formfactor_q0_1_fit": -1.7359782630379161,
-  "n_UV_static_predicted": 1.264810707009619,
-  "n_UV_dyn_core_predicted": -0.37872693189396744,
-  "n_UV_dyn_formfactor_predicted": -0.4711675560282971,
+  "b_lin_static_fit": 0.3337973232475956,
+  "slope_T_GW_core_fit": -1.643537638903588,
+  "T_GW_formfactor_q0_1_min": 5.021216717092143e-07,
+  "T_GW_formfactor_q0_1_max": 0.0008404774166995183,
+  "formfactor_q0_1_note": "non-monotonic 3-decade oscillatory suppression; no single power-law fit",
+  "n_UV_static_predicted": 1.2648107070096177,
+  "n_UV_dyn_core_predicted": -0.37872693189397033,
   "analytic_asymptotic_core_slope": -0.5333333333333333,
+  "asymptotic_validity_condition": "omega_k * tau_fr >> 1",
   "rows_core_q0_0": [
     {
       "omega_k": 15.396007178390022,

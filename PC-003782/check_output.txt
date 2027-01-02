@@ -1,5 +1,5 @@
 ================================================================
-PC-003782 Revision-2 Deterministic Verification Suite
+PC-003782 Revision-3 Deterministic Verification Suite
 Root: /mnt/c/Users/廖敬本/Downloads/pc_upload/PC-003782
 ================================================================
 [1/5] Compiling all 4 C++17 solvers (N-body cluster, 3D cosmo PM+GW, 1D & 3D relativistic rad-hydro)...
@@ -17,14 +17,18 @@ KEPLER_TEST_END
   10.0 |  0.0020 |      1.89 | 0.231 |     0.2287 | 2.7379e-03 | 7.7250e-06
   12.0 |  0.0013 |      1.78 | 0.213 |     0.2172 | 2.2259e-03 | 4.9118e-06
   16.0 |  0.0007 |      1.61 | 0.187 |     0.1845 | 1.1578e-03 | 9.4665e-07
-[3/5] Running live 3D cosmological PM+GW (m0 vs static-halo m1) & 3D rad-hydro TT GW smoke tests...
-DONE N=32 Npc=32 a_ratio=60.0 sig=0.00 mode=0 dt_scale=1.00 kUV/kNL=5.67 maxD2=33.2 steps=1263 -> /tmp/pc3782_verify_683/smoke_pm_m0.csv
-DONE N=32 Npc=32 a_ratio=60.0 sig=0.00 mode=1 dt_scale=1.00 kUV/kNL=5.67 maxD2=51.8 steps=1263 -> /tmp/pc3782_verify_683/smoke_pm_m1.csv
+[3/5] Running live 3D PM+GW (mono m0/m1, ext-mass sig=0.05 dt=1.0->0.5, linear m2 quench check) & 3D rad-hydro TT GW smoke tests...
+DONE N=32 Npc=32 a_ratio=60.0 sig=0.00 mode=0 dt_scale=1.00 kUV/kNL=5.67 maxD2=37.8 steps=1860 -> /tmp/pc3782_verify_437/smoke_pm_m0.csv
+DONE N=32 Npc=32 a_ratio=60.0 sig=0.00 mode=1 dt_scale=1.00 kUV/kNL=5.67 maxD2=60.0 steps=1860 -> /tmp/pc3782_verify_437/smoke_pm_m1.csv
+DONE N=32 Npc=32 a_ratio=60.0 sig=0.05 mode=0 dt_scale=1.00 kUV/kNL=5.67 maxD2=34.9 steps=2058 -> /tmp/pc3782_verify_437/smoke_pm_s05_dt1.csv
+DONE N=32 Npc=32 a_ratio=60.0 sig=0.05 mode=0 dt_scale=0.50 kUV/kNL=5.67 maxD2=35.2 steps=4114 -> /tmp/pc3782_verify_437/smoke_pm_s05_dt05.csv
+DONE N=32 Npc=32 a_ratio=60.0 sig=0.05 mode=2 dt_scale=1.00 kUV/kNL=5.67 maxD2=1020.6 steps=2058 -> /tmp/pc3782_verify_437/smoke_pm_s05_m2.csv
 N,delta_pbh,k_over_keva,max_dr_nl,max_v_nl,A1_3d_nl,A1_3d_lin,ratio_A1_3d,vort_ke_frac,OmGW_3d_nl,OmGW_3d_lin,OmGW_3d_nl_over_lin,OmGW_3d_peak_nl_over_lin
 16,0.0100,10.0,0.004776,0.001267,9.323468e-04,1.165776e-03,0.799765,0.000061,1.463920e-14,4.679329e-14,3.128482e-01,3.127474e-01
 16,40.0000,10.0,17.824201,0.928809,2.624997e-01,7.192647e-01,0.364956,0.022888,4.805619e-03,1.076231e-01,4.465230e-02,1.015879e-01
-[4/5] Running quantitative Revision-2 assertions on live outputs & curated datasets...
-PASS: Live 3D PM superposition err=3.35e-09, live dyn/statM0=0.346, live 3D TT shock cal=0.143
-PASS: Analytic Duhamel transfer (fresh==curated <1e-6) b_lin=0.3338, slope=-1.644, n_UV_dyn=-0.379
-PASS: Curated 45-run PM suite, dt=0.50->0.25 O(dt^2) convergence (<7.5%), N=128 dyn/statM0(15kNL)=0.1298, 3D TT cal=0.0798
-[5/5] PC-003782 Revision-2 VERIFICATION PASSED (EXIT 0)
+[4/5] Running quantitative Revision-3 assertions on live outputs & curated datasets...
+PASS: Live 3D PM superposition err=6.98e-09, live dyn/statM0=0.268, live 3D TT shock cal=0.143
+PASS: Live Rev-3 N=32 sig=0.05 dt=1->0.5 tot_drift=5.33%, early_drift=0.39%, linear m=2 max early/tot=0.0040
+PASS: Analytic Duhamel transfer (fresh==curated <1e-6) b_lin=0.3338, slope=-1.644, n_UV_dyn=-0.379, q0=1 range=[5.02e-07, 8.40e-04]
+PASS: Curated 23 Rev-3 + 45 retained PM runs, max_sup_err=7.41e-09, N=128 dyn/statM0(15kNL)=0.1298, 3D TT cal=0.0798
+[5/5] PC-003782 Revision-3 VERIFICATION PASSED (EXIT 0)
