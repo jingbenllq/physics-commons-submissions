@@ -11,8 +11,7 @@ import os
 import subprocess
 import numpy as np
 
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BIN = os.environ.get("PC3782_NBODY_BIN", os.path.join(BASE_DIR, "build", "nbody_cluster_evap"))
+BIN = os.environ.get("PC3782_NBODY_BIN", os.path.join(os.path.dirname(os.path.abspath(__file__)), "nbody_cluster_evap"))
 
 
 def build_jobs():
@@ -159,7 +158,7 @@ def analyze_trajectory(job, meta, rows):
 def main():
     idx = int(os.environ.get("VMPARALLEL_INSTANCE_INDEX", "0"))
     tot = int(os.environ.get("VMPARALLEL_TOTAL_INSTANCES", "1"))
-    out_dir = os.environ.get("VMPARALLEL_INSTANCE_DIR", os.path.join(BASE_DIR, "shards", "cluster_shards"))
+    out_dir = os.environ.get("VMPARALLEL_INSTANCE_DIR", os.environ.get("PC3782_CLUSTER_SHARD_DIR", "cluster_shards"))
     os.makedirs(out_dir, exist_ok=True)
 
     jobs = build_jobs()

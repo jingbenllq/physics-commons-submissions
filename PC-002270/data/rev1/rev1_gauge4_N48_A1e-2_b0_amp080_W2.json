@@ -1,0 +1,11 @@
+{
+  "mode": "gauge4", "N": 48, "seed": 2026, "A_zeta": 0.01, "sigma_k": 0.3, "beta_usr": 0, "gauge_amp": 0.8,
+  "windows": [
+    {"window": "W2_Late_FreeRad", "eta_mid": 55.2, "a_mid": 55.2, "gauges": [
+      {"gauge": "G1_Newtonian", "pk_geod_disp": 2.045083961e-05, "pk_base_ref": 2.055352262e-05, "pk_rel_vs_ref_pct": -0.4995883621, "pk_misfit": 0.01476963406, "pk_slicenorm_ratio": 0.9950041164, "pk_naive_K_ratio": 1.001611479},
+      {"gauge": "G2_Synchronous_Tilt", "pk_geod_disp": 2.04508789e-05, "pk_base_ref": 2.055352262e-05, "pk_rel_vs_ref_pct": -0.4993971758, "pk_misfit": 0.01573759338, "pk_slicenorm_ratio": 0.9945843005, "pk_naive_K_ratio": 1.002965},
+      {"gauge": "G3_Comoving_Tilted", "pk_geod_disp": 2.067485615e-05, "pk_base_ref": 2.055352262e-05, "pk_rel_vs_ref_pct": 0.5903296205, "pk_misfit": 0.08608104102, "pk_slicenorm_ratio": 1.00546025, "pk_naive_K_ratio": 1.585171552},
+      {"gauge": "G4_Nonlinear_Warped", "pk_geod_disp": 2.057256949e-05, "pk_base_ref": 2.055352262e-05, "pk_rel_vs_ref_pct": 0.09266964584, "pk_misfit": 0.02530574514, "pk_slicenorm_ratio": 1.000895426, "pk_naive_K_ratio": 6.651307978}
+    ]}
+  ]
+}

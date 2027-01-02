@@ -7,8 +7,7 @@ Workers 0..7 each get 1 flagship N=128 run; Workers 8..15 share the 30 N=64 mult
 import os
 import subprocess
 
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BIN = os.environ.get("PC3782_PM_BIN", os.path.join(BASE_DIR, "build", "pc3782_cosmo_pm_gw"))
+BIN = os.environ.get("PC3782_PM_BIN", os.path.join(os.path.dirname(os.path.abspath(__file__)), "pc3782_cosmo_pm_gw"))
 
 
 def build_worker_plan():
@@ -51,7 +50,7 @@ def build_worker_plan():
 def main():
     idx = int(os.environ.get("VMPARALLEL_INSTANCE_INDEX", "0"))
     tot = int(os.environ.get("VMPARALLEL_TOTAL_INSTANCES", "1"))
-    out_dir = os.environ.get("VMPARALLEL_INSTANCE_DIR", os.path.join(BASE_DIR, "shards", "pm_shards"))
+    out_dir = os.environ.get("VMPARALLEL_INSTANCE_DIR", os.environ.get("PC3782_PM_SHARD_DIR", "pm_shards"))
     os.makedirs(out_dir, exist_ok=True)
 
     big_jobs, small_jobs = build_worker_plan()

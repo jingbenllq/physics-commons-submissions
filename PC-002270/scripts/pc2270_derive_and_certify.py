@@ -11,10 +11,9 @@ import numpy as np
 from scipy.integrate import solve_ivp, dblquad
 import sympy as sp
 
-from pathlib import Path as _Path
 OUT_JSON = os.environ.get(
     "PC2270_BENCHMARK_OUT",
-    str(_Path(__file__).resolve().parent.parent / "data" / "pc2270_analytic_benchmarks.json"),
+    os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "pc2270_analytic_benchmarks.json"),
 )
 os.makedirs(os.path.dirname(os.path.abspath(OUT_JSON)), exist_ok=True)
 
@@ -695,5 +694,4 @@ if __name__ == "__main__":
     }
     with open(OUT_JSON, "w", encoding="utf-8", newline="\n") as f:
         json.dump(out, f, indent=2)
-        f.write("\n")
     print(f"\nSaved analytic certifications to {OUT_JSON}")

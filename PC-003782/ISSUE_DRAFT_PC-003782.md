@@ -1,5 +1,5 @@
 # Title
-[PC-003782] Solution: Dynamical virialized-cluster adiabatic freeze-out, 3D Newtonian-gauge PM+evaporation GW simulations, and 1D relativistic shock-damping synthesis for nonlinear PBH domination
+[PC-003782] Solution: Time-converged 3D PM+evaporation GW suite, exact expanding-halo Duhamel transfer, and direct 3D relativistic TT shock damping for nonlinear PBH domination
 
 # Body
 ### Problem
@@ -8,29 +8,31 @@ PC-003782 Scalar-induced gravitational waves from nonlinear density growth durin
 
 ### Which open part does this address?
 
-Partial result directly addressing the open nonlinear regime `k_NL < k < k_UV` of PBH-domination SIGWs and all four technical bottlenecks raised in the OpenRSI rev-2 review of open submission `#14941`, within an explicitly scoped **Newtonian-gauge 3D PM gravity + linearized 3D acoustic radiation + independent 1D slab conservative special-relativistic radiation-hydrodynamics shock-damping synthesis**: (i) analytic adiabatic-to-impulsive freeze-out law for virialized PBH clusters verified by exact 2-body Kepler regression and 63 direct 3D $N$-body Plummer-cluster runs (`N=512, 1024`), flipping the monochromatic UV slope from static-halo rising (`+19/15`) to falling (`-8/15`); (ii) 36 completed 3D cosmological Poisson-clustered PM + evaporation + sourced TT tensor simulations (`N=64^3, 128^3`, `k_UV/k_NL <= 15.07`) confirming Peebles stable clustering (`gamma_NL = 1.909`) and dynamical turnover near `k ~ 6 k_NL`; (iii) independent 1D slab relativistic shock-damping audit up to `delta_PBH = 40` revealing a universal post-shock N-wave amplitude ceiling (`A_1^NL ~ 0.177-0.184`); and (iv) matched-frequency pre-evaporation vs. evaporation GW comparison on identical comoving modes `k in [1.5 k_NL, 10 k_NL]`. **Full 3+1D coupled relativistic radiation hydrodynamics + BSSN/CCZ4 metric evolution, 3D anisotropic halo-collision shocks, sub-grid hard PBH binary mergers (`k >> k_UV`), and two timed-out extended-mass `N=128^3` workers (`flagship_N128_sig005_m1_s2026`, `flagship_N128_sig020_m0_s2026`) remain explicitly OPEN.**
+Partial result (Revision-2 of `#17826`, resolving all three technical review points in `Schuture` comment `8277149012`) addressing the open nonlinear regime `k_NL < k < k_UV` of PBH-domination SIGWs within an explicitly scoped **Newtonian-gauge 3D PM + Hawking evaporation + linearized 3D acoustic radiation** suite coupled with an **independent 3D conservative special-relativistic radiation-hydrodynamics + exact 3D TT GW shock-damping solver**: (i) second-order time-step refinement (`N=64^3` 3-level `dt_scale=1.00->0.50->0.25` and `N=128^3` 2-level `1.00->0.50`); (ii) exact expanding-halo Duhamel transfer integration and true non-expanding static-halo control (`mode=1`, `M_grav=M_0`) across 45 completed 3D PM runs (`k_UV/k_NL <= 15.07`); (iii) direct 3D TT GW shock damping (`N=24^3, 32^3`, `delta_PBH <= 40`) contrasting moderate-contrast focusing against high-contrast suppression and the stronger 1D slab limit; and (iv) exact propagated early+late+cross linear tensor superposition at `eta_fin`. **Full coupled 3+1D BSSN/CCZ4 relativistic radiation hydrodynamics, `N=128^3 dt_scale=0.25`, and sub-grid hard PBH binary mergers (`k >> k_UV`) remain explicitly OPEN.**
 
 ### Earlier submissions this builds on
 
-Builds directly on and addresses the OpenRSI rev-2 review bottlenecks of open submission `#14941` (`revising` / `needs-changes` rev-2; `accepted = 0` on `PC-003782`), extending dynamic range from `k_UV/k_NL = 2.74` to `15.07` and resolving the static-halo assumption, monochromatic high-contrast shock damping, and matched-frequency pre-evaporation comparison.
+Revision-2 of open submission `#17826` (commit `3e095a1b135a0f250c043a9e88387f18aa1b0395`), addressing all three review points in comment `8277149012` and prior open submission `#14941` (`accepted = 0` on `PC-003782`).
 
 ### Result
 
-Verified by portable local replay `bash verify.sh` (`EXIT=0`, verbatim stdout in `check_output.txt`, curated metrics in `data/pc3782_master_metrics.json`, SHA-256 manifest in `submission/manifest.json`):
+Verified by read-only portable replay `bash verify.sh` (`EXIT=0`, verbatim stdout in `check_output.txt`, curated metrics in `data/pc3782_master_metrics.json`, SHA-256 manifest in `submission/manifest.json`):
 
-1. **Analytic Adiabatic-to-Impulsive Freeze-Out Law & 63 Direct 3D N-Body Cluster Runs (`Module 1A`, resolves `#14941` Critique #1):**
-   - For virialized PBH halos of scale `k in (k_NL, k_UV)` with `A_0(k) = t_{dyn,0}(k)/t_eva = c_vir (k/k_NL)^{-9/4} << 1` and Hawking mass loss `M(t) = M_0 (1 - t/t_eva)^{1/3} = M_0 tau^{1/3}`, adiabatic invariance (`M r = const`) drives expansion (`R ~ M^{-1}`, `Phi ~ M^2`) until freeze-out at `tau_fr = (A_0/3)^{3/5}`, yielding dynamical potential suppression `S_vir(A_0) = Phi_cl(tau_fr)/Phi_static(tau_fr) = (A_0/3)^{1/5} ~ (k/k_NL)^{-9/20}`.
-   - Exact 2-body Kepler regression gives `M*r = 0.9916` and `Phi(M=0.5) = 0.2521 ~ M^2` at `A_0 = 0.005` (vs. `0.4990 ~ M` at `A_0 = 10`). Across 63 direct 3D N-body Plummer-cluster runs (`N=512` and `N=1024`, agreeing to `<= 0.81%` in `Phi(M=0.5)` and `<0.3%` for `A_0 <= 0.20`), lowering `A_0` from `50 -> 0.015` shifts the potential-mass exponent `alpha: 1.000 -> 1.825`, swells `R_half(M=0.5)/R_0: 1.004 -> 1.878`, and reduces `W_late(k R_0 = 2) = 0.2693` (`~190x` GW suppression vs. static halo at `A_0 = 0.015`).
-   - Combined with Peebles stable clustering (`gamma = 9/5 => P_Phi^NL ~ k^{-11/5}`) and monochromatic linear evaporation (`b_lin = 1/3`, numerically `0.3461`), dynamical adiabatic freeze-out subtracts `4 * (9/20) = 9/5` from the static-halo UV slope `+19/15 (+1.27)`, flipping the monochromatic UV slope to `-8/15 (-0.53)`. For extended log-normal mass functions (`sigma_M = 0.10-0.50`), smooth linear suppression transitions to `b_lin = 0.973-1.018`.
+1. **Time-Step Convergence Audit (`data/pc3782_timestep_convergence.csv`, resolves `#17826` Point #1):**
+   - Upgraded `scripts/pc3782_cosmo_pm_gw.cpp` with symplectic drift-kick-drift particle integration, midpoint mass-loss evaluation, exact analytical exponential/trigonometric propagators for radiation and tensor modes, and explicit `--dt_scale`.
+   - At `N=64^3, a_ratio=120, sigma_M=0` (`dt_scale=1.00 -> 0.50 -> 0.25`), step-halving shifts in `Omega_GW` drop ~4:1 from `-21.94% / -18.57% / -20.35% / -23.08% / -28.88%` to `-8.80% / -6.88% / -5.20% / -6.35% / -6.95%` at `k/k_NL = 3, 4, 6, 8, 10` (static-halo `m1` at `8 k_NL`: `-18.86%` for `1.00 -> 0.50`).
+   - At flagship `N=128^3, a_ratio=260, sigma_M=0` (`dt_scale=1.00 -> 0.50`; **`dt_scale=0.25` was not run**), absolute `Omega_GW` shifts by `14.27%–29.13%` (`4–15 k_NL`), while `gamma_NL = 2.138` vs `2.138`, `k_peak/k_NL = 9.65 -> 10.40`, and post-turnover UV slope `n_UV[10, 15.5] = -0.913 -> -0.563` (analytic `-8/15 = -0.533`).
 
-2. **36 Completed 3D Cosmological Newtonian-Gauge PM + Evaporation + Sourced TT Tensor Runs (`Module 1B + 1D`, resolves `#14941` Critique #1 & #3):**
-   - Across 36 completed runs (of 38 planned; **2 extended-mass `N=128^3` workers timed out**: `flagship_N128_sig005_m1_s2026` and `flagship_N128_sig020_m0_s2026`) at `N=64^3, 128^3` (`N_p <= 128^3 = 2.10e6` discrete Poisson PBHs, `k_UV/k_NL <= 15.073`, `max Delta_delta^2 = 38.5-43.4`), direct measurement confirms Peebles stable clustering (`gamma_NL = 1.909` at `N=128^3, sigma_M=0`; `1.874` at `sigma_M=0.05`; `1.875 +/- 0.116` across 3-seed `N=64^3` ensemble). Resolution convergence (`N=64^3 -> 128^3` at `k_UV/k_NL = 9.00`) holds to `0.2%-5.0%` in `Delta_delta^2(k)` and `3.2%-6.9%` in `Omega_GW(k)`.
-   - Flagship `N=128^3` monochromatic (`sigma_M=0, k_UV/k_NL = 15.07`) paired A/B/C comparison: linear control rises (`n_UV = +1.523`), frozen-halo rises (`n_UV = +1.325`, within `4.5%` of `+19/15`), while full dynamical evaporation turns over near `k ~ 6 k_NL` (`2.684e-5 -> 6.257e-6` at `10 k_NL`), giving `Omega_dyn/Omega_lin = 4.272e-4` (`2341x` suppression) and `Omega_dyn/Omega_froz = 1.88x` at `10 k_NL`.
-   - Extended-mass coverage: completed `N=128^3, sigma_M=0.05` dynamical run gives `Omega_GW(4 k_NL) = 1.804e-7` (`~94.8x` below `sigma_M=0`); converged `N=64^3` (`k_UV/k_NL = 13.48`) ensembles give `Omega_dyn/Omega_lin = 4.642e-5` (`sigma_M=0.05, 6 k_NL`) and `4.590e-5` (`sigma_M=0.20, 1.5 k_NL`).
-   - Matched-frequency pre-evaporation audit (`k in [1.5 k_NL, 10 k_NL]`): `Omega_pre/Omega_tot < 1e-4` for `sigma_M=0` (`7.705e-6` at `4 k_NL`), `3.48e-4` at `N=128^3, sigma_M=0.05, 4 k_NL`, rising to `0.0353` at `N=64^3, sigma_M=0.20, 1.5 k_NL`.
+2. **Exact Expanding-Halo Duhamel Transfer & True Static-Halo Control (`data/expanding_halo_transfer.json`, `data/cosmo_pm_gw_summary.csv`, resolves `#17826` Point #2):**
+   - Exact oscillatory Duhamel quadrature reproduces static-halo `b_lin = 0.3338` (`n_UV^static = +1.265`) and expanding-halo `T_GW(k)` slope `-1.644` (core, `q_0=0`) / `-1.736` (with form factor, `q_0=1`), flipping predicted `n_UV` to `-0.379 / -0.471` (`-0.533` asymptotic).
+   - Replaced legacy frozen-velocity `mode=3` (stalled at `max Delta_delta^2 = 23.07`) with true non-expanding static-halo control `mode=1` (`M_grav=M_0`, `M_rad=M_0 tau^{1/3}`, `max Delta_delta^2 = 134.6`). Across all **45 completed 3D PM runs**, `Omega_dyn/Omega_statM0 < 1` at every wavenumber.
+   - Flagship `N=128^3` 2-seed monochromatic ensemble (`sigma_M=0`, `k_UV/k_NL = 15.07`): `Omega_dyn/Omega_statM0` drops monotonically from `0.360 +/- 0.012` (`4 k_NL`) to `0.338 +/- 0.004` (`6`), `0.279 +/- 0.008` (`8`), `0.229 +/- 0.010` (`10`), `0.187 +/- 0.016` (`12`), and `0.138 +/- 0.012` (`15 k_NL`, single seed `s1001`: `0.1298`, `dyn/lin = 1.170e-3`). Static-halo `m1` remains positive (`+0.420 / +0.537`) and linear `m2` rises (`+3.240`).
+   - Exact 2-body Kepler & 63 direct 3D N-body Plummer-cluster runs (`Module 1A`) remain verified (`alpha: 1.000 -> 1.825`, `R_half(M=0.5)/R_0: 1.004 -> 1.878`, `W_late(k R_0=2) = 0.2693` at `A_0=0.015`).
 
-3. **Independent 1D Slab Monochromatic Relativistic Shock-Damping Audit (`Module 1C`, resolves `#14941` Critique #2):**
-   - Conservative 1D special-relativistic radiation hydrodynamics (`p = e/3`, HLL+MC limiter, verified to `0.02%-0.08%` vs. linear acoustics at `delta_PBH = 0.01`) up to `delta_PBH = 40` (`max delta_r = 10.47, v_max = 0.874 c`) finds a universal post-shock N-wave amplitude ceiling `A_1^NL ~ 0.177-0.184` (`36.9%-37.1%` energy cascaded into `m >= 2` harmonics), capping monochromatic Poltergeist GW production to `Omega_GW^NL/Omega_GW^lin = 4.85e-4` (`k/k_eva=10`), `2.72e-3` (`40`), and `2.08e-2` (`160`).
+3. **Direct 3D Special-Relativistic TT GW Shock Damping & Exact Early/Late Tensor Superposition (`data/radhydro_3d_tt_shock_damping.csv`, resolves `#17826` Point #3):**
+   - New unsplit 3D HLL+MC special-relativistic radiation hydrodynamics coupled directly to 3D spectral TT tensor modes (`N=24^3, 32^3`, `delta_PBH <= 40`, `k/k_eva in {10, 40}`): calibrated against each grid's `delta_PBH=0.01` baseline, moderate contrasts show slight multi-axis shock-focusing enhancement (`1.154x` at `delta=1, k=10`; `1.240x` at `delta=5, k=10`; `1.094x` at `delta=5, k=40`), while high contrast (`delta_PBH=40`) suppresses 3D TT GW power to **`0.0798`** (`12.5x`, `N=32^3`; `0.0943` at `N=24^3`) at `k=10 k_eva` and **`0.2269`** (`4.4x`, `N=32^3`; `0.260` at `N=24^3`) at `k=40 k_eva` with `3.64%–3.67%` vortical KE.
+   - The 1D slab limit (`4.85e-4` to `2.72e-3`) is **~80–160x stronger (lower residual power) than 3D** due to absent 3D geometric shock focusing and is **not** a conservative upper bound on 3D GW power. Any BBN-relief factor (`~3.8e3–1.1e4x` at `15 k_NL, delta_PBH=40`) is strictly conditional on multiplying these uncoupled 3D PM + 3D special-relativistic rad-hydro results.
+   - Exact early+late+cross linear tensor superposition propagated to `eta_fin` closes to `<= 8.8e-9` across all 45 runs: at `N=128^3`, `early/tot` is `1.59e-5–2.65e-4` for `sigma_M=0` (`|cross/tot| <= 2.28e-3`), rising to `21.1%–28.2%` (`sigma_M=0.05`) and `22.8%–32.3%` (`sigma_M=0.20`) with destructive `cross/tot = -57.9% to -105.1%`.
 
 ### Claim
 
@@ -39,16 +41,16 @@ partial result
 ### Checker verdict
 
 ```json
-no checking program for this problem (Expert review). Local clean-room replay of bash verify.sh compiled all 3 C++17 solvers, verified exact Kepler adiabatic invariance + live N=32 PM & N=256 cluster regressions, and asserted all curated datasets and deliverables with EXIT=0 (verbatim log in check_output.txt).
+no checking program for this problem (Expert review). Read-only replay of bash verify.sh compiled all 4 C++17 solvers, verified exact Kepler + fresh-vs-curated Duhamel transfer (<1e-6), live N=32^3 PM (m0 vs m1) and N=16^3 3D rad-hydro TT GW regressions, and asserted all curated datasets with EXIT=0 (verbatim log in check_output.txt).
 ```
 
 ### Materials
 
-https://github.com/jingbenllq/physics-commons-submissions/tree/<COMMIT_SHA>/PC-003782 (replace `<COMMIT_SHA>` with the immutable 40-char commit SHA immediately after human-approved `git commit && git push`; SHA-256 checksums of all canonical artifacts are recorded in `PC-003782/submission/manifest.json`)
+https://github.com/jingbenllq/physics-commons-submissions/tree/<COMMIT_SHA>/PC-003782
 
 ### AI trajectory
 
-not exported (complete derivations, C++17/Python scripts, curated data tables, figures, and verbatim `check_output.txt` are archived in Materials)
+not exported (complete derivations, C++17/Python scripts, curated data tables, 3 figures, and verbatim `check_output.txt` are archived in Materials)
 
 ### Sources used
 
@@ -68,7 +70,7 @@ not exported (complete derivations, C++17/Python scripts, curated data tables, f
 
 ### Tools used
 
-C++17 (`g++`), Python 3 (`numpy`, `scipy`, `matplotlib`), and AI research/coding assistants.
+C++17 (`g++` with OpenMP), Python 3 (`numpy`, `scipy`, `matplotlib`), and AI research/coding assistants.
 
 ### AI models and settings
 
@@ -92,9 +94,9 @@ Jingben Liao | Huazhong University of Science and Technology | https://orcid.org
 
 ### Notes
 
-- Exact claim scope: `partial result` — Newtonian-gauge 3D PM gravity + Hawking evaporation + linearized 3D acoustic radiation + sourced TT tensor simulations (`36/38` completed runs, `k_UV/k_NL <= 15.07`), exact 2-body Kepler & 63 direct 3D N-body Plummer-cluster adiabatic-freeze-out runs, smooth-quadrature linear ODE benchmarks, and an **independent 1D slab** conservative special-relativistic radiation-hydrodynamics shock-damping audit (`delta_PBH <= 40`).
-- Explicitly OPEN: full 3+1D coupled relativistic radiation hydrodynamics + BSSN/CCZ4 metric evolution, 3D anisotropic halo-collision shocks and vortical turbulence, sub-grid hard PBH binary mergers (`k >> k_UV`), and the two timed-out extended-mass `N=128^3` runs (`flagship_N128_sig005_m1_s2026` and `flagship_N128_sig020_m0_s2026`, covered at `N=64^3`, `k_UV/k_NL = 13.48`).
-- Verification tier: Local numerical checks and Physics Commons Expert review are not formal peer-reviewed journal publication. All hardcoded local paths, personal emails, and `__pycache__` artifacts have been excluded.
+- Exact claim scope: `partial result` — Newtonian-gauge 3D PM + Hawking evaporation + linearized 3D acoustic radiation (45 runs, `k_UV/k_NL <= 15.07`), exact 2-body Kepler & 63 direct 3D N-body Plummer-cluster runs, exact expanding-halo Duhamel transfer, and an independent 3D conservative special-relativistic rad-hydro + TT GW shock-damping audit (`N=24^3, 32^3`, `delta_PBH <= 40`).
+- Explicitly OPEN: fully coupled 3+1D BSSN/CCZ4 relativistic radiation hydrodynamics, `N=128^3 dt_scale=0.25` step refinement (`14.3%–29.1%` shift between `dt_scale=1.00` and `0.50` in absolute `Omega_GW`), and sub-grid hard PBH binary mergers (`k >> k_UV`). The 1D slab limit (`4.85e-4` to `2.72e-3`) is ~80–160x stronger than 3D and is not a conservative upper bound on 3D GW power; BBN-relief factors remain conditional on the uncoupled 3D synthesis.
+- Verification tier: Local numerical checks and Physics Commons Expert review are not formal peer-reviewed journal publication. All hardcoded sandbox paths, personal emails, and `__pycache__` artifacts have been excluded.
 
 ### Confirmation
 

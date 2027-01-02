@@ -12,8 +12,10 @@ import os
 import numpy as np
 from scipy.integrate import solve_ivp
 
-from pathlib import Path as _Path
-OUT_DIR = str(_Path(__file__).resolve().parent.parent / "data")
+OUT_DIR = os.environ.get(
+    "PC3782_DATA_DIR",
+    os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data"),
+)
 os.makedirs(OUT_DIR, exist_ok=True)
 
 

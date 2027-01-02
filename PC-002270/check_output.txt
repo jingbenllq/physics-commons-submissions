@@ -1,16 +1,21 @@
 ================================================================
-PC-002270 Portable Deterministic Verification Suite
+PC-002270 Revision-2 Deterministic Verification Suite
+Root: /mnt/c/Users/廖敬本/Downloads/pc_upload/PC-002270
 ================================================================
-[1/3] Running symbolic GR certification, collinear resonance & Kohri-Terada benchmarks...
-[2/3] Compiling 3D relativistic solver & running live N=24^3 weak-field (anti) + 4th-order (pert4) checks...
-ANTI [26.6s] N=24 seed=2026 A=1e-05 sig=0.30 beta=0.00 eta=60 | d_max=0.052 v_max=0.012 ham=4.64e-06 | dTot=-0.043% dPk=-0.029% (Weyl=-0.540%, odd=+/-0.06%) dUV=-0.59%
-PERT4 [53.9s] N=24 seed=2026 A=0.003 sig=0.30 beta=0.00 eta=60 | Peak: R23=+1.07% R33=+7.65% R24=-5.36% Net4=+2.29% | Tot: R33=+6.99% R24=-4.33% Net4=+2.67% | UV: R33=+69.26% R24=-7.56% Net4=+61.71%
-[3/3] Running quantitative assertions on live verification & curated datasets...
-PASS: 6 SymPy GR residuals == 0 & both collinear resonance branches (|u +/- v| = 1) verified
-PASS: Live N=24^3 weak-field anti check (eta=60): dPk=-0.0287%, dTot=-0.0430%, ham=4.64e-06
-PASS: Live N=24^3 pert4 check (eta=60): pk_R33=+7.65%, pk_R24=-5.36% (eta=20: -2.78%), uv_Rnet4=+61.71%
-PASS: Curated 17-run USR grid (clip_frac == 0), N=48^3->64^3 convergence (0.225 pp), 5-seed ensemble (-6.925% +/- 0.972%), & Pade surrogate (RMSE=0.440 pp) verified
-PASS: All 16 required deliverables verified non-empty.
-================================================================
-PC-002270 VERIFICATION PASSED (EXIT 0)
-================================================================
+[1/5] Running symbolic GR certification, collinear resonance & Kohri-Terada benchmarks...
+[2/5] Compiling 3D relativistic solver & running live N=24^3 anti, antithetic pert4, & 4D gauge4 checks...
+ANTI [21.2s] N=24 seed=2026 A=1e-05 sig=0.30 beta=0.00 eta=60 | d_max=0.052 v_max=0.012 ham=4.64e-06 | dTot=-0.043% dPk=-0.029% (Weyl=-0.540%, odd=+/-0.06%) dUV=-0.59%
+PERT4 [65.7s] N=24 seed=2026 A=0.003 sig=0.30 beta=0.00 e1=0.075 eta=60 | Peak: R23=+0.00%(raw=+1.06%) R33=+7.66% R24=-5.46% Net4=+2.20% | Tot: R33=+7.00% R24=-4.48% Net4=+2.52% | UV: R33=+69.27% R24=-7.28% Net4=+61.99%
+GAUGE4 [W1_Active_Reentry | G1_Newtonian        ] Peak-band Geod=1.4849e-05 (Ref=1.5592e-05, rel=-4.76%) | Misfit=0.123 | SliceNorm=0.95x | Naive_K_TT=1.0x
+GAUGE4 [W1_Active_Reentry | G2_Synchronous_Tilt ] Peak-band Geod=1.4839e-05 (Ref=1.5592e-05, rel=-4.83%) | Misfit=0.123 | SliceNorm=0.95x | Naive_K_TT=1.0x
+GAUGE4 [W1_Active_Reentry | G3_Comoving_Tilted  ] Peak-band Geod=1.5448e-05 (Ref=1.5592e-05, rel=-0.92%) | Misfit=0.159 | SliceNorm=1.00x | Naive_K_TT=1.1x
+GAUGE4 [W1_Active_Reentry | G4_Nonlinear_Warped ] Peak-band Geod=1.5001e-05 (Ref=1.5592e-05, rel=-3.79%) | Misfit=0.129 | SliceNorm=0.96x | Naive_K_TT=1.9x
+GAUGE4 DONE [25.3s] N=32 seed=2026 A=0.01 sig=0.30 beta=0.00 gauge_amp=0.80 -> /tmp/pc2270_verify_731/v32_gauge4.csv
+[3/5] Running quantitative Revision-2 assertions on live outputs & curated datasets...
+PASS: 6 SymPy GR residuals == 0 (fresh==curated <1e-6) & both collinear resonance branches (|u +/- v| = 1) verified
+PASS: Live N=24^3 anti weak-field dPk=-0.0287%, ham=4.64e-06
+PASS: Live N=24^3 antithetic pert4 R23=+0.0000%, R33=+7.66%, R24=-5.46%
+PASS: Live N=32^3 4D gauge4 (W1, known map F) G4 naive_K=1.94x -> Weyl cov rel=-3.79% (G4 vs G1: +1.02%)
+PASS: Curated 32-run grid (14/15 direct_bracketed), eta=240 plateau (drift 4.95%), exact beta=+/-2 antisymmetry, & USR G4 (66.8x -> +4.64%) verified
+[4/5] Cleaning temporary build directory...
+[5/5] PC-002270 Revision-2 VERIFICATION PASSED (EXIT 0)

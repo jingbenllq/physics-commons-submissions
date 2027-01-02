@@ -1,0 +1,11 @@
+{
+  "mode": "pert4", "N": 32, "seed": 2026, "A_zeta": 0.003, "sigma_k": 0.3, "beta_usr": 0, "e1": 0.075, "ham_tol": 1e-10, "max_ham": 10, "c_av": 0, "fixed_dt": 1, "init_iters": 12, "pert_anti": 1,
+  "checkpoints": [
+    {"eta": 20, "pk_R23_pct": 0, "pk_R23_raw_pct": 1.913279123, "pk_R33_pct": 6.328016759, "pk_R24_pct": -5.164173083, "pk_Rnet_pct": 1.163843676, "tot_R23_pct": 0, "tot_R33_pct": 5.380254566, "tot_R24_pct": -4.215171544, "tot_Rnet_pct": 1.165083022, "uv_R23_pct": 0, "uv_R33_pct": 35.48058307, "uv_R24_pct": -16.13505956, "uv_Rnet_pct": 19.34552351},
+    {"eta": 40, "pk_R23_pct": 0, "pk_R23_raw_pct": 1.022801686, "pk_R33_pct": 6.958733999, "pk_R24_pct": -7.40528558, "pk_Rnet_pct": -0.4465515808, "tot_R23_pct": 0, "tot_R33_pct": 6.683304831, "tot_R24_pct": -5.654635661, "tot_Rnet_pct": 1.02866917, "uv_R23_pct": 0, "uv_R33_pct": 72.08276636, "uv_R24_pct": -18.03381202, "uv_Rnet_pct": 54.04895434},
+    {"eta": 60, "pk_R23_pct": 0, "pk_R23_raw_pct": 0.7105412352, "pk_R33_pct": 7.547262739, "pk_R24_pct": -9.715285737, "pk_Rnet_pct": -2.168022998, "tot_R23_pct": 0, "tot_R33_pct": 7.950244718, "tot_R24_pct": -7.606780766, "tot_Rnet_pct": 0.3434639522, "uv_R23_pct": 0, "uv_R33_pct": 102.9181034, "uv_R24_pct": -16.65500927, "uv_Rnet_pct": 86.26309412},
+    {"eta": 80, "pk_R23_pct": 0, "pk_R23_raw_pct": 0.9075929642, "pk_R33_pct": 7.794038817, "pk_R24_pct": -12.20938951, "pk_Rnet_pct": -4.415350691, "tot_R23_pct": 0, "tot_R33_pct": 8.663532801, "tot_R24_pct": -9.063559575, "tot_Rnet_pct": -0.4000267747, "uv_R23_pct": 0, "uv_R33_pct": 127.4175898, "uv_R24_pct": -17.25642133, "uv_Rnet_pct": 110.1611685},
+    {"eta": 100, "pk_R23_pct": 0, "pk_R23_raw_pct": 0.9136800373, "pk_R33_pct": 7.830470483, "pk_R24_pct": -14.3320616, "pk_Rnet_pct": -6.501591122, "tot_R23_pct": 0, "tot_R33_pct": 9.339964575, "tot_R24_pct": -10.32046867, "tot_Rnet_pct": -0.9805040983, "uv_R23_pct": 0, "uv_R33_pct": 148.7827143, "uv_R24_pct": -16.48224274, "uv_Rnet_pct": 132.3004716},
+    {"eta": 120, "pk_R23_pct": 0, "pk_R23_raw_pct": 1.070580336, "pk_R33_pct": 8.029950834, "pk_R24_pct": -16.33265396, "pk_Rnet_pct": -8.302703121, "tot_R23_pct": 0, "tot_R33_pct": 10.02219297, "tot_R24_pct": -11.32302162, "tot_Rnet_pct": -1.300828654, "uv_R23_pct": 0, "uv_R33_pct": 167.0400787, "uv_R24_pct": -16.3194349, "uv_Rnet_pct": 150.7206438}
+  ]
+}

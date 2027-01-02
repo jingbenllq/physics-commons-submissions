@@ -1,0 +1,17 @@
+{
+  "mode": "gauge4", "N": 48, "seed": 2026, "A_zeta": 0.003, "sigma_k": 0.3, "beta_usr": 2, "gauge_amp": 0.8,
+  "windows": [
+    {"window": "W1_Active_Reentry", "eta_mid": 15.2, "a_mid": 15.2, "gauges": [
+      {"gauge": "G1_Newtonian", "pk_geod_disp": 1.219549073e-06, "pk_base_ref": 1.261330926e-06, "pk_rel_vs_ref_pct": -3.312521082, "pk_misfit": 0.1220970237, "pk_slicenorm_ratio": 0.9668747892, "pk_naive_K_ratio": 0.984096419},
+      {"gauge": "G2_Synchronous_Tilt", "pk_geod_disp": 1.218953626e-06, "pk_base_ref": 1.261330926e-06, "pk_rel_vs_ref_pct": -3.359728889, "pk_misfit": 0.1224027962, "pk_slicenorm_ratio": 0.9694812749, "pk_naive_K_ratio": 1.062410177},
+      {"gauge": "G3_Comoving_Tilted", "pk_geod_disp": 1.251158859e-06, "pk_base_ref": 1.261330926e-06, "pk_rel_vs_ref_pct": -0.8064550053, "pk_misfit": 0.1421637114, "pk_slicenorm_ratio": 1.007172769, "pk_naive_K_ratio": 1.908114536},
+      {"gauge": "G4_Nonlinear_Warped", "pk_geod_disp": 1.226379097e-06, "pk_base_ref": 1.261330926e-06, "pk_rel_vs_ref_pct": -2.771027671, "pk_misfit": 0.1249526402, "pk_slicenorm_ratio": 0.9752286566, "pk_naive_K_ratio": 12.67814602}
+    ]},
+    {"window": "W2_Late_FreeRad", "eta_mid": 55.2, "a_mid": 55.2, "gauges": [
+      {"gauge": "G1_Newtonian", "pk_geod_disp": 1.782534249e-06, "pk_base_ref": 1.792751818e-06, "pk_rel_vs_ref_pct": -0.5699377643, "pk_misfit": 0.02138980926, "pk_slicenorm_ratio": 0.9943006224, "pk_naive_K_ratio": 1.006055626},
+      {"gauge": "G2_Synchronous_Tilt", "pk_geod_disp": 1.783861678e-06, "pk_base_ref": 1.792751818e-06, "pk_rel_vs_ref_pct": -0.4958935225, "pk_misfit": 0.02724239474, "pk_slicenorm_ratio": 0.9954585543, "pk_naive_K_ratio": 1.029055299},
+      {"gauge": "G3_Comoving_Tilted", "pk_geod_disp": 1.899874833e-06, "pk_base_ref": 1.792751818e-06, "pk_rel_vs_ref_pct": 5.975339916, "pk_misfit": 0.2688876776, "pk_slicenorm_ratio": 1.060002523, "pk_naive_K_ratio": 7.484364645},
+      {"gauge": "G4_Nonlinear_Warped", "pk_geod_disp": 1.875889347e-06, "pk_base_ref": 1.792751818e-06, "pk_rel_vs_ref_pct": 4.637425454, "pk_misfit": 0.06999028998, "pk_slicenorm_ratio": 1.049302458, "pk_naive_K_ratio": 66.82753565}
+    ]}
+  ]
+}

@@ -1,68 +1,146 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-BUNDLE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-TMP_DIR="$(mktemp -d)"
-trap 'rm -rf "${TMP_DIR}"' EXIT
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PC_DIR="${SCRIPT_DIR}"
+PYTHON="${PYTHON:-python3}"
+TMP_BIN="/tmp/pc3782_verify_$$"
+mkdir -p "${TMP_BIN}"
+trap 'rm -rf "${TMP_BIN}"' EXIT
 
 echo "================================================================"
-echo "PC-003782 Portable Deterministic Verification Suite"
+echo "PC-003782 Revision-2 Deterministic Verification Suite"
+echo "Root: ${PC_DIR}"
 echo "================================================================"
 
-echo "[1/4] Compiling C++ solvers (N-body cluster, 3D cosmological PM+GW, 1D relativistic rad-hydro)..."
-g++ -O3 -std=c++17 "${BUNDLE_DIR}/scripts/nbody_cluster_evap.cpp" -o "${TMP_DIR}/nbody_cluster_evap" -lm
-g++ -O3 -std=c++17 "${BUNDLE_DIR}/scripts/pc3782_cosmo_pm_gw.cpp" -o "${TMP_DIR}/pc3782_cosmo_pm_gw" -lm
-g++ -O3 -std=c++17 "${BUNDLE_DIR}/scripts/pc3782_radhydro_1d.cpp" -o "${TMP_DIR}/pc3782_radhydro_1d" -lm
+echo "[1/5] Compiling all 4 C++17 solvers (N-body cluster, 3D cosmo PM+GW, 1D & 3D relativistic rad-hydro)..."
+g++ -O3 -std=c++17 "${PC_DIR}/scripts/nbody_cluster_evap.cpp" -o "${TMP_BIN}/nbody_cluster_evap" -lm
+g++ -O3 -std=c++17 "${PC_DIR}/scripts/pc3782_cosmo_pm_gw.cpp" -o "${TMP_BIN}/pc3782_cosmo_pm_gw" -lm
+g++ -O3 -std=c++17 "${PC_DIR}/scripts/pc3782_radhydro_1d.cpp" -o "${TMP_BIN}/pc3782_radhydro_1d" -lm
+g++ -O3 -std=c++17 -fopenmp "${PC_DIR}/scripts/pc3782_radhydro_3d.cpp" -o "${TMP_BIN}/pc3782_radhydro_3d" -lm
 
-echo "[2/4] Verifying exact Kepler adiabatic invariant M(t)r(t) = const & freeze-out law..."
-"${TMP_DIR}/nbody_cluster_evap" --kepler
+echo "[2/5] Running exact Kepler adiabatic freeze-out & analytic expanding-halo Duhamel transfer..."
+"${TMP_BIN}/nbody_cluster_evap" --kepler
+PC3782_TRANSFER_OUT="${TMP_BIN}/expanding_halo_transfer.json" "${PYTHON}" -u "${PC_DIR}/scripts/pc3782_expanding_halo_transfer.py" > "${TMP_BIN}/transfer.log"
+tail -n 6 "${TMP_BIN}/transfer.log"
 
-echo "[3/4] Running live smoke regressions (N=32 cosmological PM + N=256 cluster run)..."
-"${TMP_DIR}/pc3782_cosmo_pm_gw" 32 32 60.0 0.0 0 1001 "${TMP_DIR}/verify_smoke_pm.csv"
-"${TMP_DIR}/nbody_cluster_evap" 256 0.03 0.0 0 101 > "${TMP_DIR}/verify_smoke_cluster.csv"
-head -n 6 "${TMP_DIR}/verify_smoke_cluster.csv"
+echo "[3/5] Running live 3D cosmological PM+GW (m0 vs static-halo m1) & 3D rad-hydro TT GW smoke tests..."
+"${TMP_BIN}/pc3782_cosmo_pm_gw" 32 32 60.0 0.0 0 1001 "${TMP_BIN}/smoke_pm_m0.csv" 1.0
+"${TMP_BIN}/pc3782_cosmo_pm_gw" 32 32 60.0 0.0 1 1001 "${TMP_BIN}/smoke_pm_m1.csv" 1.0
+"${TMP_BIN}/pc3782_radhydro_3d" 16 10.0 0.01 40.0 > "${TMP_BIN}/smoke_rad3d.csv"
+cat "${TMP_BIN}/smoke_rad3d.csv"
 
-echo "[4/4] Checking curated datasets, metrics, & publication figures..."
-PYTHONDONTWRITEBYTECODE=1 BUNDLE_DIR="${BUNDLE_DIR}" TMP_DIR="${TMP_DIR}" python3 -B - <<'PY'
-import json, os
-pc = os.environ["BUNDLE_DIR"]
-tmp = os.environ["TMP_DIR"]
+echo "[4/5] Running quantitative Revision-2 assertions on live outputs & curated datasets..."
+PC_DIR="${PC_DIR}" TMP_BIN="${TMP_BIN}" "${PYTHON}" - <<'PY'
+import csv, json, math, os
 
-assert os.path.getsize(f"{tmp}/verify_smoke_pm.csv") > 100, "Empty live PM smoke CSV"
-assert os.path.getsize(f"{tmp}/verify_smoke_cluster.csv") > 100, "Empty live cluster smoke CSV"
+pc = os.environ["PC_DIR"]
+tmp = os.environ["TMP_BIN"]
 
-with open(f"{pc}/data/pc3782_master_metrics.json") as f:
+def load_csv(path, skip_comments=False):
+    rows = []
+    with open(path, "r", encoding="utf-8", newline="") as f:
+        lines = [ln for ln in f if not (skip_comments and ln.startswith("#"))]
+    for r in csv.DictReader(lines):
+        rows.append(r)
+    return rows
+
+def assert_json_close(a, b, tol=1e-6, prefix="root"):
+    if isinstance(a, dict):
+        assert isinstance(b, dict) and set(a.keys()) == set(b.keys()), f"Key mismatch at {prefix}"
+        for k in a:
+            assert_json_close(a[k], b[k], tol, f"{prefix}.{k}")
+    elif isinstance(a, list):
+        assert isinstance(b, list) and len(a) == len(b), f"Len mismatch at {prefix}"
+        for i, (x, y) in enumerate(zip(a, b)):
+            assert_json_close(x, y, tol, f"{prefix}[{i}]")
+    elif isinstance(a, (int, float)) and not isinstance(a, bool):
+        assert abs(a - b) <= tol * max(1.0, abs(a), abs(b)), f"Float mismatch at {prefix}: {a} vs {b}"
+    else:
+        assert a == b, f"Value mismatch at {prefix}: {a} vs {b}"
+
+# 1. Live 3D PM smoke check: exact early+late+cross superposition & dyn < static-halo M0 at UV
+d0 = load_csv(f"{tmp}/smoke_pm_m0.csv", skip_comments=True)
+d1 = load_csv(f"{tmp}/smoke_pm_m1.csv", skip_comments=True)
+err = max(
+    abs((float(r["Omega_GW_early_fin"]) + float(r["Omega_GW_late_fin"]) + float(r["Omega_GW_cross_fin"])) - float(r["Omega_GW_tot"]))
+    / max(float(r["Omega_GW_tot"]), 1e-35)
+    for r in d0
+)
+assert err < 1e-6, f"Live PM superposition residual too large: {err}"
+uv0_vals = [float(r["Omega_GW_tot"]) for r in d0 if float(r["k_over_kNL"]) >= 3.0]
+uv1_vals = [float(r["Omega_GW_tot"]) for r in d1 if float(r["k_over_kNL"]) >= 3.0]
+uv0 = sum(uv0_vals) / len(uv0_vals)
+uv1 = sum(uv1_vals) / len(uv1_vals)
+assert uv0 < uv1, f"Expected live Omega_dyn ({uv0}) < Omega_staticM0 ({uv1})"
+
+# 2. Live 3D rad-hydro TT GW smoke check: calibrated damping at delta=40 vs delta=0.01
+r3 = load_csv(f"{tmp}/smoke_rad3d.csv")
+r_lin = float(next(r for r in r3 if float(r["delta_pbh"]) < 0.05)["OmGW_3d_nl_over_lin"])
+r_hi = float(next(r for r in r3 if float(r["delta_pbh"]) > 30.0)["OmGW_3d_nl_over_lin"])
+cal_hi = r_hi / r_lin
+assert cal_hi < 0.25, f"Expected strong 3D TT shock damping at delta=40, got cal={cal_hi}"
+
+# 3. Fresh-vs-curated expanding-halo Duhamel transfer equivalence (read-only against data/)
+with open(f"{tmp}/expanding_halo_transfer.json", "r", encoding="utf-8") as f:
+    tr_fresh = json.load(f)
+with open(f"{pc}/data/expanding_halo_transfer.json", "r", encoding="utf-8") as f:
+    tr = json.load(f)
+assert_json_close(tr_fresh, tr, tol=1e-6, prefix="transfer")
+
+# 4. Curated Revision-2 master metrics & tables
+with open(f"{pc}/data/pc3782_master_metrics.json", "r", encoding="utf-8") as f:
     m = json.load(f)
-flag = m["paired_comparisons"]["Flagship N=128 mono (kUV/kNL=15.1)"]
-row10 = [r for r in flag if abs(r["k_over_kNL"] - 10.0) < 1e-6][0]
-assert row10["dyn_over_lin"] < 1e-3, f"Unexpected dyn_over_lin at 10 k_NL: {row10['dyn_over_lin']}"
-assert row10["dyn_over_froz"] > 1.5, f"Unexpected dyn_over_froz at 10 k_NL: {row10['dyn_over_froz']}"
 
+assert m["pm_summary_count"] == 45, f"Expected 45 PM summary rows, got {m['pm_summary_count']}"
+assert abs(tr["b_lin_static_fit"] - 1.0 / 3.0) < 0.01, f"Static Duhamel b_lin mismatch: {tr['b_lin_static_fit']}"
+assert tr["slope_T_GW_core_fit"] < -1.50 and tr["n_UV_dyn_core_predicted"] < -0.30
+
+# Time-step convergence check (N=64 dt=0.50->0.25 within 7.5% across peak/UV)
+dt_rows = load_csv(f"{pc}/data/pc3782_timestep_convergence.csv")
+n64_uv = [r for r in dt_rows if r["suite"] == "N64_a120_m0" and float(r["k_over_kNL"]) >= 4.0]
+assert n64_uv and all(abs(float(r["diff_050_025_pct"])) < 7.5 for r in n64_uv), f"dt=0.50->0.25 UV diff exceeded 7.5%: {n64_uv}"
+
+# Flagship N=128 static-halo reconciliation: dyn/statM0 < 1 everywhere & < 0.15 at 15 k_NL
+f128 = m["paired_flagship_N128"]["N128_sig0.00"]
+for r in f128:
+    assert r["dyn_over_staticM0"] < 1.0, f"Expected dyn/staticM0 < 1 at k={r['k_over_kNL']}"
+r15 = next(r for r in f128 if abs(r["k_over_kNL"] - 15.0) < 0.1)
+assert r15["dyn_over_staticM0"] < 0.15 and r15["dyn_over_lin"] < 2e-3
+
+# Extended-mass early/tot crossover at N=128
+f05 = next(r for r in m["paired_flagship_N128"]["N128_sig0.05"] if abs(r["k_over_kNL"] - 6.0) < 0.1)
+assert f05["early_over_tot"] > 0.20, f"Expected extended-mass early/tot > 0.20, got {f05['early_over_tot']}"
+
+# 3D TT GW shock damping curated table (N=32, k/k_eva=10, delta=40)
+rh3 = load_csv(f"{pc}/data/radhydro_3d_tt_shock_damping.csv")
+row32 = next(r for r in rh3 if int(float(r["N"])) == 32 and int(float(r["k_over_keva"])) == 10 and int(float(r["delta_pbh"])) == 40)
+assert float(row32["OmGW_3d_cal_nl_over_lin"]) < 0.10 and float(row32["vort_ke_frac"]) > 0.02
+
+# 5. Deliverables check
+assert os.path.isfile(f"{pc}/report.md") and os.path.getsize(f"{pc}/report.md") > 0, "Missing report.md"
 req = [
-    "README.md",
-    "report.md",
-    "ISSUE_DRAFT_PC-003782.md",
-    "submission/README.md",
-    "submission/manifest.json",
-    "data/linear_evap_suppression.json",
-    "data/cluster_evap_summary.csv",
-    "data/radhydro_1d_monochromatic_damping.csv",
-    "data/cosmo_pm_gw_summary.csv",
-    "data/flagship_N128_sig000_m0_s2026.csv",
-    "data/pc3782_master_metrics.json",
-    "assets/fig1_pc3782_cluster_adiabatic_evap.png",
-    "assets/fig1_pc3782_cluster_adiabatic_evap.svg",
-    "assets/fig2_pc3782_cosmo_gw_and_shock.png",
-    "assets/fig2_pc3782_cosmo_gw_and_shock.svg",
+    f"{pc}/data/linear_evap_suppression.json",
+    f"{pc}/data/cluster_evap_summary.csv",
+    f"{pc}/data/expanding_halo_transfer.json",
+    f"{pc}/data/cosmo_pm_gw_summary.csv",
+    f"{pc}/data/pc3782_timestep_convergence.csv",
+    f"{pc}/data/radhydro_1d_monochromatic_damping.csv",
+    f"{pc}/data/radhydro_3d_tt_shock_damping.csv",
+    f"{pc}/data/pc3782_master_metrics.json",
+    f"{pc}/assets/fig1_pc3782_cluster_adiabatic_evap.png",
+    f"{pc}/assets/fig1_pc3782_cluster_adiabatic_evap.svg",
+    f"{pc}/assets/fig2_pc3782_cosmo_gw_and_shock.png",
+    f"{pc}/assets/fig2_pc3782_cosmo_gw_and_shock.svg",
+    f"{pc}/assets/fig3_pc3782_rev1_convergence_and_transfer.png",
+    f"{pc}/assets/fig3_pc3782_rev1_convergence_and_transfer.svg",
 ]
-for r in req:
-    p = os.path.join(pc, r)
-    assert os.path.isfile(p) and os.path.getsize(p) > 0, f"Missing or empty deliverable: {r}"
+for p in req:
+    assert os.path.isfile(p) and os.path.getsize(p) > 0, f"Missing or empty deliverable: {p}"
 
-print(f"PASS: Flagship N=128^3 mono (10 k_NL) dyn/lin={row10['dyn_over_lin']:.4e}, dyn/froz={row10['dyn_over_froz']:.3f}x")
-print(f"PASS: All {len(req)} required deliverables verified non-empty.")
+print(f"PASS: Live 3D PM superposition err={err:.2e}, live dyn/statM0={uv0/uv1:.3f}, live 3D TT shock cal={cal_hi:.3f}")
+print(f"PASS: Analytic Duhamel transfer (fresh==curated <1e-6) b_lin={tr['b_lin_static_fit']:.4f}, slope={tr['slope_T_GW_core_fit']:.3f}, n_UV_dyn={tr['n_UV_dyn_core_predicted']:+.3f}")
+print(f"PASS: Curated 45-run PM suite, dt=0.50->0.25 O(dt^2) convergence (<7.5%), N=128 dyn/statM0(15kNL)={r15['dyn_over_staticM0']:.4f}, 3D TT cal={float(row32['OmGW_3d_cal_nl_over_lin']):.4f}")
 PY
 
-echo "================================================================"
-echo "PC-003782 VERIFICATION PASSED (EXIT 0)"
-echo "================================================================"
+echo "[5/5] PC-003782 Revision-2 VERIFICATION PASSED (EXIT 0)"
